@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -23,6 +24,8 @@ type User struct {
 	PasswordHash string `json:"-"`
 	// DisplayName holds the value of the "display_name" field.
 	DisplayName string `json:"display_name,omitempty"`
+	// Email holds the value of the "email" field.
+	Email string `json:"email,omitempty"`
 	// Disabled holds the value of the "disabled" field.
 	Disabled bool `json:"disabled,omitempty"`
 	// System holds the value of the "system" field.
@@ -35,6 +38,14 @@ type User struct {
 	TotpEnabled bool `json:"totp_enabled,omitempty"`
 	// Source holds the value of the "source" field.
 	Source string `json:"source,omitempty"`
+	// AuthSources holds the value of the "auth_sources" field.
+	AuthSources []string `json:"auth_sources,omitempty"`
+	// ThemePreset holds the value of the "theme_preset" field.
+	ThemePreset string `json:"theme_preset,omitempty"`
+	// ThemeMode holds the value of the "theme_mode" field.
+	ThemeMode string `json:"theme_mode,omitempty"`
+	// ThemeConfig holds the value of the "theme_config" field.
+	ThemeConfig string `json:"theme_config,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -79,11 +90,13 @@ func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case user.FieldAuthSources:
+			values[i] = new([]byte)
 		case user.FieldDisabled, user.FieldSystem, user.FieldInitialPasswordUsed, user.FieldTotpEnabled:
 			values[i] = new(sql.NullBool)
 		case user.FieldID:
 			values[i] = new(sql.NullInt64)
-		case user.FieldUsername, user.FieldPasswordHash, user.FieldDisplayName, user.FieldTotpSecret, user.FieldSource:
+		case user.FieldUsername, user.FieldPasswordHash, user.FieldDisplayName, user.FieldEmail, user.FieldTotpSecret, user.FieldSource, user.FieldThemePreset, user.FieldThemeMode, user.FieldThemeConfig:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -126,6 +139,12 @@ func (_m *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DisplayName = value.String
 			}
+		case user.FieldEmail:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field email", values[i])
+			} else if value.Valid {
+				_m.Email = value.String
+			}
 		case user.FieldDisabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field disabled", values[i])
@@ -161,6 +180,32 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = value.String
+			}
+		case user.FieldAuthSources:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field auth_sources", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.AuthSources); err != nil {
+					return fmt.Errorf("unmarshal field auth_sources: %w", err)
+				}
+			}
+		case user.FieldThemePreset:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field theme_preset", values[i])
+			} else if value.Valid {
+				_m.ThemePreset = value.String
+			}
+		case user.FieldThemeMode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field theme_mode", values[i])
+			} else if value.Valid {
+				_m.ThemeMode = value.String
+			}
+		case user.FieldThemeConfig:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field theme_config", values[i])
+			} else if value.Valid {
+				_m.ThemeConfig = value.String
 			}
 		case user.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -228,6 +273,9 @@ func (_m *User) String() string {
 	builder.WriteString("display_name=")
 	builder.WriteString(_m.DisplayName)
 	builder.WriteString(", ")
+	builder.WriteString("email=")
+	builder.WriteString(_m.Email)
+	builder.WriteString(", ")
 	builder.WriteString("disabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Disabled))
 	builder.WriteString(", ")
@@ -244,6 +292,18 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(_m.Source)
+	builder.WriteString(", ")
+	builder.WriteString("auth_sources=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AuthSources))
+	builder.WriteString(", ")
+	builder.WriteString("theme_preset=")
+	builder.WriteString(_m.ThemePreset)
+	builder.WriteString(", ")
+	builder.WriteString("theme_mode=")
+	builder.WriteString(_m.ThemeMode)
+	builder.WriteString(", ")
+	builder.WriteString("theme_config=")
+	builder.WriteString(_m.ThemeConfig)
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

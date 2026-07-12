@@ -48,6 +48,20 @@ func (_c *UserCreate) SetNillableDisplayName(v *string) *UserCreate {
 	return _c
 }
 
+// SetEmail sets the "email" field.
+func (_c *UserCreate) SetEmail(v string) *UserCreate {
+	_c.mutation.SetEmail(v)
+	return _c
+}
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (_c *UserCreate) SetNillableEmail(v *string) *UserCreate {
+	if v != nil {
+		_c.SetEmail(*v)
+	}
+	return _c
+}
+
 // SetDisabled sets the "disabled" field.
 func (_c *UserCreate) SetDisabled(v bool) *UserCreate {
 	_c.mutation.SetDisabled(v)
@@ -128,6 +142,54 @@ func (_c *UserCreate) SetSource(v string) *UserCreate {
 func (_c *UserCreate) SetNillableSource(v *string) *UserCreate {
 	if v != nil {
 		_c.SetSource(*v)
+	}
+	return _c
+}
+
+// SetAuthSources sets the "auth_sources" field.
+func (_c *UserCreate) SetAuthSources(v []string) *UserCreate {
+	_c.mutation.SetAuthSources(v)
+	return _c
+}
+
+// SetThemePreset sets the "theme_preset" field.
+func (_c *UserCreate) SetThemePreset(v string) *UserCreate {
+	_c.mutation.SetThemePreset(v)
+	return _c
+}
+
+// SetNillableThemePreset sets the "theme_preset" field if the given value is not nil.
+func (_c *UserCreate) SetNillableThemePreset(v *string) *UserCreate {
+	if v != nil {
+		_c.SetThemePreset(*v)
+	}
+	return _c
+}
+
+// SetThemeMode sets the "theme_mode" field.
+func (_c *UserCreate) SetThemeMode(v string) *UserCreate {
+	_c.mutation.SetThemeMode(v)
+	return _c
+}
+
+// SetNillableThemeMode sets the "theme_mode" field if the given value is not nil.
+func (_c *UserCreate) SetNillableThemeMode(v *string) *UserCreate {
+	if v != nil {
+		_c.SetThemeMode(*v)
+	}
+	return _c
+}
+
+// SetThemeConfig sets the "theme_config" field.
+func (_c *UserCreate) SetThemeConfig(v string) *UserCreate {
+	_c.mutation.SetThemeConfig(v)
+	return _c
+}
+
+// SetNillableThemeConfig sets the "theme_config" field if the given value is not nil.
+func (_c *UserCreate) SetNillableThemeConfig(v *string) *UserCreate {
+	if v != nil {
+		_c.SetThemeConfig(*v)
 	}
 	return _c
 }
@@ -245,6 +307,18 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultSource
 		_c.mutation.SetSource(v)
 	}
+	if _, ok := _c.mutation.ThemePreset(); !ok {
+		v := user.DefaultThemePreset
+		_c.mutation.SetThemePreset(v)
+	}
+	if _, ok := _c.mutation.ThemeMode(); !ok {
+		v := user.DefaultThemeMode
+		_c.mutation.SetThemeMode(v)
+	}
+	if _, ok := _c.mutation.ThemeConfig(); !ok {
+		v := user.DefaultThemeConfig
+		_c.mutation.SetThemeConfig(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := user.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -282,6 +356,12 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.Source(); !ok {
 		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "User.source"`)}
+	}
+	if _, ok := _c.mutation.ThemePreset(); !ok {
+		return &ValidationError{Name: "theme_preset", err: errors.New(`ent: missing required field "User.theme_preset"`)}
+	}
+	if _, ok := _c.mutation.ThemeMode(); !ok {
+		return &ValidationError{Name: "theme_mode", err: errors.New(`ent: missing required field "User.theme_mode"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "User.created_at"`)}
@@ -327,6 +407,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		_spec.SetField(user.FieldDisplayName, field.TypeString, value)
 		_node.DisplayName = value
 	}
+	if value, ok := _c.mutation.Email(); ok {
+		_spec.SetField(user.FieldEmail, field.TypeString, value)
+		_node.Email = value
+	}
 	if value, ok := _c.mutation.Disabled(); ok {
 		_spec.SetField(user.FieldDisabled, field.TypeBool, value)
 		_node.Disabled = value
@@ -350,6 +434,22 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(user.FieldSource, field.TypeString, value)
 		_node.Source = value
+	}
+	if value, ok := _c.mutation.AuthSources(); ok {
+		_spec.SetField(user.FieldAuthSources, field.TypeJSON, value)
+		_node.AuthSources = value
+	}
+	if value, ok := _c.mutation.ThemePreset(); ok {
+		_spec.SetField(user.FieldThemePreset, field.TypeString, value)
+		_node.ThemePreset = value
+	}
+	if value, ok := _c.mutation.ThemeMode(); ok {
+		_spec.SetField(user.FieldThemeMode, field.TypeString, value)
+		_node.ThemeMode = value
+	}
+	if value, ok := _c.mutation.ThemeConfig(); ok {
+		_spec.SetField(user.FieldThemeConfig, field.TypeString, value)
+		_node.ThemeConfig = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(user.FieldCreatedAt, field.TypeTime, value)

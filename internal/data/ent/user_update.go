@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/predicate"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
@@ -75,6 +76,26 @@ func (_u *UserUpdate) SetNillableDisplayName(v *string) *UserUpdate {
 // ClearDisplayName clears the value of the "display_name" field.
 func (_u *UserUpdate) ClearDisplayName() *UserUpdate {
 	_u.mutation.ClearDisplayName()
+	return _u
+}
+
+// SetEmail sets the "email" field.
+func (_u *UserUpdate) SetEmail(v string) *UserUpdate {
+	_u.mutation.SetEmail(v)
+	return _u
+}
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableEmail(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetEmail(*v)
+	}
+	return _u
+}
+
+// ClearEmail clears the value of the "email" field.
+func (_u *UserUpdate) ClearEmail() *UserUpdate {
+	_u.mutation.ClearEmail()
 	return _u
 }
 
@@ -165,6 +186,72 @@ func (_u *UserUpdate) SetNillableSource(v *string) *UserUpdate {
 	if v != nil {
 		_u.SetSource(*v)
 	}
+	return _u
+}
+
+// SetAuthSources sets the "auth_sources" field.
+func (_u *UserUpdate) SetAuthSources(v []string) *UserUpdate {
+	_u.mutation.SetAuthSources(v)
+	return _u
+}
+
+// AppendAuthSources appends value to the "auth_sources" field.
+func (_u *UserUpdate) AppendAuthSources(v []string) *UserUpdate {
+	_u.mutation.AppendAuthSources(v)
+	return _u
+}
+
+// ClearAuthSources clears the value of the "auth_sources" field.
+func (_u *UserUpdate) ClearAuthSources() *UserUpdate {
+	_u.mutation.ClearAuthSources()
+	return _u
+}
+
+// SetThemePreset sets the "theme_preset" field.
+func (_u *UserUpdate) SetThemePreset(v string) *UserUpdate {
+	_u.mutation.SetThemePreset(v)
+	return _u
+}
+
+// SetNillableThemePreset sets the "theme_preset" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableThemePreset(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetThemePreset(*v)
+	}
+	return _u
+}
+
+// SetThemeMode sets the "theme_mode" field.
+func (_u *UserUpdate) SetThemeMode(v string) *UserUpdate {
+	_u.mutation.SetThemeMode(v)
+	return _u
+}
+
+// SetNillableThemeMode sets the "theme_mode" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableThemeMode(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetThemeMode(*v)
+	}
+	return _u
+}
+
+// SetThemeConfig sets the "theme_config" field.
+func (_u *UserUpdate) SetThemeConfig(v string) *UserUpdate {
+	_u.mutation.SetThemeConfig(v)
+	return _u
+}
+
+// SetNillableThemeConfig sets the "theme_config" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableThemeConfig(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetThemeConfig(*v)
+	}
+	return _u
+}
+
+// ClearThemeConfig clears the value of the "theme_config" field.
+func (_u *UserUpdate) ClearThemeConfig() *UserUpdate {
+	_u.mutation.ClearThemeConfig()
 	return _u
 }
 
@@ -321,6 +408,12 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DisplayNameCleared() {
 		_spec.ClearField(user.FieldDisplayName, field.TypeString)
 	}
+	if value, ok := _u.mutation.Email(); ok {
+		_spec.SetField(user.FieldEmail, field.TypeString, value)
+	}
+	if _u.mutation.EmailCleared() {
+		_spec.ClearField(user.FieldEmail, field.TypeString)
+	}
 	if value, ok := _u.mutation.Disabled(); ok {
 		_spec.SetField(user.FieldDisabled, field.TypeBool, value)
 	}
@@ -341,6 +434,29 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(user.FieldSource, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AuthSources(); ok {
+		_spec.SetField(user.FieldAuthSources, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAuthSources(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, user.FieldAuthSources, value)
+		})
+	}
+	if _u.mutation.AuthSourcesCleared() {
+		_spec.ClearField(user.FieldAuthSources, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ThemePreset(); ok {
+		_spec.SetField(user.FieldThemePreset, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ThemeMode(); ok {
+		_spec.SetField(user.FieldThemeMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ThemeConfig(); ok {
+		_spec.SetField(user.FieldThemeConfig, field.TypeString, value)
+	}
+	if _u.mutation.ThemeConfigCleared() {
+		_spec.ClearField(user.FieldThemeConfig, field.TypeString)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(user.FieldUpdatedAt, field.TypeTime, value)
@@ -503,6 +619,26 @@ func (_u *UserUpdateOne) ClearDisplayName() *UserUpdateOne {
 	return _u
 }
 
+// SetEmail sets the "email" field.
+func (_u *UserUpdateOne) SetEmail(v string) *UserUpdateOne {
+	_u.mutation.SetEmail(v)
+	return _u
+}
+
+// SetNillableEmail sets the "email" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableEmail(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetEmail(*v)
+	}
+	return _u
+}
+
+// ClearEmail clears the value of the "email" field.
+func (_u *UserUpdateOne) ClearEmail() *UserUpdateOne {
+	_u.mutation.ClearEmail()
+	return _u
+}
+
 // SetDisabled sets the "disabled" field.
 func (_u *UserUpdateOne) SetDisabled(v bool) *UserUpdateOne {
 	_u.mutation.SetDisabled(v)
@@ -590,6 +726,72 @@ func (_u *UserUpdateOne) SetNillableSource(v *string) *UserUpdateOne {
 	if v != nil {
 		_u.SetSource(*v)
 	}
+	return _u
+}
+
+// SetAuthSources sets the "auth_sources" field.
+func (_u *UserUpdateOne) SetAuthSources(v []string) *UserUpdateOne {
+	_u.mutation.SetAuthSources(v)
+	return _u
+}
+
+// AppendAuthSources appends value to the "auth_sources" field.
+func (_u *UserUpdateOne) AppendAuthSources(v []string) *UserUpdateOne {
+	_u.mutation.AppendAuthSources(v)
+	return _u
+}
+
+// ClearAuthSources clears the value of the "auth_sources" field.
+func (_u *UserUpdateOne) ClearAuthSources() *UserUpdateOne {
+	_u.mutation.ClearAuthSources()
+	return _u
+}
+
+// SetThemePreset sets the "theme_preset" field.
+func (_u *UserUpdateOne) SetThemePreset(v string) *UserUpdateOne {
+	_u.mutation.SetThemePreset(v)
+	return _u
+}
+
+// SetNillableThemePreset sets the "theme_preset" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableThemePreset(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetThemePreset(*v)
+	}
+	return _u
+}
+
+// SetThemeMode sets the "theme_mode" field.
+func (_u *UserUpdateOne) SetThemeMode(v string) *UserUpdateOne {
+	_u.mutation.SetThemeMode(v)
+	return _u
+}
+
+// SetNillableThemeMode sets the "theme_mode" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableThemeMode(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetThemeMode(*v)
+	}
+	return _u
+}
+
+// SetThemeConfig sets the "theme_config" field.
+func (_u *UserUpdateOne) SetThemeConfig(v string) *UserUpdateOne {
+	_u.mutation.SetThemeConfig(v)
+	return _u
+}
+
+// SetNillableThemeConfig sets the "theme_config" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableThemeConfig(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetThemeConfig(*v)
+	}
+	return _u
+}
+
+// ClearThemeConfig clears the value of the "theme_config" field.
+func (_u *UserUpdateOne) ClearThemeConfig() *UserUpdateOne {
+	_u.mutation.ClearThemeConfig()
 	return _u
 }
 
@@ -776,6 +978,12 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	if _u.mutation.DisplayNameCleared() {
 		_spec.ClearField(user.FieldDisplayName, field.TypeString)
 	}
+	if value, ok := _u.mutation.Email(); ok {
+		_spec.SetField(user.FieldEmail, field.TypeString, value)
+	}
+	if _u.mutation.EmailCleared() {
+		_spec.ClearField(user.FieldEmail, field.TypeString)
+	}
 	if value, ok := _u.mutation.Disabled(); ok {
 		_spec.SetField(user.FieldDisabled, field.TypeBool, value)
 	}
@@ -796,6 +1004,29 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.Source(); ok {
 		_spec.SetField(user.FieldSource, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.AuthSources(); ok {
+		_spec.SetField(user.FieldAuthSources, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAuthSources(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, user.FieldAuthSources, value)
+		})
+	}
+	if _u.mutation.AuthSourcesCleared() {
+		_spec.ClearField(user.FieldAuthSources, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ThemePreset(); ok {
+		_spec.SetField(user.FieldThemePreset, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ThemeMode(); ok {
+		_spec.SetField(user.FieldThemeMode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.ThemeConfig(); ok {
+		_spec.SetField(user.FieldThemeConfig, field.TypeString, value)
+	}
+	if _u.mutation.ThemeConfigCleared() {
+		_spec.ClearField(user.FieldThemeConfig, field.TypeString)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(user.FieldUpdatedAt, field.TypeTime, value)

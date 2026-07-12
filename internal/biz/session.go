@@ -22,17 +22,20 @@ const (
 )
 
 type UserSession struct {
-	ID           int64
-	UserID       int64
-	Username     string
-	TokenHash    string
-	IP           string
-	Browser      string
-	OS           string
-	Status       string
-	KickedBy     string
-	LoginAt      time.Time
-	LastAccessAt time.Time
+	ID            int64
+	UserID        int64
+	Username      string
+	TokenHash     string
+	IP            string
+	Browser       string
+	OS            string
+	Status        string
+	KickedBy      string
+	LoginSource   string
+	SSOProviderID int64
+	NameID        string
+	LoginAt       time.Time
+	LastAccessAt  time.Time
 }
 
 type AuditLogEntry struct {
@@ -62,6 +65,9 @@ type SystemSettings struct {
 	SiteIcon                string
 	CornerIcon              string
 	TOTPEnabled             bool
+	DefaultThemePreset      string
+	DefaultThemeMode        string
+	DefaultThemeConfig      string
 }
 
 type SessionRepo interface {
@@ -125,15 +131,22 @@ func ParseUserAgent(ua string) (browser, os string) {
 	return
 }
 
-func (uc *UseCase) CreateSession(ctx context.Context, tokenHash, ip, browser, os string, userID int64, username string) error {
+func (uc *UseCase) CreateSession(ctx context.Context, tokenHash, ip, browser, os string, userID int64, username string, loginSource string) error {
+	return uc.CreateSSOSession(ctx, tokenHash, ip, browser, os, userID, username, loginSource, 0, "")
+}
+
+func (uc *UseCase) CreateSSOSession(ctx context.Context, tokenHash, ip, browser, os string, userID int64, username string, loginSource string, ssoProviderID int64, nameID string) error {
 	return uc.sessionRepo.CreateSession(ctx, &UserSession{
-		UserID:    userID,
-		Username:  username,
-		TokenHash: tokenHash,
-		IP:        ip,
-		Browser:   browser,
-		OS:        os,
-		Status:    SessionStatusActive,
+		UserID:        userID,
+		Username:      username,
+		TokenHash:     tokenHash,
+		IP:            ip,
+		Browser:       browser,
+		OS:            os,
+		Status:        SessionStatusActive,
+		LoginSource:   loginSource,
+		SSOProviderID: ssoProviderID,
+		NameID:        nameID,
 	})
 }
 

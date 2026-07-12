@@ -23,6 +23,9 @@ func (UserSession) Fields() []ent.Field {
 		field.String("os").Optional(),
 		field.String("status").Default("active"),
 		field.String("kicked_by").Optional(),
+		field.String("login_source").Optional(),
+		field.Int64("sso_provider_id").Optional().Default(0),
+		field.String("name_id").Optional(),
 		field.Time("login_at").Default(time.Now).Immutable(),
 		field.Time("last_access_at").Default(time.Now),
 	}

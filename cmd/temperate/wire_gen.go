@@ -8,13 +8,13 @@ package main
 
 import (
 	"github.com/go-kratos/kratos/v3"
-	"log/slog"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/registry"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/server"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/service"
+	"log/slog"
 )
 
 import (

@@ -41,7 +41,7 @@ var authAllowlist = newAuthAllowlist(
 		v1.OperationTemperateServiceListSSOProvidersPublic,
 		v1.OperationTemperateServiceVerifyTOTPLogin,
 	},
-	nil,
+	[]string{"/v1/sso/"},
 )
 
 type authorizer interface {

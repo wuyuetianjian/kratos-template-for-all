@@ -97,6 +97,48 @@ func (_c *UserSessionCreate) SetNillableKickedBy(v *string) *UserSessionCreate {
 	return _c
 }
 
+// SetLoginSource sets the "login_source" field.
+func (_c *UserSessionCreate) SetLoginSource(v string) *UserSessionCreate {
+	_c.mutation.SetLoginSource(v)
+	return _c
+}
+
+// SetNillableLoginSource sets the "login_source" field if the given value is not nil.
+func (_c *UserSessionCreate) SetNillableLoginSource(v *string) *UserSessionCreate {
+	if v != nil {
+		_c.SetLoginSource(*v)
+	}
+	return _c
+}
+
+// SetSSOProviderID sets the "sso_provider_id" field.
+func (_c *UserSessionCreate) SetSSOProviderID(v int64) *UserSessionCreate {
+	_c.mutation.SetSSOProviderID(v)
+	return _c
+}
+
+// SetNillableSSOProviderID sets the "sso_provider_id" field if the given value is not nil.
+func (_c *UserSessionCreate) SetNillableSSOProviderID(v *int64) *UserSessionCreate {
+	if v != nil {
+		_c.SetSSOProviderID(*v)
+	}
+	return _c
+}
+
+// SetNameID sets the "name_id" field.
+func (_c *UserSessionCreate) SetNameID(v string) *UserSessionCreate {
+	_c.mutation.SetNameID(v)
+	return _c
+}
+
+// SetNillableNameID sets the "name_id" field if the given value is not nil.
+func (_c *UserSessionCreate) SetNillableNameID(v *string) *UserSessionCreate {
+	if v != nil {
+		_c.SetNameID(*v)
+	}
+	return _c
+}
+
 // SetLoginAt sets the "login_at" field.
 func (_c *UserSessionCreate) SetLoginAt(v time.Time) *UserSessionCreate {
 	_c.mutation.SetLoginAt(v)
@@ -174,6 +216,10 @@ func (_c *UserSessionCreate) defaults() {
 	if _, ok := _c.mutation.Status(); !ok {
 		v := usersession.DefaultStatus
 		_c.mutation.SetStatus(v)
+	}
+	if _, ok := _c.mutation.SSOProviderID(); !ok {
+		v := usersession.DefaultSSOProviderID
+		_c.mutation.SetSSOProviderID(v)
 	}
 	if _, ok := _c.mutation.LoginAt(); !ok {
 		v := usersession.DefaultLoginAt()
@@ -256,6 +302,18 @@ func (_c *UserSessionCreate) createSpec() (*UserSession, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.KickedBy(); ok {
 		_spec.SetField(usersession.FieldKickedBy, field.TypeString, value)
 		_node.KickedBy = value
+	}
+	if value, ok := _c.mutation.LoginSource(); ok {
+		_spec.SetField(usersession.FieldLoginSource, field.TypeString, value)
+		_node.LoginSource = value
+	}
+	if value, ok := _c.mutation.SSOProviderID(); ok {
+		_spec.SetField(usersession.FieldSSOProviderID, field.TypeInt64, value)
+		_node.SSOProviderID = value
+	}
+	if value, ok := _c.mutation.NameID(); ok {
+		_spec.SetField(usersession.FieldNameID, field.TypeString, value)
+		_node.NameID = value
 	}
 	if value, ok := _c.mutation.LoginAt(); ok {
 		_spec.SetField(usersession.FieldLoginAt, field.TypeTime, value)

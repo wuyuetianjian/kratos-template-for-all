@@ -70,6 +70,11 @@ func DisplayName(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldDisplayName, v))
 }
 
+// Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
+func Email(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldEmail, v))
+}
+
 // Disabled applies equality check predicate on the "disabled" field. It's identical to DisabledEQ.
 func Disabled(v bool) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldDisabled, v))
@@ -98,6 +103,21 @@ func TotpEnabled(v bool) predicate.User {
 // Source applies equality check predicate on the "source" field. It's identical to SourceEQ.
 func Source(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldSource, v))
+}
+
+// ThemePreset applies equality check predicate on the "theme_preset" field. It's identical to ThemePresetEQ.
+func ThemePreset(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldThemePreset, v))
+}
+
+// ThemeMode applies equality check predicate on the "theme_mode" field. It's identical to ThemeModeEQ.
+func ThemeMode(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldThemeMode, v))
+}
+
+// ThemeConfig applies equality check predicate on the "theme_config" field. It's identical to ThemeConfigEQ.
+func ThemeConfig(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldThemeConfig, v))
 }
 
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
@@ -315,6 +335,81 @@ func DisplayNameContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldDisplayName, v))
 }
 
+// EmailEQ applies the EQ predicate on the "email" field.
+func EmailEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldEmail, v))
+}
+
+// EmailNEQ applies the NEQ predicate on the "email" field.
+func EmailNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldEmail, v))
+}
+
+// EmailIn applies the In predicate on the "email" field.
+func EmailIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldEmail, vs...))
+}
+
+// EmailNotIn applies the NotIn predicate on the "email" field.
+func EmailNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldEmail, vs...))
+}
+
+// EmailGT applies the GT predicate on the "email" field.
+func EmailGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldEmail, v))
+}
+
+// EmailGTE applies the GTE predicate on the "email" field.
+func EmailGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldEmail, v))
+}
+
+// EmailLT applies the LT predicate on the "email" field.
+func EmailLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldEmail, v))
+}
+
+// EmailLTE applies the LTE predicate on the "email" field.
+func EmailLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldEmail, v))
+}
+
+// EmailContains applies the Contains predicate on the "email" field.
+func EmailContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldEmail, v))
+}
+
+// EmailHasPrefix applies the HasPrefix predicate on the "email" field.
+func EmailHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldEmail, v))
+}
+
+// EmailHasSuffix applies the HasSuffix predicate on the "email" field.
+func EmailHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldEmail, v))
+}
+
+// EmailIsNil applies the IsNil predicate on the "email" field.
+func EmailIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldEmail))
+}
+
+// EmailNotNil applies the NotNil predicate on the "email" field.
+func EmailNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldEmail))
+}
+
+// EmailEqualFold applies the EqualFold predicate on the "email" field.
+func EmailEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldEmail, v))
+}
+
+// EmailContainsFold applies the ContainsFold predicate on the "email" field.
+func EmailContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldEmail, v))
+}
+
 // DisabledEQ applies the EQ predicate on the "disabled" field.
 func DisabledEQ(v bool) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldDisabled, v))
@@ -493,6 +588,221 @@ func SourceEqualFold(v string) predicate.User {
 // SourceContainsFold applies the ContainsFold predicate on the "source" field.
 func SourceContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldSource, v))
+}
+
+// AuthSourcesIsNil applies the IsNil predicate on the "auth_sources" field.
+func AuthSourcesIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldAuthSources))
+}
+
+// AuthSourcesNotNil applies the NotNil predicate on the "auth_sources" field.
+func AuthSourcesNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldAuthSources))
+}
+
+// ThemePresetEQ applies the EQ predicate on the "theme_preset" field.
+func ThemePresetEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldThemePreset, v))
+}
+
+// ThemePresetNEQ applies the NEQ predicate on the "theme_preset" field.
+func ThemePresetNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldThemePreset, v))
+}
+
+// ThemePresetIn applies the In predicate on the "theme_preset" field.
+func ThemePresetIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldThemePreset, vs...))
+}
+
+// ThemePresetNotIn applies the NotIn predicate on the "theme_preset" field.
+func ThemePresetNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldThemePreset, vs...))
+}
+
+// ThemePresetGT applies the GT predicate on the "theme_preset" field.
+func ThemePresetGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldThemePreset, v))
+}
+
+// ThemePresetGTE applies the GTE predicate on the "theme_preset" field.
+func ThemePresetGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldThemePreset, v))
+}
+
+// ThemePresetLT applies the LT predicate on the "theme_preset" field.
+func ThemePresetLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldThemePreset, v))
+}
+
+// ThemePresetLTE applies the LTE predicate on the "theme_preset" field.
+func ThemePresetLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldThemePreset, v))
+}
+
+// ThemePresetContains applies the Contains predicate on the "theme_preset" field.
+func ThemePresetContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldThemePreset, v))
+}
+
+// ThemePresetHasPrefix applies the HasPrefix predicate on the "theme_preset" field.
+func ThemePresetHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldThemePreset, v))
+}
+
+// ThemePresetHasSuffix applies the HasSuffix predicate on the "theme_preset" field.
+func ThemePresetHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldThemePreset, v))
+}
+
+// ThemePresetEqualFold applies the EqualFold predicate on the "theme_preset" field.
+func ThemePresetEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldThemePreset, v))
+}
+
+// ThemePresetContainsFold applies the ContainsFold predicate on the "theme_preset" field.
+func ThemePresetContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldThemePreset, v))
+}
+
+// ThemeModeEQ applies the EQ predicate on the "theme_mode" field.
+func ThemeModeEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldThemeMode, v))
+}
+
+// ThemeModeNEQ applies the NEQ predicate on the "theme_mode" field.
+func ThemeModeNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldThemeMode, v))
+}
+
+// ThemeModeIn applies the In predicate on the "theme_mode" field.
+func ThemeModeIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldThemeMode, vs...))
+}
+
+// ThemeModeNotIn applies the NotIn predicate on the "theme_mode" field.
+func ThemeModeNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldThemeMode, vs...))
+}
+
+// ThemeModeGT applies the GT predicate on the "theme_mode" field.
+func ThemeModeGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldThemeMode, v))
+}
+
+// ThemeModeGTE applies the GTE predicate on the "theme_mode" field.
+func ThemeModeGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldThemeMode, v))
+}
+
+// ThemeModeLT applies the LT predicate on the "theme_mode" field.
+func ThemeModeLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldThemeMode, v))
+}
+
+// ThemeModeLTE applies the LTE predicate on the "theme_mode" field.
+func ThemeModeLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldThemeMode, v))
+}
+
+// ThemeModeContains applies the Contains predicate on the "theme_mode" field.
+func ThemeModeContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldThemeMode, v))
+}
+
+// ThemeModeHasPrefix applies the HasPrefix predicate on the "theme_mode" field.
+func ThemeModeHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldThemeMode, v))
+}
+
+// ThemeModeHasSuffix applies the HasSuffix predicate on the "theme_mode" field.
+func ThemeModeHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldThemeMode, v))
+}
+
+// ThemeModeEqualFold applies the EqualFold predicate on the "theme_mode" field.
+func ThemeModeEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldThemeMode, v))
+}
+
+// ThemeModeContainsFold applies the ContainsFold predicate on the "theme_mode" field.
+func ThemeModeContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldThemeMode, v))
+}
+
+// ThemeConfigEQ applies the EQ predicate on the "theme_config" field.
+func ThemeConfigEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldThemeConfig, v))
+}
+
+// ThemeConfigNEQ applies the NEQ predicate on the "theme_config" field.
+func ThemeConfigNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldThemeConfig, v))
+}
+
+// ThemeConfigIn applies the In predicate on the "theme_config" field.
+func ThemeConfigIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldThemeConfig, vs...))
+}
+
+// ThemeConfigNotIn applies the NotIn predicate on the "theme_config" field.
+func ThemeConfigNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldThemeConfig, vs...))
+}
+
+// ThemeConfigGT applies the GT predicate on the "theme_config" field.
+func ThemeConfigGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldThemeConfig, v))
+}
+
+// ThemeConfigGTE applies the GTE predicate on the "theme_config" field.
+func ThemeConfigGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldThemeConfig, v))
+}
+
+// ThemeConfigLT applies the LT predicate on the "theme_config" field.
+func ThemeConfigLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldThemeConfig, v))
+}
+
+// ThemeConfigLTE applies the LTE predicate on the "theme_config" field.
+func ThemeConfigLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldThemeConfig, v))
+}
+
+// ThemeConfigContains applies the Contains predicate on the "theme_config" field.
+func ThemeConfigContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldThemeConfig, v))
+}
+
+// ThemeConfigHasPrefix applies the HasPrefix predicate on the "theme_config" field.
+func ThemeConfigHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldThemeConfig, v))
+}
+
+// ThemeConfigHasSuffix applies the HasSuffix predicate on the "theme_config" field.
+func ThemeConfigHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldThemeConfig, v))
+}
+
+// ThemeConfigIsNil applies the IsNil predicate on the "theme_config" field.
+func ThemeConfigIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldThemeConfig))
+}
+
+// ThemeConfigNotNil applies the NotNil predicate on the "theme_config" field.
+func ThemeConfigNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldThemeConfig))
+}
+
+// ThemeConfigEqualFold applies the EqualFold predicate on the "theme_config" field.
+func ThemeConfigEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldThemeConfig, v))
+}
+
+// ThemeConfigContainsFold applies the ContainsFold predicate on the "theme_config" field.
+func ThemeConfigContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldThemeConfig, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

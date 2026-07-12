@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	entgo.io/ent v0.14.6
+	github.com/crewjam/saml v0.5.1
 	github.com/go-kratos/kratos/contrib/config/apollo/v3 v3.0.0-20260617100506-4e232a3eff59
 	github.com/go-kratos/kratos/contrib/config/consul/v3 v3.0.0-20260617100506-4e232a3eff59
 	github.com/go-kratos/kratos/contrib/config/kubernetes/v3 v3.0.0-20260617100506-4e232a3eff59
@@ -16,6 +17,7 @@ require (
 	github.com/go-kratos/kratos/contrib/registry/nacos/v3 v3.0.0-20260617100506-4e232a3eff59
 	github.com/go-kratos/kratos/contrib/registry/polaris/v3 v3.0.0-20260617100506-4e232a3eff59
 	github.com/go-kratos/kratos/contrib/registry/zookeeper/v3 v3.0.0-20260617100506-4e232a3eff59
+	github.com/go-ldap/ldap/v3 v3.4.13
 	github.com/go-sql-driver/mysql v1.10.0
 	github.com/go-zookeeper/zk v1.0.4
 	github.com/golang-jwt/jwt/v5 v5.3.1
@@ -25,8 +27,11 @@ require (
 	github.com/nacos-group/nacos-sdk-go v1.1.6
 	github.com/nacos-group/nacos-sdk-go/v2 v2.3.5
 	github.com/polarismesh/polaris-go v1.7.0
+	github.com/pquerna/otp v1.5.0
 	github.com/prometheus/client_golang v1.23.2
+	github.com/redis/go-redis/v9 v9.20.1
 	github.com/robfig/cron/v3 v3.0.1
+	github.com/russellhaering/goxmldsig v1.4.0
 	go.einride.tech/aip v0.86.3
 	go.etcd.io/etcd/client/v3 v3.6.11
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.44.0
@@ -43,11 +48,11 @@ require (
 
 require (
 	github.com/Azure/go-ntlmssp v0.1.0 // indirect
+	github.com/beevik/etree v1.5.0 // indirect
 	github.com/boombuler/barcode v1.0.1-0.20190219062509-6c824513bacc // indirect
 	github.com/go-asn1-ber/asn1-ber v1.5.8-0.20250403174932-29230038a667 // indirect
-	github.com/go-ldap/ldap/v3 v3.4.13 // indirect
-	github.com/pquerna/otp v1.5.0 // indirect
-	github.com/redis/go-redis/v9 v9.20.1 // indirect
+	github.com/jonboulle/clockwork v0.2.2 // indirect
+	github.com/mattermost/xml-roundtrip-validator v0.1.0 // indirect
 	go.uber.org/atomic v1.11.0 // indirect
 )
 
@@ -172,7 +177,7 @@ require (
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/exp v0.0.0-20260508232706-74f9aab9d74a // indirect
 	golang.org/x/mod v0.36.0 // indirect
-	golang.org/x/oauth2 v0.36.0 // indirect
+	golang.org/x/oauth2 v0.36.0
 	golang.org/x/term v0.44.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	gopkg.in/evanphx/json-patch.v4 v4.13.0 // indirect

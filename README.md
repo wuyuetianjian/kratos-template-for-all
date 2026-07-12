@@ -75,6 +75,12 @@ The in-memory data layer intentionally stays simple. It demonstrates flow across
 layers, but does not implement a full query engine. Real repositories can apply
 parsed filters and ordering in SQL, Ent, or another storage layer.
 
+## User Preferences API
+
+Authenticated users can persist their admin UI theme preference with
+`PUT /v1/auth/me/theme`. The selected `theme_preset`, `theme_mode`, and optional
+`theme_config` are stored on the user and returned by `GET /v1/auth/me`.
+
 ## Development Commands
 
 Install generators:
@@ -341,6 +347,92 @@ readiness and liveness checks can run without a token. Authentication
 allowlisting is intentionally code-level, not configuration-level; update
 `authAllowlist` in `internal/server/auth.go` to expose more unauthenticated
 operations.
+
+Disabled users are rejected during local, LDAP, OIDC, and SAML login. Browser
+SSO callbacks redirect disabled accounts to `/403?reason=disabled`; other
+authenticated permission failures can use the same `/403` page with the default
+permission-denied reason.
+
+LDAP authentication uses the same `POST /v1/auth/login` username/password flow.
+The backend checks the local user first; if the user is missing or the local
+password check fails, it tries the enabled LDAP provider. LDAP providers are
+not returned as public browser redirect login buttons.
+
+LDAP SSO provider settings can be tested before saving with
+`POST /v1/sso/providers/test`, using the unsaved form configuration plus a test
+username and password. The test does not persist the provider or upsert a user.
+OAuth, OIDC, and SAML providers are validated through their normal browser
+redirect login flow instead of direct username/password testing.
+
+OIDC browser login is exposed through:
+
+- `GET /v1/sso/login/{id}?redirect_uri=http://localhost:5173/admin`
+- `GET /v1/sso/callback/{id}`
+
+For a local Keycloak realm named `test` at `http://127.0.0.1:8080/`, configure
+the provider with `issuer=http://127.0.0.1:8080/realms/test`,
+`scopes=openid profile email`, and `user_attr_username=preferred_username`.
+When the frontend uses the Vite proxy on `http://localhost:5173`, Keycloak's
+Valid redirect URIs should include `http://localhost:5173/v1/sso/callback/*`.
+Valid post logout redirect URIs should point to frontend pages, for example
+`http://localhost:5173/*`.
+
+SAML 2.0 (`type=saml2`) reuses the same login/callback endpoints. The login
+endpoint builds a signed `AuthnRequest` and the callback consumes the IdP's
+`SAMLResponse`. Configure `idp_entity_id`, `idp_sso_url`, `idp_certificate`,
+`sp_entity_id` (must equal the IdP client id), and — when the IdP requires
+signed requests, as Keycloak does by default — `sign_request=true` with a
+matching `sp_private_key`/`sp_certificate` pair whose certificate is also
+registered on the IdP client's signing keys. `POST /v1/sso/saml/keypair`
+generates a self-signed SP key pair for that purpose (exposed as a *Generate SP
+Certificate* button on the SSO admin page). See
+[docs/sso-saml-design.md](docs/sso-saml-design.md) for the full key reference,
+request signing, RelayState encoding, ACS URL consistency, and Keycloak setup.
+
+SSO users capture an **email** on the `User` record: SAML reads the
+`user_attr_email` attribute (default `email`, requires an IdP attribute mapper),
+OIDC reads the `email` claim. The local **username** defaults to the assertion
+NameID (Keycloak's default NameID is the username); set `user_attr_username`
+only to override it with a specific attribute/claim such as `email`.
+
+**Single logout (SLO):** `POST /v1/auth/logout` returns `sso_logout_url` for SSO
+sessions; the browser is redirected there to also terminate the IdP session.
+OIDC uses the discovery `end_session_endpoint`; SAML sends a query-signed
+`LogoutRequest` and the IdP posts a `LogoutResponse` back to `/v1/sso/slo/{id}`,
+which redirects to the app. Each session stores its provider id and (for SAML)
+the NameID needed to build the logout request. Configure the Keycloak client's
+*Valid post logout redirect URIs* (OIDC) or *Logout Service URL* (SAML).
+
+Administrators can remove a single auth source from a user with
+`DELETE /v1/users/{user_id}/auth-sources/{source}` (the last remaining source
+cannot be removed).
+
+**Importing the SP certificate into Keycloak (SAML request signing).** When the
+IdP requires signed requests, Keycloak must hold the SP's public certificate to
+verify them. Copy the provider's *SP Certificate* value (the PEM including the
+`BEGIN/END CERTIFICATE` lines — never the private key), then in the Keycloak
+admin console: **Clients → your SAML client → Keys → Signing keys**, ensure
+*Client signature required* is ON, click **Import key**, choose archive format
+**Certificate PEM**, paste the certificate, and import. Also set *Signature
+Algorithm* to `RSA_SHA256` and, for logout, enable *Sign documents*.
+Regenerating the SP key pair invalidates the old certificate, so re-import the
+new one each time.
+
+User records keep the internal `source` and `auth_sources` values (`local`,
+`ldap`, `oidc`, `saml2`, and so on) so management APIs can still delete or check
+individual auth sources. The frontend resolves those values against configured
+SSO providers and displays them as provider name plus protocol, for example
+`Keycloak (OIDC)`, `Corporate LDAP (LDAP)`, or `Local (LOCAL)`.
+
+Administrators can reset passwords for local users with
+`POST /v1/users/{user_id}/reset-password`. The endpoint generates a random
+password, stores only its bcrypt hash, returns the plaintext password once, and
+rejects LDAP users because their password is managed by LDAP.
+
+Online sessions returned by `GET /v1/sessions` include `login_source`. Local
+password logins are recorded as `Local (LOCAL)`, while SSO-backed logins use the
+configured provider name plus protocol, such as `Keycloak (OIDC)` or
+`Corporate LDAP (LDAP)`.
 
 Prometheus metrics can be enabled and exposed through the existing HTTP server:
 

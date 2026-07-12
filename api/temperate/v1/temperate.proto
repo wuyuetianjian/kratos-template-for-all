@@ -28,7 +28,7 @@ service TemperateService {
         };
     }
 
-    rpc Logout(LogoutRequest) returns (google.protobuf.Empty) {
+    rpc Logout(LogoutRequest) returns (LogoutReply) {
         option (google.api.http) = {
             post: "/v1/auth/logout"
             body: "*"
@@ -51,6 +51,13 @@ service TemperateService {
     rpc GetCurrentUser(google.protobuf.Empty) returns (User) {
         option (google.api.http) = {
             get: "/v1/auth/me"
+        };
+    }
+
+    rpc UpdateCurrentUserTheme(UpdateCurrentUserThemeRequest) returns (User) {
+        option (google.api.http) = {
+            put: "/v1/auth/me/theme"
+            body: "*"
         };
     }
 
@@ -86,10 +93,23 @@ service TemperateService {
         };
     }
 
+    rpc ResetUserPassword(ResetUserPasswordRequest) returns (ResetUserPasswordReply) {
+        option (google.api.http) = {
+            post: "/v1/users/{user_id}/reset-password"
+            body: "*"
+        };
+    }
+
     rpc AssignUserRoles(AssignUserRolesRequest) returns (User) {
         option (google.api.http) = {
             put: "/v1/users/{user_id}/roles"
             body: "*"
+        };
+    }
+
+    rpc DeleteUserAuthSource(DeleteUserAuthSourceRequest) returns (User) {
+        option (google.api.http) = {
+            delete: "/v1/users/{user_id}/auth-sources/{source}"
         };
     }
 
@@ -205,9 +225,24 @@ service TemperateService {
         };
     }
 
+    rpc TestSSOProvider(TestSSOProviderRequest) returns (TestSSOProviderReply) {
+        option (google.api.http) = {
+            post: "/v1/sso/providers/test"
+            body: "*"
+        };
+    }
+
     rpc DeleteSSOProvider(DeleteSSOProviderRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             delete: "/v1/sso/providers/{id}"
+        };
+    }
+
+    // Generate a self-signed SP key pair for SAML request signing.
+    rpc GenerateSAMLKeyPair(GenerateSAMLKeyPairRequest) returns (GenerateSAMLKeyPairReply) {
+        option (google.api.http) = {
+            post: "/v1/sso/saml/keypair"
+            body: "*"
         };
     }
 
@@ -347,6 +382,11 @@ message LoginReply {
 
 message LogoutRequest {
     string detail = 1;
+    string redirect_uri = 2;
+}
+
+message LogoutReply {
+    string sso_logout_url = 1;
 }
 
 message InitialPasswordReply {
@@ -371,6 +411,11 @@ message User {
     google.protobuf.Timestamp updated_at = 8;
     bool totp_enabled = 9;
     string source = 10;
+    string theme_preset = 11;
+    string theme_mode = 12;
+    string theme_config = 13;
+    repeated string auth_sources = 14;
+    string email = 15;
 }
 
 message Role {
@@ -406,6 +451,7 @@ message CreateUserRequest {
 message ListUsersRequest {
     int32 page_size = 1;
     int32 page_token = 2;
+    string search = 3;
 }
 
 message ListUsersReply {
@@ -424,13 +470,32 @@ message UpdateUserRequest {
     repeated int64 role_ids = 4;
 }
 
+message UpdateCurrentUserThemeRequest {
+    string theme_preset = 1;
+    string theme_mode = 2;
+    string theme_config = 3;
+}
+
 message DeleteUserRequest {
     int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ResetUserPasswordRequest {
+    int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ResetUserPasswordReply {
+    string password = 1;
 }
 
 message AssignUserRolesRequest {
     int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
     repeated int64 role_ids = 2;
+}
+
+message DeleteUserAuthSourceRequest {
+    int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
+    string source = 2 [(google.api.field_behavior) = REQUIRED];
 }
 
 message CreateRoleRequest {
@@ -543,6 +608,19 @@ message ListSSOProvidersReply {
     repeated SSOProvider providers = 1;
 }
 
+message TestSSOProviderRequest {
+    string type = 1 [(google.api.field_behavior) = REQUIRED];
+    map<string, string> config = 2;
+    string username = 3 [(google.api.field_behavior) = REQUIRED];
+    string password = 4 [(google.api.field_behavior) = REQUIRED];
+}
+
+message TestSSOProviderReply {
+    bool success = 1;
+    string display_name = 2;
+    string message = 3;
+}
+
 message GetSSOProviderRequest {
     int64 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
@@ -569,6 +647,16 @@ message DeleteSSOProviderRequest {
     int64 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 
+message GenerateSAMLKeyPairRequest {
+    // Certificate common name; defaults to "temperate-sp" when empty.
+    string common_name = 1;
+}
+
+message GenerateSAMLKeyPairReply {
+    string private_key = 1;
+    string certificate = 2;
+}
+
 // ── Session messages ──────────────────────────────────────────────────────────
 
 message UserSession {
@@ -582,6 +670,7 @@ message UserSession {
     string kicked_by = 8;
     google.protobuf.Timestamp login_at = 9;
     google.protobuf.Timestamp last_access_at = 10;
+    string login_source = 11;
 }
 
 message ListSessionsRequest {
@@ -636,6 +725,9 @@ message SystemSettingsReply {
     string site_icon = 4;
     string corner_icon = 5;
     bool totp_enabled = 6;
+    string default_theme_preset = 7;
+    string default_theme_mode = 8;
+    string default_theme_config = 9;
 }
 
 message UpdateSystemSettingsRequest {
@@ -645,6 +737,9 @@ message UpdateSystemSettingsRequest {
     string site_icon = 4;
     string corner_icon = 5;
     bool totp_enabled = 6;
+    string default_theme_preset = 7;
+    string default_theme_mode = 8;
+    string default_theme_config = 9;
 }
 
 // ── Service account messages ──────────────────────────────────────────────────

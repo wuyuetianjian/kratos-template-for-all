@@ -20,6 +20,8 @@ const (
 	FieldPasswordHash = "password_hash"
 	// FieldDisplayName holds the string denoting the display_name field in the database.
 	FieldDisplayName = "display_name"
+	// FieldEmail holds the string denoting the email field in the database.
+	FieldEmail = "email"
 	// FieldDisabled holds the string denoting the disabled field in the database.
 	FieldDisabled = "disabled"
 	// FieldSystem holds the string denoting the system field in the database.
@@ -32,6 +34,14 @@ const (
 	FieldTotpEnabled = "totp_enabled"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
+	// FieldAuthSources holds the string denoting the auth_sources field in the database.
+	FieldAuthSources = "auth_sources"
+	// FieldThemePreset holds the string denoting the theme_preset field in the database.
+	FieldThemePreset = "theme_preset"
+	// FieldThemeMode holds the string denoting the theme_mode field in the database.
+	FieldThemeMode = "theme_mode"
+	// FieldThemeConfig holds the string denoting the theme_config field in the database.
+	FieldThemeConfig = "theme_config"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -62,12 +72,17 @@ var Columns = []string{
 	FieldUsername,
 	FieldPasswordHash,
 	FieldDisplayName,
+	FieldEmail,
 	FieldDisabled,
 	FieldSystem,
 	FieldInitialPasswordUsed,
 	FieldTotpSecret,
 	FieldTotpEnabled,
 	FieldSource,
+	FieldAuthSources,
+	FieldThemePreset,
+	FieldThemeMode,
+	FieldThemeConfig,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -101,6 +116,12 @@ var (
 	DefaultTotpEnabled bool
 	// DefaultSource holds the default value on creation for the "source" field.
 	DefaultSource string
+	// DefaultThemePreset holds the default value on creation for the "theme_preset" field.
+	DefaultThemePreset string
+	// DefaultThemeMode holds the default value on creation for the "theme_mode" field.
+	DefaultThemeMode string
+	// DefaultThemeConfig holds the default value on creation for the "theme_config" field.
+	DefaultThemeConfig string
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -132,6 +153,11 @@ func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisplayName, opts...).ToFunc()
 }
 
+// ByEmail orders the results by the email field.
+func ByEmail(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmail, opts...).ToFunc()
+}
+
 // ByDisabled orders the results by the disabled field.
 func ByDisabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisabled, opts...).ToFunc()
@@ -160,6 +186,21 @@ func ByTotpEnabled(opts ...sql.OrderTermOption) OrderOption {
 // BySource orders the results by the source field.
 func BySource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSource, opts...).ToFunc()
+}
+
+// ByThemePreset orders the results by the theme_preset field.
+func ByThemePreset(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldThemePreset, opts...).ToFunc()
+}
+
+// ByThemeMode orders the results by the theme_mode field.
+func ByThemeMode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldThemeMode, opts...).ToFunc()
+}
+
+// ByThemeConfig orders the results by the theme_config field.
+func ByThemeConfig(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldThemeConfig, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

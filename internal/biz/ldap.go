@@ -11,10 +11,10 @@ import (
 
 // tryLDAPLogin attempts authentication against the first enabled LDAP provider.
 // On success it upserts the user in the local DB (source="ldap") and returns it.
-func (uc *UseCase) tryLDAPLogin(ctx context.Context, username, password string) (*User, error) {
+func (uc *UseCase) tryLDAPLogin(ctx context.Context, username, password string) (*User, *SSOProvider, error) {
 	providers, err := uc.ssoRepo.ListSSOProviders(ctx, false)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for _, p := range providers {
 		if p.Type != string(SSOTypeLDAP) {
@@ -26,11 +26,11 @@ func (uc *UseCase) tryLDAPLogin(ctx context.Context, username, password string) 
 		}
 		user, err := uc.authRepo.UpsertLDAPUser(ctx, username, displayName)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return user, nil
+		return user, &p, nil
 	}
-	return nil, fmt.Errorf("no ldap provider matched")
+	return nil, nil, fmt.Errorf("no ldap provider matched")
 }
 
 func ldapAuthenticate(p *SSOProvider, username, password string) (displayName string, err error) {

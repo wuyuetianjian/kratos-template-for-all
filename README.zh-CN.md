@@ -71,6 +71,12 @@ openapi.yaml          生成的 OpenAPI 文档
 内存数据层刻意保持简单。它展示了数据在各层之间的流转，但没有实现完整的
 查询引擎。真实仓库可以在 SQL、Ent 或其他存储层中应用解析后的过滤和排序。
 
+## 用户偏好 API
+
+已登录用户可以通过 `PUT /v1/auth/me/theme` 保存后台界面主题偏好。
+`theme_preset`、`theme_mode` 和可选的 `theme_config` 会存到用户记录中，
+并在 `GET /v1/auth/me` 返回。
+
 ## 开发命令
 
 安装生成器：
@@ -325,6 +331,66 @@ data:
 readiness 和 liveness 检查能够运行。认证白名单刻意保持为代码级，而不是
 配置级；如需暴露更多免认证操作，请更新 `internal/server/auth.go` 中的
 `authAllowlist`。
+
+被禁用用户在本地、LDAP、OIDC 和 SAML 登录时都会被拒绝。浏览器 SSO 回调会把
+被禁用账号跳转到 `/403?reason=disabled`；其他已登录但权限不足的场景可复用
+`/403` 页面并显示默认的权限不足原因。
+
+LDAP 认证复用同一个 `POST /v1/auth/login` 用户名密码流程。后端会先检查
+本地用户；如果用户不存在或本地密码校验失败，再尝试已启用的 LDAP provider。
+LDAP provider 不会作为公开的浏览器跳转登录按钮返回。
+
+LDAP SSO provider 设置可在保存前通过 `POST /v1/sso/providers/test` 测试，
+使用尚未保存的表单配置和测试账号密码。测试不会持久化 provider，也不会创建
+或更新用户。OAuth、OIDC 和 SAML provider 通过正常的浏览器跳转登录流程验证，
+不支持在配置页直接用用户名密码测试。
+
+OIDC 与 SAML 都复用 `GET /v1/sso/login/{id}` 和 `/v1/sso/callback/{id}`，
+登录处理器按 provider `type` 分派。SAML 2.0（`type=saml2`）登录端点会构造
+签名后的 `AuthnRequest`，回调端点消费 IdP 返回的 `SAMLResponse`，用配置的
+IdP 证书验签后 upsert 一个 `saml2` 来源用户。需要配置 `idp_entity_id`、
+`idp_sso_url`、`idp_certificate`、`sp_entity_id`（必须等于 IdP 侧的 client
+id）；当 IdP 要求请求签名时（Keycloak 默认要求），还需 `sign_request=true`
+以及成对的 `sp_private_key`/`sp_certificate`，且该证书要注册到 IdP client 的
+签名密钥中。`POST /v1/sso/saml/keypair` 可生成自签名 SP 密钥对（SSO 管理页上
+是「生成 SP 证书」按钮）。完整字段说明、请求签名、RelayState 编码、ACS 一致性
+与 Keycloak 配置见 [docs/sso-saml-design.md](docs/sso-saml-design.md)。
+
+SSO 用户会在 `User` 上记录**邮箱**：SAML 读取 `user_attr_email` 属性（默认
+`email`，需 IdP 配属性 mapper），OIDC 读取 `email` claim。本地**用户名**默认
+取断言 NameID（Keycloak 默认 NameID 即用户名）；只有想改用某个属性/claim（如
+`email`）时才设置 `user_attr_username`。
+
+**单点登出（SLO）：** `POST /v1/auth/logout` 对 SSO 会话返回 `sso_logout_url`，
+浏览器跳转过去以同时注销 IdP 会话。OIDC 用 discovery 的 `end_session_endpoint`；
+SAML 发送查询串签名的 `LogoutRequest`，IdP 把 `LogoutResponse` POST 回
+`/v1/sso/slo/{id}`，再跳回应用。每个会话存了 provider id 和（SAML）构建登出
+请求所需的 NameID。需在 Keycloak client 配置 *Valid post logout redirect URIs*
+（OIDC）或 *Logout Service URL*（SAML）。
+
+管理员可通过 `DELETE /v1/users/{user_id}/auth-sources/{source}` 删除用户的单个
+源认证（最后一个源不可删除）。
+
+**把 SP 证书导入 Keycloak（SAML 请求签名）。** 当 IdP 要求签名请求时，Keycloak
+需要持有 SP 的公钥证书来验签。复制 provider 的 *SP Certificate* 值（含
+`BEGIN/END CERTIFICATE` 头尾的 PEM，**切勿导入私钥**），然后在 Keycloak 管理台：
+**Clients → 你的 SAML client → Keys → Signing keys**，确认 *Client signature
+required* 为 ON，点 **Import key**，Archive format 选 **Certificate PEM**，
+粘贴证书并导入。同时把 *Signature Algorithm* 设为 `RSA_SHA256`；登出场景还需
+开启 *Sign documents*。每次「生成 SP 证书」都会作废旧证书，需要重新导入新证书。
+
+用户记录仍保留内部 `source` 和 `auth_sources` 值（如 `local`、`ldap`、`oidc`、
+`saml2` 等），以便管理接口继续删除或判断单个认证来源。前端会根据已配置的
+SSO provider 把这些内部值展示为 provider 名称加协议，例如 `Keycloak (OIDC)`、
+`Corporate LDAP (LDAP)` 或 `Local (LOCAL)`。
+
+管理员可以通过 `POST /v1/users/{user_id}/reset-password` 重置本地用户密码。
+接口由服务端生成随机密码，只保存 bcrypt 哈希，并在响应中仅返回一次明文密码；
+LDAP 用户密码由 LDAP 管理，因此会被拒绝。
+
+`GET /v1/sessions` 返回的在线会话包含 `login_source`。本地密码登录会记录为
+`Local (LOCAL)`；SSO 认证登录会记录为配置的 provider 名称加协议，例如
+`Keycloak (OIDC)` 或 `Corporate LDAP (LDAP)`。
 
 Prometheus 指标可通过现有 HTTP server 启用和暴露：
 

@@ -32,8 +32,10 @@ const OperationTemperateServiceDeleteRole = "/temperate.v1.TemperateService/Dele
 const OperationTemperateServiceDeleteSSOProvider = "/temperate.v1.TemperateService/DeleteSSOProvider"
 const OperationTemperateServiceDeleteServiceAccount = "/temperate.v1.TemperateService/DeleteServiceAccount"
 const OperationTemperateServiceDeleteUser = "/temperate.v1.TemperateService/DeleteUser"
+const OperationTemperateServiceDeleteUserAuthSource = "/temperate.v1.TemperateService/DeleteUserAuthSource"
 const OperationTemperateServiceDisable2FA = "/temperate.v1.TemperateService/Disable2FA"
 const OperationTemperateServiceEnable2FA = "/temperate.v1.TemperateService/Enable2FA"
+const OperationTemperateServiceGenerateSAMLKeyPair = "/temperate.v1.TemperateService/GenerateSAMLKeyPair"
 const OperationTemperateServiceGetCurrentUser = "/temperate.v1.TemperateService/GetCurrentUser"
 const OperationTemperateServiceGetInitialPassword = "/temperate.v1.TemperateService/GetInitialPassword"
 const OperationTemperateServiceGetRole = "/temperate.v1.TemperateService/GetRole"
@@ -55,8 +57,11 @@ const OperationTemperateServiceListUsers = "/temperate.v1.TemperateService/ListU
 const OperationTemperateServiceLogin = "/temperate.v1.TemperateService/Login"
 const OperationTemperateServiceLogout = "/temperate.v1.TemperateService/Logout"
 const OperationTemperateServiceRegenerateServiceAccountToken = "/temperate.v1.TemperateService/RegenerateServiceAccountToken"
+const OperationTemperateServiceResetUserPassword = "/temperate.v1.TemperateService/ResetUserPassword"
 const OperationTemperateServiceSetRoleInheritances = "/temperate.v1.TemperateService/SetRoleInheritances"
 const OperationTemperateServiceSetup2FA = "/temperate.v1.TemperateService/Setup2FA"
+const OperationTemperateServiceTestSSOProvider = "/temperate.v1.TemperateService/TestSSOProvider"
+const OperationTemperateServiceUpdateCurrentUserTheme = "/temperate.v1.TemperateService/UpdateCurrentUserTheme"
 const OperationTemperateServiceUpdatePermission = "/temperate.v1.TemperateService/UpdatePermission"
 const OperationTemperateServiceUpdateRole = "/temperate.v1.TemperateService/UpdateRole"
 const OperationTemperateServiceUpdateSSOProvider = "/temperate.v1.TemperateService/UpdateSSOProvider"
@@ -80,8 +85,11 @@ type TemperateServiceHTTPServer interface {
 	DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error)
 	DeleteServiceAccount(context.Context, *DeleteServiceAccountRequest) (*emptypb.Empty, error)
 	DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error)
+	DeleteUserAuthSource(context.Context, *DeleteUserAuthSourceRequest) (*User, error)
 	Disable2FA(context.Context, *Disable2FARequest) (*emptypb.Empty, error)
 	Enable2FA(context.Context, *Enable2FARequest) (*emptypb.Empty, error)
+	// GenerateSAMLKeyPair Generate a self-signed SP key pair for SAML request signing.
+	GenerateSAMLKeyPair(context.Context, *GenerateSAMLKeyPairRequest) (*GenerateSAMLKeyPairReply, error)
 	GetCurrentUser(context.Context, *emptypb.Empty) (*User, error)
 	GetInitialPassword(context.Context, *emptypb.Empty) (*InitialPasswordReply, error)
 	GetRole(context.Context, *GetRoleRequest) (*Role, error)
@@ -103,10 +111,13 @@ type TemperateServiceHTTPServer interface {
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsReply, error)
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersReply, error)
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
-	Logout(context.Context, *LogoutRequest) (*emptypb.Empty, error)
+	Logout(context.Context, *LogoutRequest) (*LogoutReply, error)
 	RegenerateServiceAccountToken(context.Context, *RegenerateServiceAccountTokenRequest) (*ServiceAccountTokenReply, error)
+	ResetUserPassword(context.Context, *ResetUserPasswordRequest) (*ResetUserPasswordReply, error)
 	SetRoleInheritances(context.Context, *SetRoleInheritancesRequest) (*Role, error)
 	Setup2FA(context.Context, *emptypb.Empty) (*Setup2FAReply, error)
+	TestSSOProvider(context.Context, *TestSSOProviderRequest) (*TestSSOProviderReply, error)
+	UpdateCurrentUserTheme(context.Context, *UpdateCurrentUserThemeRequest) (*User, error)
 	UpdatePermission(context.Context, *UpdatePermissionRequest) (*Permission, error)
 	UpdateRole(context.Context, *UpdateRoleRequest) (*Role, error)
 	UpdateSSOProvider(context.Context, *UpdateSSOProviderRequest) (*SSOProvider, error)
@@ -124,12 +135,15 @@ func RegisterTemperateServiceHTTPServer(s *http.Server, srv TemperateServiceHTTP
 	r.Handle("GET", "/v1/auth/initial-password", _TemperateService_GetInitialPassword0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/auth/change-password", _TemperateService_ChangePassword0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/auth/me", _TemperateService_GetCurrentUser0_HTTP_Handler(srv))
+	r.Handle("PUT", "/v1/auth/me/theme", _TemperateService_UpdateCurrentUserTheme0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/users", _TemperateService_CreateUser0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/users", _TemperateService_ListUsers0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/users/{id}", _TemperateService_GetUser0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/users/{id}", _TemperateService_UpdateUser0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/users/{id}", _TemperateService_DeleteUser0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/users/{user_id}/reset-password", _TemperateService_ResetUserPassword0_HTTP_Handler(srv))
 	r.Handle("PUT", "/v1/users/{user_id}/roles", _TemperateService_AssignUserRoles0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/v1/users/{user_id}/auth-sources/{source}", _TemperateService_DeleteUserAuthSource0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/roles", _TemperateService_CreateRole0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/roles", _TemperateService_ListRoles0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/roles/{id}", _TemperateService_GetRole0_HTTP_Handler(srv))
@@ -147,7 +161,9 @@ func RegisterTemperateServiceHTTPServer(s *http.Server, srv TemperateServiceHTTP
 	r.Handle("GET", "/v1/sso/providers/{id}", _TemperateService_GetSSOProvider0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/sso/providers", _TemperateService_CreateSSOProvider0_HTTP_Handler(srv))
 	r.Handle("PATCH", "/v1/sso/providers/{id}", _TemperateService_UpdateSSOProvider0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/sso/providers/test", _TemperateService_TestSSOProvider0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/sso/providers/{id}", _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/sso/saml/keypair", _TemperateService_GenerateSAMLKeyPair0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/sessions", _TemperateService_ListSessions0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/sessions/{id}/kick", _TemperateService_KickSession0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/audit-logs", _TemperateService_ListAuditLogs0_HTTP_Handler(srv))
@@ -218,7 +234,7 @@ func _TemperateService_Logout0_HTTP_Handler(srv TemperateServiceHTTPServer) func
 		if err != nil {
 			return err
 		}
-		reply := out.(*emptypb.Empty)
+		reply := out.(*LogoutReply)
 		return ctx.Result(200, reply)
 	}
 }
@@ -270,6 +286,25 @@ func _TemperateService_GetCurrentUser0_HTTP_Handler(srv TemperateServiceHTTPServ
 		http.SetOperation(ctx, OperationTemperateServiceGetCurrentUser)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
 			return srv.GetCurrentUser(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*User)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_UpdateCurrentUserTheme0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateCurrentUserThemeRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceUpdateCurrentUserTheme)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateCurrentUserTheme(ctx, req.(*UpdateCurrentUserThemeRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -384,6 +419,28 @@ func _TemperateService_DeleteUser0_HTTP_Handler(srv TemperateServiceHTTPServer) 
 	}
 }
 
+func _TemperateService_ResetUserPassword0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ResetUserPasswordRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceResetUserPassword)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ResetUserPassword(ctx, req.(*ResetUserPasswordRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ResetUserPasswordReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _TemperateService_AssignUserRoles0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in AssignUserRolesRequest
@@ -396,6 +453,28 @@ func _TemperateService_AssignUserRoles0_HTTP_Handler(srv TemperateServiceHTTPSer
 		http.SetOperation(ctx, OperationTemperateServiceAssignUserRoles)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
 			return srv.AssignUserRoles(ctx, req.(*AssignUserRolesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*User)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_DeleteUserAuthSource0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteUserAuthSourceRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceDeleteUserAuthSource)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteUserAuthSource(ctx, req.(*DeleteUserAuthSourceRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -756,6 +835,25 @@ func _TemperateService_UpdateSSOProvider0_HTTP_Handler(srv TemperateServiceHTTPS
 	}
 }
 
+func _TemperateService_TestSSOProvider0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in TestSSOProviderRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceTestSSOProvider)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.TestSSOProvider(ctx, req.(*TestSSOProviderRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*TestSSOProviderReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in DeleteSSOProviderRequest
@@ -774,6 +872,25 @@ func _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv TemperateServiceHTTPS
 			return err
 		}
 		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_GenerateSAMLKeyPair0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GenerateSAMLKeyPairRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceGenerateSAMLKeyPair)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GenerateSAMLKeyPair(ctx, req.(*GenerateSAMLKeyPairRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GenerateSAMLKeyPairReply)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1115,8 +1232,11 @@ type TemperateServiceHTTPClient interface {
 	DeleteSSOProvider(ctx context.Context, req *DeleteSSOProviderRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteServiceAccount(ctx context.Context, req *DeleteServiceAccountRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteUser(ctx context.Context, req *DeleteUserRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	DeleteUserAuthSource(ctx context.Context, req *DeleteUserAuthSourceRequest, opts ...http.CallOption) (rsp *User, err error)
 	Disable2FA(ctx context.Context, req *Disable2FARequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	Enable2FA(ctx context.Context, req *Enable2FARequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// GenerateSAMLKeyPair Generate a self-signed SP key pair for SAML request signing.
+	GenerateSAMLKeyPair(ctx context.Context, req *GenerateSAMLKeyPairRequest, opts ...http.CallOption) (rsp *GenerateSAMLKeyPairReply, err error)
 	GetCurrentUser(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *User, err error)
 	GetInitialPassword(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *InitialPasswordReply, err error)
 	GetRole(ctx context.Context, req *GetRoleRequest, opts ...http.CallOption) (rsp *Role, err error)
@@ -1138,10 +1258,13 @@ type TemperateServiceHTTPClient interface {
 	ListSessions(ctx context.Context, req *ListSessionsRequest, opts ...http.CallOption) (rsp *ListSessionsReply, err error)
 	ListUsers(ctx context.Context, req *ListUsersRequest, opts ...http.CallOption) (rsp *ListUsersReply, err error)
 	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *LoginReply, err error)
-	Logout(ctx context.Context, req *LogoutRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	Logout(ctx context.Context, req *LogoutRequest, opts ...http.CallOption) (rsp *LogoutReply, err error)
 	RegenerateServiceAccountToken(ctx context.Context, req *RegenerateServiceAccountTokenRequest, opts ...http.CallOption) (rsp *ServiceAccountTokenReply, err error)
+	ResetUserPassword(ctx context.Context, req *ResetUserPasswordRequest, opts ...http.CallOption) (rsp *ResetUserPasswordReply, err error)
 	SetRoleInheritances(ctx context.Context, req *SetRoleInheritancesRequest, opts ...http.CallOption) (rsp *Role, err error)
 	Setup2FA(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *Setup2FAReply, err error)
+	TestSSOProvider(ctx context.Context, req *TestSSOProviderRequest, opts ...http.CallOption) (rsp *TestSSOProviderReply, err error)
+	UpdateCurrentUserTheme(ctx context.Context, req *UpdateCurrentUserThemeRequest, opts ...http.CallOption) (rsp *User, err error)
 	UpdatePermission(ctx context.Context, req *UpdatePermissionRequest, opts ...http.CallOption) (rsp *Permission, err error)
 	UpdateRole(ctx context.Context, req *UpdateRoleRequest, opts ...http.CallOption) (rsp *Role, err error)
 	UpdateSSOProvider(ctx context.Context, req *UpdateSSOProviderRequest, opts ...http.CallOption) (rsp *SSOProvider, err error)
@@ -1392,6 +1515,22 @@ func (c *TemperateServiceHTTPClientImpl) DeleteUser(ctx context.Context, in *Del
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) DeleteUserAuthSource(ctx context.Context, in *DeleteUserAuthSourceRequest, opts ...http.CallOption) (*User, error) {
+	var out User
+	pattern := "/v1/users/{user_id}/auth-sources/{source}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceDeleteUserAuthSource),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) Disable2FA(ctx context.Context, in *Disable2FARequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/v1/auth/2fa/disable"
@@ -1417,6 +1556,24 @@ func (c *TemperateServiceHTTPClientImpl) Enable2FA(ctx context.Context, in *Enab
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationTemperateServiceEnable2FA),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GenerateSAMLKeyPair Generate a self-signed SP key pair for SAML request signing.
+func (c *TemperateServiceHTTPClientImpl) GenerateSAMLKeyPair(ctx context.Context, in *GenerateSAMLKeyPairRequest, opts ...http.CallOption) (*GenerateSAMLKeyPairReply, error) {
+	var out GenerateSAMLKeyPairReply
+	pattern := "/v1/sso/saml/keypair"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceGenerateSAMLKeyPair),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -1733,8 +1890,8 @@ func (c *TemperateServiceHTTPClientImpl) Login(ctx context.Context, in *LoginReq
 	return &out, nil
 }
 
-func (c *TemperateServiceHTTPClientImpl) Logout(ctx context.Context, in *LogoutRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
-	var out emptypb.Empty
+func (c *TemperateServiceHTTPClientImpl) Logout(ctx context.Context, in *LogoutRequest, opts ...http.CallOption) (*LogoutReply, error) {
+	var out LogoutReply
 	pattern := "/v1/auth/logout"
 	path := http.BuildPath(pattern, in)
 	opts = append([]http.CallOption{
@@ -1758,6 +1915,23 @@ func (c *TemperateServiceHTTPClientImpl) RegenerateServiceAccountToken(ctx conte
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationTemperateServiceRegenerateServiceAccountToken),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) ResetUserPassword(ctx context.Context, in *ResetUserPasswordRequest, opts ...http.CallOption) (*ResetUserPasswordReply, error) {
+	var out ResetUserPasswordReply
+	pattern := "/v1/users/{user_id}/reset-password"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceResetUserPassword),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -1795,6 +1969,40 @@ func (c *TemperateServiceHTTPClientImpl) Setup2FA(ctx context.Context, in *empty
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) TestSSOProvider(ctx context.Context, in *TestSSOProviderRequest, opts ...http.CallOption) (*TestSSOProviderReply, error) {
+	var out TestSSOProviderReply
+	pattern := "/v1/sso/providers/test"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceTestSSOProvider),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) UpdateCurrentUserTheme(ctx context.Context, in *UpdateCurrentUserThemeRequest, opts ...http.CallOption) (*User, error) {
+	var out User
+	pattern := "/v1/auth/me/theme"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceUpdateCurrentUserTheme),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

@@ -164,31 +164,43 @@ func init() {
 	// user.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
 	user.UsernameValidator = userDescUsername.Validators[0].(func(string) error)
 	// userDescDisabled is the schema descriptor for disabled field.
-	userDescDisabled := userFields[3].Descriptor()
+	userDescDisabled := userFields[4].Descriptor()
 	// user.DefaultDisabled holds the default value on creation for the disabled field.
 	user.DefaultDisabled = userDescDisabled.Default.(bool)
 	// userDescSystem is the schema descriptor for system field.
-	userDescSystem := userFields[4].Descriptor()
+	userDescSystem := userFields[5].Descriptor()
 	// user.DefaultSystem holds the default value on creation for the system field.
 	user.DefaultSystem = userDescSystem.Default.(bool)
 	// userDescInitialPasswordUsed is the schema descriptor for initial_password_used field.
-	userDescInitialPasswordUsed := userFields[5].Descriptor()
+	userDescInitialPasswordUsed := userFields[6].Descriptor()
 	// user.DefaultInitialPasswordUsed holds the default value on creation for the initial_password_used field.
 	user.DefaultInitialPasswordUsed = userDescInitialPasswordUsed.Default.(bool)
 	// userDescTotpEnabled is the schema descriptor for totp_enabled field.
-	userDescTotpEnabled := userFields[7].Descriptor()
+	userDescTotpEnabled := userFields[8].Descriptor()
 	// user.DefaultTotpEnabled holds the default value on creation for the totp_enabled field.
 	user.DefaultTotpEnabled = userDescTotpEnabled.Default.(bool)
 	// userDescSource is the schema descriptor for source field.
-	userDescSource := userFields[8].Descriptor()
+	userDescSource := userFields[9].Descriptor()
 	// user.DefaultSource holds the default value on creation for the source field.
 	user.DefaultSource = userDescSource.Default.(string)
+	// userDescThemePreset is the schema descriptor for theme_preset field.
+	userDescThemePreset := userFields[11].Descriptor()
+	// user.DefaultThemePreset holds the default value on creation for the theme_preset field.
+	user.DefaultThemePreset = userDescThemePreset.Default.(string)
+	// userDescThemeMode is the schema descriptor for theme_mode field.
+	userDescThemeMode := userFields[12].Descriptor()
+	// user.DefaultThemeMode holds the default value on creation for the theme_mode field.
+	user.DefaultThemeMode = userDescThemeMode.Default.(string)
+	// userDescThemeConfig is the schema descriptor for theme_config field.
+	userDescThemeConfig := userFields[13].Descriptor()
+	// user.DefaultThemeConfig holds the default value on creation for the theme_config field.
+	user.DefaultThemeConfig = userDescThemeConfig.Default.(string)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[9].Descriptor()
+	userDescCreatedAt := userFields[14].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[10].Descriptor()
+	userDescUpdatedAt := userFields[15].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -203,12 +215,16 @@ func init() {
 	usersessionDescStatus := usersessionFields[4].Descriptor()
 	// usersession.DefaultStatus holds the default value on creation for the status field.
 	usersession.DefaultStatus = usersessionDescStatus.Default.(string)
+	// usersessionDescSSOProviderID is the schema descriptor for sso_provider_id field.
+	usersessionDescSSOProviderID := usersessionFields[7].Descriptor()
+	// usersession.DefaultSSOProviderID holds the default value on creation for the sso_provider_id field.
+	usersession.DefaultSSOProviderID = usersessionDescSSOProviderID.Default.(int64)
 	// usersessionDescLoginAt is the schema descriptor for login_at field.
-	usersessionDescLoginAt := usersessionFields[6].Descriptor()
+	usersessionDescLoginAt := usersessionFields[9].Descriptor()
 	// usersession.DefaultLoginAt holds the default value on creation for the login_at field.
 	usersession.DefaultLoginAt = usersessionDescLoginAt.Default.(func() time.Time)
 	// usersessionDescLastAccessAt is the schema descriptor for last_access_at field.
-	usersessionDescLastAccessAt := usersessionFields[7].Descriptor()
+	usersessionDescLastAccessAt := usersessionFields[10].Descriptor()
 	// usersession.DefaultLastAccessAt holds the default value on creation for the last_access_at field.
 	usersession.DefaultLastAccessAt = usersessionDescLastAccessAt.Default.(func() time.Time)
 }

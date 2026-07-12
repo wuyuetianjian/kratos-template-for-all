@@ -5222,12 +5222,18 @@ type UserMutation struct {
 	username              *string
 	password_hash         *string
 	display_name          *string
+	email                 *string
 	disabled              *bool
 	system                *bool
 	initial_password_used *bool
 	totp_secret           *string
 	totp_enabled          *bool
 	source                *string
+	auth_sources          *[]string
+	appendauth_sources    []string
+	theme_preset          *string
+	theme_mode            *string
+	theme_config          *string
 	created_at            *time.Time
 	updated_at            *time.Time
 	clearedFields         map[string]struct{}
@@ -5461,6 +5467,55 @@ func (m *UserMutation) ResetDisplayName() {
 	delete(m.clearedFields, user.FieldDisplayName)
 }
 
+// SetEmail sets the "email" field.
+func (m *UserMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *UserMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ClearEmail clears the value of the "email" field.
+func (m *UserMutation) ClearEmail() {
+	m.email = nil
+	m.clearedFields[user.FieldEmail] = struct{}{}
+}
+
+// EmailCleared returns if the "email" field was cleared in this mutation.
+func (m *UserMutation) EmailCleared() bool {
+	_, ok := m.clearedFields[user.FieldEmail]
+	return ok
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *UserMutation) ResetEmail() {
+	m.email = nil
+	delete(m.clearedFields, user.FieldEmail)
+}
+
 // SetDisabled sets the "disabled" field.
 func (m *UserMutation) SetDisabled(b bool) {
 	m.disabled = &b
@@ -5690,6 +5745,192 @@ func (m *UserMutation) ResetSource() {
 	m.source = nil
 }
 
+// SetAuthSources sets the "auth_sources" field.
+func (m *UserMutation) SetAuthSources(s []string) {
+	m.auth_sources = &s
+	m.appendauth_sources = nil
+}
+
+// AuthSources returns the value of the "auth_sources" field in the mutation.
+func (m *UserMutation) AuthSources() (r []string, exists bool) {
+	v := m.auth_sources
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAuthSources returns the old "auth_sources" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldAuthSources(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAuthSources is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAuthSources requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAuthSources: %w", err)
+	}
+	return oldValue.AuthSources, nil
+}
+
+// AppendAuthSources adds s to the "auth_sources" field.
+func (m *UserMutation) AppendAuthSources(s []string) {
+	m.appendauth_sources = append(m.appendauth_sources, s...)
+}
+
+// AppendedAuthSources returns the list of values that were appended to the "auth_sources" field in this mutation.
+func (m *UserMutation) AppendedAuthSources() ([]string, bool) {
+	if len(m.appendauth_sources) == 0 {
+		return nil, false
+	}
+	return m.appendauth_sources, true
+}
+
+// ClearAuthSources clears the value of the "auth_sources" field.
+func (m *UserMutation) ClearAuthSources() {
+	m.auth_sources = nil
+	m.appendauth_sources = nil
+	m.clearedFields[user.FieldAuthSources] = struct{}{}
+}
+
+// AuthSourcesCleared returns if the "auth_sources" field was cleared in this mutation.
+func (m *UserMutation) AuthSourcesCleared() bool {
+	_, ok := m.clearedFields[user.FieldAuthSources]
+	return ok
+}
+
+// ResetAuthSources resets all changes to the "auth_sources" field.
+func (m *UserMutation) ResetAuthSources() {
+	m.auth_sources = nil
+	m.appendauth_sources = nil
+	delete(m.clearedFields, user.FieldAuthSources)
+}
+
+// SetThemePreset sets the "theme_preset" field.
+func (m *UserMutation) SetThemePreset(s string) {
+	m.theme_preset = &s
+}
+
+// ThemePreset returns the value of the "theme_preset" field in the mutation.
+func (m *UserMutation) ThemePreset() (r string, exists bool) {
+	v := m.theme_preset
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThemePreset returns the old "theme_preset" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldThemePreset(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThemePreset is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThemePreset requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThemePreset: %w", err)
+	}
+	return oldValue.ThemePreset, nil
+}
+
+// ResetThemePreset resets all changes to the "theme_preset" field.
+func (m *UserMutation) ResetThemePreset() {
+	m.theme_preset = nil
+}
+
+// SetThemeMode sets the "theme_mode" field.
+func (m *UserMutation) SetThemeMode(s string) {
+	m.theme_mode = &s
+}
+
+// ThemeMode returns the value of the "theme_mode" field in the mutation.
+func (m *UserMutation) ThemeMode() (r string, exists bool) {
+	v := m.theme_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThemeMode returns the old "theme_mode" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldThemeMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThemeMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThemeMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThemeMode: %w", err)
+	}
+	return oldValue.ThemeMode, nil
+}
+
+// ResetThemeMode resets all changes to the "theme_mode" field.
+func (m *UserMutation) ResetThemeMode() {
+	m.theme_mode = nil
+}
+
+// SetThemeConfig sets the "theme_config" field.
+func (m *UserMutation) SetThemeConfig(s string) {
+	m.theme_config = &s
+}
+
+// ThemeConfig returns the value of the "theme_config" field in the mutation.
+func (m *UserMutation) ThemeConfig() (r string, exists bool) {
+	v := m.theme_config
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldThemeConfig returns the old "theme_config" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldThemeConfig(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldThemeConfig is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldThemeConfig requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldThemeConfig: %w", err)
+	}
+	return oldValue.ThemeConfig, nil
+}
+
+// ClearThemeConfig clears the value of the "theme_config" field.
+func (m *UserMutation) ClearThemeConfig() {
+	m.theme_config = nil
+	m.clearedFields[user.FieldThemeConfig] = struct{}{}
+}
+
+// ThemeConfigCleared returns if the "theme_config" field was cleared in this mutation.
+func (m *UserMutation) ThemeConfigCleared() bool {
+	_, ok := m.clearedFields[user.FieldThemeConfig]
+	return ok
+}
+
+// ResetThemeConfig resets all changes to the "theme_config" field.
+func (m *UserMutation) ResetThemeConfig() {
+	m.theme_config = nil
+	delete(m.clearedFields, user.FieldThemeConfig)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *UserMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -5904,7 +6145,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 16)
 	if m.username != nil {
 		fields = append(fields, user.FieldUsername)
 	}
@@ -5913,6 +6154,9 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.display_name != nil {
 		fields = append(fields, user.FieldDisplayName)
+	}
+	if m.email != nil {
+		fields = append(fields, user.FieldEmail)
 	}
 	if m.disabled != nil {
 		fields = append(fields, user.FieldDisabled)
@@ -5931,6 +6175,18 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.source != nil {
 		fields = append(fields, user.FieldSource)
+	}
+	if m.auth_sources != nil {
+		fields = append(fields, user.FieldAuthSources)
+	}
+	if m.theme_preset != nil {
+		fields = append(fields, user.FieldThemePreset)
+	}
+	if m.theme_mode != nil {
+		fields = append(fields, user.FieldThemeMode)
+	}
+	if m.theme_config != nil {
+		fields = append(fields, user.FieldThemeConfig)
 	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
@@ -5952,6 +6208,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.PasswordHash()
 	case user.FieldDisplayName:
 		return m.DisplayName()
+	case user.FieldEmail:
+		return m.Email()
 	case user.FieldDisabled:
 		return m.Disabled()
 	case user.FieldSystem:
@@ -5964,6 +6222,14 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.TotpEnabled()
 	case user.FieldSource:
 		return m.Source()
+	case user.FieldAuthSources:
+		return m.AuthSources()
+	case user.FieldThemePreset:
+		return m.ThemePreset()
+	case user.FieldThemeMode:
+		return m.ThemeMode()
+	case user.FieldThemeConfig:
+		return m.ThemeConfig()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	case user.FieldUpdatedAt:
@@ -5983,6 +6249,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldPasswordHash(ctx)
 	case user.FieldDisplayName:
 		return m.OldDisplayName(ctx)
+	case user.FieldEmail:
+		return m.OldEmail(ctx)
 	case user.FieldDisabled:
 		return m.OldDisabled(ctx)
 	case user.FieldSystem:
@@ -5995,6 +6263,14 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTotpEnabled(ctx)
 	case user.FieldSource:
 		return m.OldSource(ctx)
+	case user.FieldAuthSources:
+		return m.OldAuthSources(ctx)
+	case user.FieldThemePreset:
+		return m.OldThemePreset(ctx)
+	case user.FieldThemeMode:
+		return m.OldThemeMode(ctx)
+	case user.FieldThemeConfig:
+		return m.OldThemeConfig(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case user.FieldUpdatedAt:
@@ -6028,6 +6304,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDisplayName(v)
+		return nil
+	case user.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
 		return nil
 	case user.FieldDisabled:
 		v, ok := value.(bool)
@@ -6070,6 +6353,34 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSource(v)
+		return nil
+	case user.FieldAuthSources:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAuthSources(v)
+		return nil
+	case user.FieldThemePreset:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThemePreset(v)
+		return nil
+	case user.FieldThemeMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThemeMode(v)
+		return nil
+	case user.FieldThemeConfig:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetThemeConfig(v)
 		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -6118,8 +6429,17 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldDisplayName) {
 		fields = append(fields, user.FieldDisplayName)
 	}
+	if m.FieldCleared(user.FieldEmail) {
+		fields = append(fields, user.FieldEmail)
+	}
 	if m.FieldCleared(user.FieldTotpSecret) {
 		fields = append(fields, user.FieldTotpSecret)
+	}
+	if m.FieldCleared(user.FieldAuthSources) {
+		fields = append(fields, user.FieldAuthSources)
+	}
+	if m.FieldCleared(user.FieldThemeConfig) {
+		fields = append(fields, user.FieldThemeConfig)
 	}
 	return fields
 }
@@ -6138,8 +6458,17 @@ func (m *UserMutation) ClearField(name string) error {
 	case user.FieldDisplayName:
 		m.ClearDisplayName()
 		return nil
+	case user.FieldEmail:
+		m.ClearEmail()
+		return nil
 	case user.FieldTotpSecret:
 		m.ClearTotpSecret()
+		return nil
+	case user.FieldAuthSources:
+		m.ClearAuthSources()
+		return nil
+	case user.FieldThemeConfig:
+		m.ClearThemeConfig()
 		return nil
 	}
 	return fmt.Errorf("unknown User nullable field %s", name)
@@ -6158,6 +6487,9 @@ func (m *UserMutation) ResetField(name string) error {
 	case user.FieldDisplayName:
 		m.ResetDisplayName()
 		return nil
+	case user.FieldEmail:
+		m.ResetEmail()
+		return nil
 	case user.FieldDisabled:
 		m.ResetDisabled()
 		return nil
@@ -6175,6 +6507,18 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldSource:
 		m.ResetSource()
+		return nil
+	case user.FieldAuthSources:
+		m.ResetAuthSources()
+		return nil
+	case user.FieldThemePreset:
+		m.ResetThemePreset()
+		return nil
+	case user.FieldThemeMode:
+		m.ResetThemeMode()
+		return nil
+	case user.FieldThemeConfig:
+		m.ResetThemeConfig()
 		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()
@@ -6299,23 +6643,27 @@ func (m *UserMutation) ResetEdge(name string) error {
 // UserSessionMutation represents an operation that mutates the UserSession nodes in the graph.
 type UserSessionMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *int
-	token_hash     *string
-	ip             *string
-	browser        *string
-	os             *string
-	status         *string
-	kicked_by      *string
-	login_at       *time.Time
-	last_access_at *time.Time
-	clearedFields  map[string]struct{}
-	user           *int
-	cleareduser    bool
-	done           bool
-	oldValue       func(context.Context) (*UserSession, error)
-	predicates     []predicate.UserSession
+	op                 Op
+	typ                string
+	id                 *int
+	token_hash         *string
+	ip                 *string
+	browser            *string
+	os                 *string
+	status             *string
+	kicked_by          *string
+	login_source       *string
+	sso_provider_id    *int64
+	addsso_provider_id *int64
+	name_id            *string
+	login_at           *time.Time
+	last_access_at     *time.Time
+	clearedFields      map[string]struct{}
+	user               *int
+	cleareduser        bool
+	done               bool
+	oldValue           func(context.Context) (*UserSession, error)
+	predicates         []predicate.UserSession
 }
 
 var _ ent.Mutation = (*UserSessionMutation)(nil)
@@ -6684,6 +7032,174 @@ func (m *UserSessionMutation) ResetKickedBy() {
 	delete(m.clearedFields, usersession.FieldKickedBy)
 }
 
+// SetLoginSource sets the "login_source" field.
+func (m *UserSessionMutation) SetLoginSource(s string) {
+	m.login_source = &s
+}
+
+// LoginSource returns the value of the "login_source" field in the mutation.
+func (m *UserSessionMutation) LoginSource() (r string, exists bool) {
+	v := m.login_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLoginSource returns the old "login_source" field's value of the UserSession entity.
+// If the UserSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSessionMutation) OldLoginSource(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLoginSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLoginSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoginSource: %w", err)
+	}
+	return oldValue.LoginSource, nil
+}
+
+// ClearLoginSource clears the value of the "login_source" field.
+func (m *UserSessionMutation) ClearLoginSource() {
+	m.login_source = nil
+	m.clearedFields[usersession.FieldLoginSource] = struct{}{}
+}
+
+// LoginSourceCleared returns if the "login_source" field was cleared in this mutation.
+func (m *UserSessionMutation) LoginSourceCleared() bool {
+	_, ok := m.clearedFields[usersession.FieldLoginSource]
+	return ok
+}
+
+// ResetLoginSource resets all changes to the "login_source" field.
+func (m *UserSessionMutation) ResetLoginSource() {
+	m.login_source = nil
+	delete(m.clearedFields, usersession.FieldLoginSource)
+}
+
+// SetSSOProviderID sets the "sso_provider_id" field.
+func (m *UserSessionMutation) SetSSOProviderID(i int64) {
+	m.sso_provider_id = &i
+	m.addsso_provider_id = nil
+}
+
+// SSOProviderID returns the value of the "sso_provider_id" field in the mutation.
+func (m *UserSessionMutation) SSOProviderID() (r int64, exists bool) {
+	v := m.sso_provider_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSSOProviderID returns the old "sso_provider_id" field's value of the UserSession entity.
+// If the UserSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSessionMutation) OldSSOProviderID(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSSOProviderID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSSOProviderID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSSOProviderID: %w", err)
+	}
+	return oldValue.SSOProviderID, nil
+}
+
+// AddSSOProviderID adds i to the "sso_provider_id" field.
+func (m *UserSessionMutation) AddSSOProviderID(i int64) {
+	if m.addsso_provider_id != nil {
+		*m.addsso_provider_id += i
+	} else {
+		m.addsso_provider_id = &i
+	}
+}
+
+// AddedSSOProviderID returns the value that was added to the "sso_provider_id" field in this mutation.
+func (m *UserSessionMutation) AddedSSOProviderID() (r int64, exists bool) {
+	v := m.addsso_provider_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSSOProviderID clears the value of the "sso_provider_id" field.
+func (m *UserSessionMutation) ClearSSOProviderID() {
+	m.sso_provider_id = nil
+	m.addsso_provider_id = nil
+	m.clearedFields[usersession.FieldSSOProviderID] = struct{}{}
+}
+
+// SSOProviderIDCleared returns if the "sso_provider_id" field was cleared in this mutation.
+func (m *UserSessionMutation) SSOProviderIDCleared() bool {
+	_, ok := m.clearedFields[usersession.FieldSSOProviderID]
+	return ok
+}
+
+// ResetSSOProviderID resets all changes to the "sso_provider_id" field.
+func (m *UserSessionMutation) ResetSSOProviderID() {
+	m.sso_provider_id = nil
+	m.addsso_provider_id = nil
+	delete(m.clearedFields, usersession.FieldSSOProviderID)
+}
+
+// SetNameID sets the "name_id" field.
+func (m *UserSessionMutation) SetNameID(s string) {
+	m.name_id = &s
+}
+
+// NameID returns the value of the "name_id" field in the mutation.
+func (m *UserSessionMutation) NameID() (r string, exists bool) {
+	v := m.name_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNameID returns the old "name_id" field's value of the UserSession entity.
+// If the UserSession object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserSessionMutation) OldNameID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNameID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNameID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNameID: %w", err)
+	}
+	return oldValue.NameID, nil
+}
+
+// ClearNameID clears the value of the "name_id" field.
+func (m *UserSessionMutation) ClearNameID() {
+	m.name_id = nil
+	m.clearedFields[usersession.FieldNameID] = struct{}{}
+}
+
+// NameIDCleared returns if the "name_id" field was cleared in this mutation.
+func (m *UserSessionMutation) NameIDCleared() bool {
+	_, ok := m.clearedFields[usersession.FieldNameID]
+	return ok
+}
+
+// ResetNameID resets all changes to the "name_id" field.
+func (m *UserSessionMutation) ResetNameID() {
+	m.name_id = nil
+	delete(m.clearedFields, usersession.FieldNameID)
+}
+
 // SetLoginAt sets the "login_at" field.
 func (m *UserSessionMutation) SetLoginAt(t time.Time) {
 	m.login_at = &t
@@ -6829,7 +7345,7 @@ func (m *UserSessionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserSessionMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 11)
 	if m.token_hash != nil {
 		fields = append(fields, usersession.FieldTokenHash)
 	}
@@ -6847,6 +7363,15 @@ func (m *UserSessionMutation) Fields() []string {
 	}
 	if m.kicked_by != nil {
 		fields = append(fields, usersession.FieldKickedBy)
+	}
+	if m.login_source != nil {
+		fields = append(fields, usersession.FieldLoginSource)
+	}
+	if m.sso_provider_id != nil {
+		fields = append(fields, usersession.FieldSSOProviderID)
+	}
+	if m.name_id != nil {
+		fields = append(fields, usersession.FieldNameID)
 	}
 	if m.login_at != nil {
 		fields = append(fields, usersession.FieldLoginAt)
@@ -6874,6 +7399,12 @@ func (m *UserSessionMutation) Field(name string) (ent.Value, bool) {
 		return m.Status()
 	case usersession.FieldKickedBy:
 		return m.KickedBy()
+	case usersession.FieldLoginSource:
+		return m.LoginSource()
+	case usersession.FieldSSOProviderID:
+		return m.SSOProviderID()
+	case usersession.FieldNameID:
+		return m.NameID()
 	case usersession.FieldLoginAt:
 		return m.LoginAt()
 	case usersession.FieldLastAccessAt:
@@ -6899,6 +7430,12 @@ func (m *UserSessionMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldStatus(ctx)
 	case usersession.FieldKickedBy:
 		return m.OldKickedBy(ctx)
+	case usersession.FieldLoginSource:
+		return m.OldLoginSource(ctx)
+	case usersession.FieldSSOProviderID:
+		return m.OldSSOProviderID(ctx)
+	case usersession.FieldNameID:
+		return m.OldNameID(ctx)
 	case usersession.FieldLoginAt:
 		return m.OldLoginAt(ctx)
 	case usersession.FieldLastAccessAt:
@@ -6954,6 +7491,27 @@ func (m *UserSessionMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetKickedBy(v)
 		return nil
+	case usersession.FieldLoginSource:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLoginSource(v)
+		return nil
+	case usersession.FieldSSOProviderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSSOProviderID(v)
+		return nil
+	case usersession.FieldNameID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNameID(v)
+		return nil
 	case usersession.FieldLoginAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -6975,13 +7533,21 @@ func (m *UserSessionMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *UserSessionMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.addsso_provider_id != nil {
+		fields = append(fields, usersession.FieldSSOProviderID)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *UserSessionMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case usersession.FieldSSOProviderID:
+		return m.AddedSSOProviderID()
+	}
 	return nil, false
 }
 
@@ -6990,6 +7556,13 @@ func (m *UserSessionMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *UserSessionMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case usersession.FieldSSOProviderID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSSOProviderID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown UserSession numeric field %s", name)
 }
@@ -7009,6 +7582,15 @@ func (m *UserSessionMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(usersession.FieldKickedBy) {
 		fields = append(fields, usersession.FieldKickedBy)
+	}
+	if m.FieldCleared(usersession.FieldLoginSource) {
+		fields = append(fields, usersession.FieldLoginSource)
+	}
+	if m.FieldCleared(usersession.FieldSSOProviderID) {
+		fields = append(fields, usersession.FieldSSOProviderID)
+	}
+	if m.FieldCleared(usersession.FieldNameID) {
+		fields = append(fields, usersession.FieldNameID)
 	}
 	return fields
 }
@@ -7036,6 +7618,15 @@ func (m *UserSessionMutation) ClearField(name string) error {
 	case usersession.FieldKickedBy:
 		m.ClearKickedBy()
 		return nil
+	case usersession.FieldLoginSource:
+		m.ClearLoginSource()
+		return nil
+	case usersession.FieldSSOProviderID:
+		m.ClearSSOProviderID()
+		return nil
+	case usersession.FieldNameID:
+		m.ClearNameID()
+		return nil
 	}
 	return fmt.Errorf("unknown UserSession nullable field %s", name)
 }
@@ -7061,6 +7652,15 @@ func (m *UserSessionMutation) ResetField(name string) error {
 		return nil
 	case usersession.FieldKickedBy:
 		m.ResetKickedBy()
+		return nil
+	case usersession.FieldLoginSource:
+		m.ResetLoginSource()
+		return nil
+	case usersession.FieldSSOProviderID:
+		m.ResetSSOProviderID()
+		return nil
+	case usersession.FieldNameID:
+		m.ResetNameID()
 		return nil
 	case usersession.FieldLoginAt:
 		m.ResetLoginAt()

@@ -26,12 +26,15 @@ const (
 	TemperateService_GetInitialPassword_FullMethodName            = "/temperate.v1.TemperateService/GetInitialPassword"
 	TemperateService_ChangePassword_FullMethodName                = "/temperate.v1.TemperateService/ChangePassword"
 	TemperateService_GetCurrentUser_FullMethodName                = "/temperate.v1.TemperateService/GetCurrentUser"
+	TemperateService_UpdateCurrentUserTheme_FullMethodName        = "/temperate.v1.TemperateService/UpdateCurrentUserTheme"
 	TemperateService_CreateUser_FullMethodName                    = "/temperate.v1.TemperateService/CreateUser"
 	TemperateService_ListUsers_FullMethodName                     = "/temperate.v1.TemperateService/ListUsers"
 	TemperateService_GetUser_FullMethodName                       = "/temperate.v1.TemperateService/GetUser"
 	TemperateService_UpdateUser_FullMethodName                    = "/temperate.v1.TemperateService/UpdateUser"
 	TemperateService_DeleteUser_FullMethodName                    = "/temperate.v1.TemperateService/DeleteUser"
+	TemperateService_ResetUserPassword_FullMethodName             = "/temperate.v1.TemperateService/ResetUserPassword"
 	TemperateService_AssignUserRoles_FullMethodName               = "/temperate.v1.TemperateService/AssignUserRoles"
+	TemperateService_DeleteUserAuthSource_FullMethodName          = "/temperate.v1.TemperateService/DeleteUserAuthSource"
 	TemperateService_CreateRole_FullMethodName                    = "/temperate.v1.TemperateService/CreateRole"
 	TemperateService_ListRoles_FullMethodName                     = "/temperate.v1.TemperateService/ListRoles"
 	TemperateService_GetRole_FullMethodName                       = "/temperate.v1.TemperateService/GetRole"
@@ -49,7 +52,9 @@ const (
 	TemperateService_GetSSOProvider_FullMethodName                = "/temperate.v1.TemperateService/GetSSOProvider"
 	TemperateService_CreateSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/CreateSSOProvider"
 	TemperateService_UpdateSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/UpdateSSOProvider"
+	TemperateService_TestSSOProvider_FullMethodName               = "/temperate.v1.TemperateService/TestSSOProvider"
 	TemperateService_DeleteSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/DeleteSSOProvider"
+	TemperateService_GenerateSAMLKeyPair_FullMethodName           = "/temperate.v1.TemperateService/GenerateSAMLKeyPair"
 	TemperateService_ListSessions_FullMethodName                  = "/temperate.v1.TemperateService/ListSessions"
 	TemperateService_KickSession_FullMethodName                   = "/temperate.v1.TemperateService/KickSession"
 	TemperateService_ListAuditLogs_FullMethodName                 = "/temperate.v1.TemperateService/ListAuditLogs"
@@ -74,16 +79,19 @@ const (
 type TemperateServiceClient interface {
 	Health(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetMessageResponse, error)
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginReply, error)
-	Logout(ctx context.Context, in *LogoutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	Logout(ctx context.Context, in *LogoutRequest, opts ...grpc.CallOption) (*LogoutReply, error)
 	GetInitialPassword(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*InitialPasswordReply, error)
 	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	GetCurrentUser(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*User, error)
+	UpdateCurrentUserTheme(ctx context.Context, in *UpdateCurrentUserThemeRequest, opts ...grpc.CallOption) (*User, error)
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*User, error)
 	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*ListUsersReply, error)
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*User, error)
 	UpdateUser(ctx context.Context, in *UpdateUserRequest, opts ...grpc.CallOption) (*User, error)
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ResetUserPassword(ctx context.Context, in *ResetUserPasswordRequest, opts ...grpc.CallOption) (*ResetUserPasswordReply, error)
 	AssignUserRoles(ctx context.Context, in *AssignUserRolesRequest, opts ...grpc.CallOption) (*User, error)
+	DeleteUserAuthSource(ctx context.Context, in *DeleteUserAuthSourceRequest, opts ...grpc.CallOption) (*User, error)
 	CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...grpc.CallOption) (*Role, error)
 	ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesReply, error)
 	GetRole(ctx context.Context, in *GetRoleRequest, opts ...grpc.CallOption) (*Role, error)
@@ -103,7 +111,10 @@ type TemperateServiceClient interface {
 	GetSSOProvider(ctx context.Context, in *GetSSOProviderRequest, opts ...grpc.CallOption) (*SSOProvider, error)
 	CreateSSOProvider(ctx context.Context, in *CreateSSOProviderRequest, opts ...grpc.CallOption) (*SSOProvider, error)
 	UpdateSSOProvider(ctx context.Context, in *UpdateSSOProviderRequest, opts ...grpc.CallOption) (*SSOProvider, error)
+	TestSSOProvider(ctx context.Context, in *TestSSOProviderRequest, opts ...grpc.CallOption) (*TestSSOProviderReply, error)
 	DeleteSSOProvider(ctx context.Context, in *DeleteSSOProviderRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Generate a self-signed SP key pair for SAML request signing.
+	GenerateSAMLKeyPair(ctx context.Context, in *GenerateSAMLKeyPairRequest, opts ...grpc.CallOption) (*GenerateSAMLKeyPairReply, error)
 	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsReply, error)
 	KickSession(ctx context.Context, in *KickSessionRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsReply, error)
@@ -150,9 +161,9 @@ func (c *temperateServiceClient) Login(ctx context.Context, in *LoginRequest, op
 	return out, nil
 }
 
-func (c *temperateServiceClient) Logout(ctx context.Context, in *LogoutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *temperateServiceClient) Logout(ctx context.Context, in *LogoutRequest, opts ...grpc.CallOption) (*LogoutReply, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(emptypb.Empty)
+	out := new(LogoutReply)
 	err := c.cc.Invoke(ctx, TemperateService_Logout_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -184,6 +195,16 @@ func (c *temperateServiceClient) GetCurrentUser(ctx context.Context, in *emptypb
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(User)
 	err := c.cc.Invoke(ctx, TemperateService_GetCurrentUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) UpdateCurrentUserTheme(ctx context.Context, in *UpdateCurrentUserThemeRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, TemperateService_UpdateCurrentUserTheme_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -240,10 +261,30 @@ func (c *temperateServiceClient) DeleteUser(ctx context.Context, in *DeleteUserR
 	return out, nil
 }
 
+func (c *temperateServiceClient) ResetUserPassword(ctx context.Context, in *ResetUserPasswordRequest, opts ...grpc.CallOption) (*ResetUserPasswordReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResetUserPasswordReply)
+	err := c.cc.Invoke(ctx, TemperateService_ResetUserPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *temperateServiceClient) AssignUserRoles(ctx context.Context, in *AssignUserRolesRequest, opts ...grpc.CallOption) (*User, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(User)
 	err := c.cc.Invoke(ctx, TemperateService_AssignUserRoles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) DeleteUserAuthSource(ctx context.Context, in *DeleteUserAuthSourceRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, TemperateService_DeleteUserAuthSource_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -420,10 +461,30 @@ func (c *temperateServiceClient) UpdateSSOProvider(ctx context.Context, in *Upda
 	return out, nil
 }
 
+func (c *temperateServiceClient) TestSSOProvider(ctx context.Context, in *TestSSOProviderRequest, opts ...grpc.CallOption) (*TestSSOProviderReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TestSSOProviderReply)
+	err := c.cc.Invoke(ctx, TemperateService_TestSSOProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *temperateServiceClient) DeleteSSOProvider(ctx context.Context, in *DeleteSSOProviderRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, TemperateService_DeleteSSOProvider_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) GenerateSAMLKeyPair(ctx context.Context, in *GenerateSAMLKeyPairRequest, opts ...grpc.CallOption) (*GenerateSAMLKeyPairReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GenerateSAMLKeyPairReply)
+	err := c.cc.Invoke(ctx, TemperateService_GenerateSAMLKeyPair_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -596,16 +657,19 @@ func (c *temperateServiceClient) VerifyTOTPLogin(ctx context.Context, in *Verify
 type TemperateServiceServer interface {
 	Health(context.Context, *emptypb.Empty) (*GetMessageResponse, error)
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
-	Logout(context.Context, *LogoutRequest) (*emptypb.Empty, error)
+	Logout(context.Context, *LogoutRequest) (*LogoutReply, error)
 	GetInitialPassword(context.Context, *emptypb.Empty) (*InitialPasswordReply, error)
 	ChangePassword(context.Context, *ChangePasswordRequest) (*emptypb.Empty, error)
 	GetCurrentUser(context.Context, *emptypb.Empty) (*User, error)
+	UpdateCurrentUserTheme(context.Context, *UpdateCurrentUserThemeRequest) (*User, error)
 	CreateUser(context.Context, *CreateUserRequest) (*User, error)
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersReply, error)
 	GetUser(context.Context, *GetUserRequest) (*User, error)
 	UpdateUser(context.Context, *UpdateUserRequest) (*User, error)
 	DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error)
+	ResetUserPassword(context.Context, *ResetUserPasswordRequest) (*ResetUserPasswordReply, error)
 	AssignUserRoles(context.Context, *AssignUserRolesRequest) (*User, error)
+	DeleteUserAuthSource(context.Context, *DeleteUserAuthSourceRequest) (*User, error)
 	CreateRole(context.Context, *CreateRoleRequest) (*Role, error)
 	ListRoles(context.Context, *ListRolesRequest) (*ListRolesReply, error)
 	GetRole(context.Context, *GetRoleRequest) (*Role, error)
@@ -625,7 +689,10 @@ type TemperateServiceServer interface {
 	GetSSOProvider(context.Context, *GetSSOProviderRequest) (*SSOProvider, error)
 	CreateSSOProvider(context.Context, *CreateSSOProviderRequest) (*SSOProvider, error)
 	UpdateSSOProvider(context.Context, *UpdateSSOProviderRequest) (*SSOProvider, error)
+	TestSSOProvider(context.Context, *TestSSOProviderRequest) (*TestSSOProviderReply, error)
 	DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error)
+	// Generate a self-signed SP key pair for SAML request signing.
+	GenerateSAMLKeyPair(context.Context, *GenerateSAMLKeyPairRequest) (*GenerateSAMLKeyPairReply, error)
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsReply, error)
 	KickSession(context.Context, *KickSessionRequest) (*emptypb.Empty, error)
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsReply, error)
@@ -658,7 +725,7 @@ func (UnimplementedTemperateServiceServer) Health(context.Context, *emptypb.Empt
 func (UnimplementedTemperateServiceServer) Login(context.Context, *LoginRequest) (*LoginReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method Login not implemented")
 }
-func (UnimplementedTemperateServiceServer) Logout(context.Context, *LogoutRequest) (*emptypb.Empty, error) {
+func (UnimplementedTemperateServiceServer) Logout(context.Context, *LogoutRequest) (*LogoutReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method Logout not implemented")
 }
 func (UnimplementedTemperateServiceServer) GetInitialPassword(context.Context, *emptypb.Empty) (*InitialPasswordReply, error) {
@@ -669,6 +736,9 @@ func (UnimplementedTemperateServiceServer) ChangePassword(context.Context, *Chan
 }
 func (UnimplementedTemperateServiceServer) GetCurrentUser(context.Context, *emptypb.Empty) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetCurrentUser not implemented")
+}
+func (UnimplementedTemperateServiceServer) UpdateCurrentUserTheme(context.Context, *UpdateCurrentUserThemeRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateCurrentUserTheme not implemented")
 }
 func (UnimplementedTemperateServiceServer) CreateUser(context.Context, *CreateUserRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
@@ -685,8 +755,14 @@ func (UnimplementedTemperateServiceServer) UpdateUser(context.Context, *UpdateUs
 func (UnimplementedTemperateServiceServer) DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteUser not implemented")
 }
+func (UnimplementedTemperateServiceServer) ResetUserPassword(context.Context, *ResetUserPasswordRequest) (*ResetUserPasswordReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetUserPassword not implemented")
+}
 func (UnimplementedTemperateServiceServer) AssignUserRoles(context.Context, *AssignUserRolesRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method AssignUserRoles not implemented")
+}
+func (UnimplementedTemperateServiceServer) DeleteUserAuthSource(context.Context, *DeleteUserAuthSourceRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteUserAuthSource not implemented")
 }
 func (UnimplementedTemperateServiceServer) CreateRole(context.Context, *CreateRoleRequest) (*Role, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateRole not implemented")
@@ -739,8 +815,14 @@ func (UnimplementedTemperateServiceServer) CreateSSOProvider(context.Context, *C
 func (UnimplementedTemperateServiceServer) UpdateSSOProvider(context.Context, *UpdateSSOProviderRequest) (*SSOProvider, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateSSOProvider not implemented")
 }
+func (UnimplementedTemperateServiceServer) TestSSOProvider(context.Context, *TestSSOProviderRequest) (*TestSSOProviderReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method TestSSOProvider not implemented")
+}
 func (UnimplementedTemperateServiceServer) DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteSSOProvider not implemented")
+}
+func (UnimplementedTemperateServiceServer) GenerateSAMLKeyPair(context.Context, *GenerateSAMLKeyPairRequest) (*GenerateSAMLKeyPairReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GenerateSAMLKeyPair not implemented")
 }
 func (UnimplementedTemperateServiceServer) ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListSessions not implemented")
@@ -919,6 +1001,24 @@ func _TemperateService_GetCurrentUser_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TemperateService_UpdateCurrentUserTheme_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateCurrentUserThemeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).UpdateCurrentUserTheme(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_UpdateCurrentUserTheme_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).UpdateCurrentUserTheme(ctx, req.(*UpdateCurrentUserThemeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _TemperateService_CreateUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateUserRequest)
 	if err := dec(in); err != nil {
@@ -1009,6 +1109,24 @@ func _TemperateService_DeleteUser_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TemperateService_ResetUserPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetUserPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).ResetUserPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_ResetUserPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).ResetUserPassword(ctx, req.(*ResetUserPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _TemperateService_AssignUserRoles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AssignUserRolesRequest)
 	if err := dec(in); err != nil {
@@ -1023,6 +1141,24 @@ func _TemperateService_AssignUserRoles_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TemperateServiceServer).AssignUserRoles(ctx, req.(*AssignUserRolesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_DeleteUserAuthSource_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteUserAuthSourceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).DeleteUserAuthSource(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_DeleteUserAuthSource_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).DeleteUserAuthSource(ctx, req.(*DeleteUserAuthSourceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1333,6 +1469,24 @@ func _TemperateService_UpdateSSOProvider_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TemperateService_TestSSOProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TestSSOProviderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).TestSSOProvider(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_TestSSOProvider_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).TestSSOProvider(ctx, req.(*TestSSOProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _TemperateService_DeleteSSOProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteSSOProviderRequest)
 	if err := dec(in); err != nil {
@@ -1347,6 +1501,24 @@ func _TemperateService_DeleteSSOProvider_Handler(srv interface{}, ctx context.Co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TemperateServiceServer).DeleteSSOProvider(ctx, req.(*DeleteSSOProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_GenerateSAMLKeyPair_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GenerateSAMLKeyPairRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).GenerateSAMLKeyPair(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_GenerateSAMLKeyPair_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).GenerateSAMLKeyPair(ctx, req.(*GenerateSAMLKeyPairRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1671,6 +1843,10 @@ var TemperateService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TemperateService_GetCurrentUser_Handler,
 		},
 		{
+			MethodName: "UpdateCurrentUserTheme",
+			Handler:    _TemperateService_UpdateCurrentUserTheme_Handler,
+		},
+		{
 			MethodName: "CreateUser",
 			Handler:    _TemperateService_CreateUser_Handler,
 		},
@@ -1691,8 +1867,16 @@ var TemperateService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TemperateService_DeleteUser_Handler,
 		},
 		{
+			MethodName: "ResetUserPassword",
+			Handler:    _TemperateService_ResetUserPassword_Handler,
+		},
+		{
 			MethodName: "AssignUserRoles",
 			Handler:    _TemperateService_AssignUserRoles_Handler,
+		},
+		{
+			MethodName: "DeleteUserAuthSource",
+			Handler:    _TemperateService_DeleteUserAuthSource_Handler,
 		},
 		{
 			MethodName: "CreateRole",
@@ -1763,8 +1947,16 @@ var TemperateService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TemperateService_UpdateSSOProvider_Handler,
 		},
 		{
+			MethodName: "TestSSOProvider",
+			Handler:    _TemperateService_TestSSOProvider_Handler,
+		},
+		{
 			MethodName: "DeleteSSOProvider",
 			Handler:    _TemperateService_DeleteSSOProvider_Handler,
+		},
+		{
+			MethodName: "GenerateSAMLKeyPair",
+			Handler:    _TemperateService_GenerateSAMLKeyPair_Handler,
 		},
 		{
 			MethodName: "ListSessions",

@@ -97,7 +97,49 @@ Public endpoints:
 
 - `POST /v1/auth/login`
 - `GET /v1/auth/initial-password`
+- `GET /v1/sso/login/{id}`
+- `GET /v1/sso/callback/{id}`
 - `GET /health`
+
+LDAP authentication reuses `POST /v1/auth/login`. The backend first checks the
+local user record and password; if the user is not found or the local password
+check fails, it tries the enabled LDAP provider and upserts the LDAP user on
+success. LDAP providers are not exposed as browser redirect SSO buttons on the
+login page. Unexpected local user lookup errors are returned directly instead
+of being treated as LDAP fallback conditions.
+
+LDAP SSO configuration supports testing unsaved form values through
+`POST /v1/sso/providers/test`. The endpoint uses the supplied LDAP config,
+test username, and test password to verify authentication without saving the
+provider or creating/updating a user. OAuth, OIDC, and SAML providers require
+browser redirects and provider callbacks, so they do not support direct
+username/password tests in the configuration form.
+
+OIDC providers use the authorization code flow. The login endpoint builds the
+provider authorization URL from OIDC discovery metadata and the callback URL
+for the current browser origin. The callback exchanges the code, reads the
+userinfo endpoint, upserts an `oidc` auth source user, creates a normal session,
+and redirects back to the requested frontend URL with `sso_token`.
+
+OIDC provider config fields map to a Keycloak OpenID Connect client as follows:
+
+| Provider config field | Keycloak location |
+|---|---|
+| `client_id` | Client → Settings → **Client ID** |
+| `client_secret` | Client → **Credentials → Client secret** (client authentication ON) |
+| `issuer` | Realm issuer `http://<host>/realms/<realm>` (discovery at `/.well-known/openid-configuration`) |
+| `scopes` | Client scopes (must include `openid`) |
+| `pkce` | Client → Advanced → **PKCE Code Challenge Method** (`S256`) |
+| `user_attr_username` / `user_attr_email` / `user_attr_name` | ID token / userinfo claims (`preferred_username`, `email`, `name`) |
+
+SAML 2.0 providers use the same `GET /v1/sso/login/{id}` and
+`/v1/sso/callback/{id}` endpoints; the login handler dispatches on provider
+`type`. The login endpoint builds a signed `AuthnRequest` (HTTP-Redirect
+binding) and the callback consumes the IdP's `SAMLResponse` (HTTP-POST binding),
+verifies the assertion against the configured IdP certificate, upserts a `saml2`
+auth source user, and redirects back with `sso_token`. See
+[sso-saml-design.md](sso-saml-design.md) for provider config keys, request
+signing, RelayState encoding, and IdP (Keycloak) setup.
 
 Authenticated endpoints:
 
@@ -108,6 +150,7 @@ Authenticated endpoints:
 - `GET /v1/users/{id}`
 - `PATCH /v1/users/{id}`
 - `DELETE /v1/users/{id}`
+- `POST /v1/users/{user_id}/reset-password`
 - `PUT /v1/users/{user_id}/roles`
 - `POST /v1/roles`
 - `GET /v1/roles`
@@ -121,6 +164,7 @@ Authenticated endpoints:
 - `GET /v1/permissions/actions`
 - `PATCH /v1/permissions/{id}`
 - `DELETE /v1/permissions/{id}`
+- `POST /v1/sso/providers/test`
 
 ## Database Tables
 
@@ -160,6 +204,18 @@ Wildcard operation prefixes are supported by storing an operation ending in
 Authentication uses JWT. Login issues a JWT containing `user_id` and
 `username`. Server middleware parses the token, loads the user and effective
 permissions from the database, and authorizes the current operation.
+
+Current-user self-service operations only require a valid authenticated user and
+do not require role-granted operation permissions. This includes reading the
+current profile, changing the current user's password, saving current-user theme
+preferences, logout, and managing the current user's 2FA setup. Administrative
+operations still require explicit operation permissions.
+
+Administrators can reset passwords for local users through
+`POST /v1/users/{user_id}/reset-password`. The backend generates a random
+password, stores only its bcrypt hash, returns the plaintext password once in
+the response, and never writes it to audit logs. LDAP users are rejected because
+their password is owned by LDAP.
 
 Public operations are code-level allowlisted:
 

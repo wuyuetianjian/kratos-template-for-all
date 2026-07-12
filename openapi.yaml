@@ -166,12 +166,33 @@ paths:
             responses:
                 "200":
                     description: OK
-                    content: {}
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.LogoutReply'
     /v1/auth/me:
         get:
             tags:
                 - TemperateService
             operationId: TemperateService_GetCurrentUser
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.User'
+    /v1/auth/me/theme:
+        put:
+            tags:
+                - TemperateService
+            operationId: TemperateService_UpdateCurrentUserTheme
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.UpdateCurrentUserThemeRequest'
+                required: true
             responses:
                 "200":
                     description: OK
@@ -664,6 +685,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.ListSSOProvidersPublicReply'
+    /v1/sso/providers/test:
+        post:
+            tags:
+                - TemperateService
+            operationId: TemperateService_TestSSOProvider
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.TestSSOProviderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.TestSSOProviderReply'
     /v1/sso/providers/{id}:
         get:
             tags:
@@ -719,6 +758,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.SSOProvider'
+    /v1/sso/saml/keypair:
+        post:
+            tags:
+                - TemperateService
+            description: Generate a self-signed SP key pair for SAML request signing.
+            operationId: TemperateService_GenerateSAMLKeyPair
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.GenerateSAMLKeyPairRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.GenerateSAMLKeyPairReply'
     /v1/users:
         get:
             tags:
@@ -735,6 +793,10 @@ paths:
                   schema:
                     type: integer
                     format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -814,6 +876,29 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.User'
+    /v1/users/{userId}/auth-sources/{source}:
+        delete:
+            tags:
+                - TemperateService
+            operationId: TemperateService_DeleteUserAuthSource
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: source
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.User'
     /v1/users/{userId}/reset-2fa:
         post:
             tags:
@@ -835,6 +920,30 @@ paths:
                 "200":
                     description: OK
                     content: {}
+    /v1/users/{userId}/reset-password:
+        post:
+            tags:
+                - TemperateService
+            operationId: TemperateService_ResetUserPassword
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.ResetUserPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.ResetUserPasswordReply'
     /v1/users/{userId}/roles:
         put:
             tags:
@@ -1022,6 +1131,19 @@ components:
             properties:
                 totpCode:
                     type: string
+        temperate.v1.GenerateSAMLKeyPairReply:
+            type: object
+            properties:
+                privateKey:
+                    type: string
+                certificate:
+                    type: string
+        temperate.v1.GenerateSAMLKeyPairRequest:
+            type: object
+            properties:
+                commonName:
+                    type: string
+                    description: Certificate common name; defaults to "temperate-sp" when empty.
         temperate.v1.GetMessageResponse:
             type: object
             properties:
@@ -1142,10 +1264,17 @@ components:
                     type: string
                 password:
                     type: string
+        temperate.v1.LogoutReply:
+            type: object
+            properties:
+                ssoLogoutUrl:
+                    type: string
         temperate.v1.LogoutRequest:
             type: object
             properties:
                 detail:
+                    type: string
+                redirectUri:
                     type: string
         temperate.v1.Permission:
             type: object
@@ -1187,6 +1316,18 @@ components:
                 expiresInDays:
                     type: integer
                     format: int32
+        temperate.v1.ResetUserPasswordReply:
+            type: object
+            properties:
+                password:
+                    type: string
+        temperate.v1.ResetUserPasswordRequest:
+            required:
+                - userId
+            type: object
+            properties:
+                userId:
+                    type: string
         temperate.v1.Role:
             type: object
             properties:
@@ -1317,6 +1458,47 @@ components:
                     type: string
                 totpEnabled:
                     type: boolean
+                defaultThemePreset:
+                    type: string
+                defaultThemeMode:
+                    type: string
+                defaultThemeConfig:
+                    type: string
+        temperate.v1.TestSSOProviderReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                displayName:
+                    type: string
+                message:
+                    type: string
+        temperate.v1.TestSSOProviderRequest:
+            required:
+                - type
+                - username
+                - password
+            type: object
+            properties:
+                type:
+                    type: string
+                config:
+                    type: object
+                    additionalProperties:
+                        type: string
+                username:
+                    type: string
+                password:
+                    type: string
+        temperate.v1.UpdateCurrentUserThemeRequest:
+            type: object
+            properties:
+                themePreset:
+                    type: string
+                themeMode:
+                    type: string
+                themeConfig:
+                    type: string
         temperate.v1.UpdatePermissionRequest:
             required:
                 - id
@@ -1389,6 +1571,12 @@ components:
                     type: string
                 totpEnabled:
                     type: boolean
+                defaultThemePreset:
+                    type: string
+                defaultThemeMode:
+                    type: string
+                defaultThemeConfig:
+                    type: string
         temperate.v1.UpdateUserRequest:
             required:
                 - id
@@ -1431,6 +1619,18 @@ components:
                     type: boolean
                 source:
                     type: string
+                themePreset:
+                    type: string
+                themeMode:
+                    type: string
+                themeConfig:
+                    type: string
+                authSources:
+                    type: array
+                    items:
+                        type: string
+                email:
+                    type: string
         temperate.v1.UserSession:
             type: object
             properties:
@@ -1456,6 +1656,8 @@ components:
                 lastAccessAt:
                     type: string
                     format: date-time
+                loginSource:
+                    type: string
         temperate.v1.VerifyTOTPLoginRequest:
             required:
                 - preAuthToken

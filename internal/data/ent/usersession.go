@@ -30,6 +30,12 @@ type UserSession struct {
 	Status string `json:"status,omitempty"`
 	// KickedBy holds the value of the "kicked_by" field.
 	KickedBy string `json:"kicked_by,omitempty"`
+	// LoginSource holds the value of the "login_source" field.
+	LoginSource string `json:"login_source,omitempty"`
+	// SSOProviderID holds the value of the "sso_provider_id" field.
+	SSOProviderID int64 `json:"sso_provider_id,omitempty"`
+	// NameID holds the value of the "name_id" field.
+	NameID string `json:"name_id,omitempty"`
 	// LoginAt holds the value of the "login_at" field.
 	LoginAt time.Time `json:"login_at,omitempty"`
 	// LastAccessAt holds the value of the "last_access_at" field.
@@ -66,9 +72,9 @@ func (*UserSession) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case usersession.FieldID:
+		case usersession.FieldID, usersession.FieldSSOProviderID:
 			values[i] = new(sql.NullInt64)
-		case usersession.FieldTokenHash, usersession.FieldIP, usersession.FieldBrowser, usersession.FieldOs, usersession.FieldStatus, usersession.FieldKickedBy:
+		case usersession.FieldTokenHash, usersession.FieldIP, usersession.FieldBrowser, usersession.FieldOs, usersession.FieldStatus, usersession.FieldKickedBy, usersession.FieldLoginSource, usersession.FieldNameID:
 			values[i] = new(sql.NullString)
 		case usersession.FieldLoginAt, usersession.FieldLastAccessAt:
 			values[i] = new(sql.NullTime)
@@ -130,6 +136,24 @@ func (_m *UserSession) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field kicked_by", values[i])
 			} else if value.Valid {
 				_m.KickedBy = value.String
+			}
+		case usersession.FieldLoginSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field login_source", values[i])
+			} else if value.Valid {
+				_m.LoginSource = value.String
+			}
+		case usersession.FieldSSOProviderID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field sso_provider_id", values[i])
+			} else if value.Valid {
+				_m.SSOProviderID = value.Int64
+			}
+		case usersession.FieldNameID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field name_id", values[i])
+			} else if value.Valid {
+				_m.NameID = value.String
 			}
 		case usersession.FieldLoginAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -208,6 +232,15 @@ func (_m *UserSession) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("kicked_by=")
 	builder.WriteString(_m.KickedBy)
+	builder.WriteString(", ")
+	builder.WriteString("login_source=")
+	builder.WriteString(_m.LoginSource)
+	builder.WriteString(", ")
+	builder.WriteString("sso_provider_id=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SSOProviderID))
+	builder.WriteString(", ")
+	builder.WriteString("name_id=")
+	builder.WriteString(_m.NameID)
 	builder.WriteString(", ")
 	builder.WriteString("login_at=")
 	builder.WriteString(_m.LoginAt.Format(time.ANSIC))

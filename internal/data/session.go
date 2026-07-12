@@ -51,6 +51,9 @@ func (r *sessionRepo) CreateSession(ctx context.Context, s *biz.UserSession) err
 		SetBrowser(s.Browser).
 		SetOs(s.OS).
 		SetStatus(biz.SessionStatusActive).
+		SetLoginSource(s.LoginSource).
+		SetSSOProviderID(s.SSOProviderID).
+		SetNameID(s.NameID).
 		SetLoginAt(now).
 		SetLastAccessAt(now).
 		SetUser(u).
@@ -166,15 +169,18 @@ func (r *sessionRepo) DeleteSessionsBefore(ctx context.Context, before time.Time
 
 func toBizSession(s *ent.UserSession) *biz.UserSession {
 	session := &biz.UserSession{
-		ID:           int64(s.ID),
-		TokenHash:    s.TokenHash,
-		IP:           s.IP,
-		Browser:      s.Browser,
-		OS:           s.Os,
-		Status:       s.Status,
-		KickedBy:     s.KickedBy,
-		LoginAt:      s.LoginAt,
-		LastAccessAt: s.LastAccessAt,
+		ID:            int64(s.ID),
+		TokenHash:     s.TokenHash,
+		IP:            s.IP,
+		Browser:       s.Browser,
+		OS:            s.Os,
+		Status:        s.Status,
+		KickedBy:      s.KickedBy,
+		LoginSource:   s.LoginSource,
+		SSOProviderID: s.SSOProviderID,
+		NameID:        s.NameID,
+		LoginAt:       s.LoginAt,
+		LastAccessAt:  s.LastAccessAt,
 	}
 	if s.Edges.User != nil {
 		session.UserID = int64(s.Edges.User.ID)
@@ -276,6 +282,8 @@ func (r *settingsRepo) GetSettings(ctx context.Context) (*biz.SystemSettings, er
 		ServiceName:             biz.DefaultServiceName,
 		SiteIcon:                biz.DefaultServiceName,
 		CornerIcon:              biz.DefaultServiceName,
+		DefaultThemePreset:      "glass",
+		DefaultThemeMode:        "light",
 	}
 	rows, err := r.data.ReadEnt.SystemSetting.Query().All(ctx)
 	if err != nil {
@@ -309,6 +317,12 @@ func (r *settingsRepo) GetSettings(ctx context.Context) (*biz.SystemSettings, er
 			}
 		case "totp_enabled":
 			settings.TOTPEnabled = row.Value == "true"
+		case "default_theme_preset":
+			settings.DefaultThemePreset = row.Value
+		case "default_theme_mode":
+			settings.DefaultThemeMode = row.Value
+		case "default_theme_config":
+			settings.DefaultThemeConfig = row.Value
 		}
 	}
 	_ = r.upsertSettings(ctx, defaultSettingPairs(settings, seen))
@@ -336,6 +350,9 @@ func (r *settingsRepo) UpdateSettings(ctx context.Context, settings *biz.SystemS
 		"site_icon":                  settings.SiteIcon,
 		"corner_icon":                settings.CornerIcon,
 		"totp_enabled":               totpVal,
+		"default_theme_preset":       settings.DefaultThemePreset,
+		"default_theme_mode":         settings.DefaultThemeMode,
+		"default_theme_config":       settings.DefaultThemeConfig,
 	})
 }
 
@@ -346,6 +363,9 @@ func defaultSettingPairs(settings *biz.SystemSettings, seen map[string]bool) map
 		"service_name":               settings.ServiceName,
 		"site_icon":                  settings.SiteIcon,
 		"corner_icon":                settings.CornerIcon,
+		"default_theme_preset":       settings.DefaultThemePreset,
+		"default_theme_mode":         settings.DefaultThemeMode,
+		"default_theme_config":       settings.DefaultThemeConfig,
 	}
 	for key := range seen {
 		delete(defaults, key)

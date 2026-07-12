@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/golang-jwt/jwt/v5"
+	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -24,6 +25,7 @@ const (
 
 	reasonUnauthorized     = "UNAUTHORIZED"
 	reasonForbidden        = "FORBIDDEN"
+	reasonUserDisabled     = "USER_DISABLED"
 	reasonInvalidArgument  = "INVALID_ARGUMENT"
 	reasonNotFound         = "NOT_FOUND"
 	reasonAlreadyExists    = "ALREADY_EXISTS"
@@ -44,10 +46,15 @@ type AuthRepo interface {
 	EnableTOTP(context.Context, int64) error
 	DisableTOTP(context.Context, int64) error
 
+	DeleteUserAuthSource(ctx context.Context, userID int64, source string) (*User, error)
+
 	UpsertLDAPUser(ctx context.Context, username, displayName string) (*User, error)
+	UpsertExternalUser(ctx context.Context, username, displayName, email, source string) (*User, error)
 	CreateUser(context.Context, *CreateUser) (*User, error)
 	ListUsers(context.Context, Page) ([]User, int, error)
 	UpdateUser(context.Context, *UpdateUser) (*User, error)
+	UpdateUserTheme(context.Context, *UpdateUserTheme) (*User, error)
+	ResetUserPassword(context.Context, int64, string) error
 	DeleteUser(context.Context, int64, int64) error
 	AssignUserRoles(context.Context, int64, []int64) (*User, error)
 
@@ -67,8 +74,9 @@ type AuthRepo interface {
 }
 
 type Page struct {
-	Size  int
-	Token int
+	Size   int
+	Token  int
+	Search string
 }
 
 type User struct {
@@ -76,12 +84,17 @@ type User struct {
 	Username            string
 	PasswordHash        string
 	DisplayName         string
+	Email               string
 	Disabled            bool
 	System              bool
 	Source              string
+	AuthSources         []string
 	InitialPasswordUsed bool
 	TOTPSecret          string
 	TOTPEnabled         bool
+	ThemePreset         string
+	ThemeMode           string
+	ThemeConfig         string
 	Roles               []Role
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
@@ -130,6 +143,13 @@ type UpdateUser struct {
 	RoleIDs     []int64
 }
 
+type UpdateUserTheme struct {
+	UserID      int64
+	ThemePreset string
+	ThemeMode   string
+	ThemeConfig string
+}
+
 type CreateRole struct {
 	Name             string
 	Description      string
@@ -162,6 +182,8 @@ type LoginResult struct {
 	InitialPassword    string
 	Requires2FA        bool
 	PreAuthToken       string
+	SSONameID          string
+	LoginSource        string
 }
 
 type InitialPasswordResult struct {
@@ -238,25 +260,30 @@ func (uc *UseCase) BootstrapAdmin(ctx context.Context) error {
 }
 
 func (uc *UseCase) Login(ctx context.Context, username, password string) (*LoginResult, error) {
+	loginSource := "Local (LOCAL)"
 	user, err := uc.authRepo.FindUserByUsername(ctx, username)
+	if err != nil && !errors.IsNotFound(err) {
+		return nil, err
+	}
 	if err != nil || bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)) != nil {
-		ldapUser, ldapErr := uc.tryLDAPLogin(ctx, username, password)
+		ldapUser, ldapProvider, ldapErr := uc.tryLDAPLogin(ctx, username, password)
 		if ldapErr != nil {
 			return nil, errors.Unauthorized(reasonUnauthorized, "invalid username or password")
 		}
 		user = ldapUser
+		loginSource = ssoLoginSource(ldapProvider)
 	}
 	if user.Disabled {
-		return nil, errors.Forbidden(reasonForbidden, "user is disabled")
+		return nil, errors.Forbidden(reasonUserDisabled, "user is disabled")
 	}
 
 	settings, _ := uc.settingsRepo.GetSettings(ctx)
 	if settings != nil && settings.TOTPEnabled && user.TOTPEnabled {
-		preAuthToken, err := uc.signPreAuthToken(user)
+		preAuthToken, err := uc.signPreAuthToken(user, loginSource)
 		if err != nil {
 			return nil, err
 		}
-		return &LoginResult{Requires2FA: true, PreAuthToken: preAuthToken, User: user}, nil
+		return &LoginResult{Requires2FA: true, PreAuthToken: preAuthToken, User: user, LoginSource: loginSource}, nil
 	}
 
 	_, roles, err := uc.authRepo.EffectivePermissions(ctx, user.ID)
@@ -267,7 +294,7 @@ func (uc *UseCase) Login(ctx context.Context, username, password string) (*Login
 	if err != nil {
 		return nil, err
 	}
-	result := &LoginResult{Token: token, User: user}
+	result := &LoginResult{Token: token, User: user, LoginSource: loginSource}
 	if user.Username == adminUsername && !user.InitialPasswordUsed && uc.initialAdminPassword != "" {
 		result.MustChangePassword = true
 		result.InitialPassword = uc.initialAdminPassword
@@ -310,13 +337,38 @@ func (uc *UseCase) ChangePassword(ctx context.Context, userID int64, oldPassword
 	return uc.authRepo.ChangePassword(ctx, userID, hash)
 }
 
+func (uc *UseCase) ResetUserPassword(ctx context.Context, userID int64) (string, error) {
+	user, err := uc.authRepo.FindUserByID(ctx, userID)
+	if err != nil {
+		return "", err
+	}
+	if user.Source != "" && user.Source != "local" {
+		return "", errors.BadRequest(reasonInvalidArgument, "only local user passwords can be reset")
+	}
+	password, err := randomPassword()
+	if err != nil {
+		return "", err
+	}
+	hash, err := hashPassword(password)
+	if err != nil {
+		return "", err
+	}
+	if err := uc.authRepo.ResetUserPassword(ctx, userID, hash); err != nil {
+		return "", err
+	}
+	return password, nil
+}
+
 func (uc *UseCase) Authorize(ctx context.Context, userID int64, operation string) (*AuthContext, error) {
 	user, err := uc.authRepo.FindUserByID(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 	if user.Disabled {
-		return nil, errors.Forbidden(reasonForbidden, "user is disabled")
+		return nil, errors.Forbidden(reasonUserDisabled, "user is disabled")
+	}
+	if isSelfServiceOperation(operation) {
+		return &AuthContext{UserID: user.ID, Username: user.Username}, nil
 	}
 	permissions, roles, err := uc.authRepo.EffectivePermissions(ctx, userID)
 	if err != nil {
@@ -326,6 +378,21 @@ func (uc *UseCase) Authorize(ctx context.Context, userID int64, operation string
 		return nil, errors.Forbidden(reasonForbidden, "permission denied")
 	}
 	return &AuthContext{UserID: user.ID, Username: user.Username, Permissions: permissions, Roles: roles}, nil
+}
+
+func isSelfServiceOperation(operation string) bool {
+	switch operation {
+	case v1.OperationTemperateServiceGetCurrentUser,
+		v1.OperationTemperateServiceUpdateCurrentUserTheme,
+		v1.OperationTemperateServiceChangePassword,
+		v1.OperationTemperateServiceLogout,
+		v1.OperationTemperateServiceSetup2FA,
+		v1.OperationTemperateServiceEnable2FA,
+		v1.OperationTemperateServiceDisable2FA:
+		return true
+	default:
+		return false
+	}
 }
 
 func (uc *UseCase) CurrentUser(ctx context.Context, userID int64) (*User, error) {
@@ -349,12 +416,28 @@ func (uc *UseCase) UpdateUser(ctx context.Context, in *UpdateUser) (*User, error
 	return uc.authRepo.UpdateUser(ctx, in)
 }
 
+func (uc *UseCase) UpdateCurrentUserTheme(ctx context.Context, in *UpdateUserTheme) (*User, error) {
+	auth, ok := AuthFromContext(ctx)
+	if !ok {
+		return nil, errors.Unauthorized(reasonUnauthorized, "auth context is missing")
+	}
+	in.UserID = auth.UserID
+	return uc.authRepo.UpdateUserTheme(ctx, in)
+}
+
 func (uc *UseCase) DeleteUser(ctx context.Context, targetUserID int64) error {
 	auth, ok := AuthFromContext(ctx)
 	if !ok {
 		return errors.Unauthorized(reasonUnauthorized, "auth context is missing")
 	}
 	return uc.authRepo.DeleteUser(ctx, targetUserID, auth.UserID)
+}
+
+func (uc *UseCase) DeleteUserAuthSource(ctx context.Context, userID int64, source string) (*User, error) {
+	if source == "" {
+		return nil, errors.BadRequest(reasonInvalidArgument, "source is required")
+	}
+	return uc.authRepo.DeleteUserAuthSource(ctx, userID, source)
 }
 
 func (uc *UseCase) AssignUserRoles(ctx context.Context, userID int64, roleIDs []int64) (*User, error) {
@@ -474,7 +557,7 @@ func (uc *UseCase) signToken(user *User) (string, error) {
 	return token.SignedString([]byte(key))
 }
 
-func (uc *UseCase) signPreAuthToken(user *User) (string, error) {
+func (uc *UseCase) signPreAuthToken(user *User, loginSource string) (string, error) {
 	method, ok := jwtSigningMethod(uc.confData.GetApi().GetSigningMethod())
 	if !ok {
 		return "", errors.Unauthorized(reasonUnauthorized, "unsupported jwt signing method")
@@ -486,6 +569,7 @@ func (uc *UseCase) signPreAuthToken(user *User) (string, error) {
 	token := jwt.NewWithClaims(method, jwt.MapClaims{
 		"user_id":      user.ID,
 		"username":     user.Username,
+		"login_source": loginSource,
 		"totp_pending": true,
 		"iat":          time.Now().Unix(),
 		"exp":          time.Now().Add(5 * time.Minute).Unix(),
@@ -493,10 +577,10 @@ func (uc *UseCase) signPreAuthToken(user *User) (string, error) {
 	return token.SignedString([]byte(key))
 }
 
-func (uc *UseCase) parsePreAuthToken(rawToken string) (int64, error) {
+func (uc *UseCase) parsePreAuthToken(rawToken string) (int64, string, error) {
 	method, ok := jwtSigningMethod(uc.confData.GetApi().GetSigningMethod())
 	if !ok {
-		return 0, errors.Unauthorized(reasonUnauthorized, "unsupported jwt signing method")
+		return 0, "", errors.Unauthorized(reasonUnauthorized, "unsupported jwt signing method")
 	}
 	key := uc.confData.GetApi().GetJwtKey()
 	token, err := jwt.Parse(rawToken, func(t *jwt.Token) (any, error) {
@@ -506,23 +590,24 @@ func (uc *UseCase) parsePreAuthToken(rawToken string) (int64, error) {
 		return []byte(key), nil
 	})
 	if err != nil || !token.Valid {
-		return 0, errors.Unauthorized(reasonUnauthorized, "invalid pre-auth token")
+		return 0, "", errors.Unauthorized(reasonUnauthorized, "invalid pre-auth token")
 	}
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok {
-		return 0, errors.Unauthorized(reasonUnauthorized, "invalid token claims")
+		return 0, "", errors.Unauthorized(reasonUnauthorized, "invalid token claims")
 	}
 	pending, _ := claims["totp_pending"].(bool)
 	if !pending {
-		return 0, errors.Unauthorized(reasonUnauthorized, "not a pre-auth token")
+		return 0, "", errors.Unauthorized(reasonUnauthorized, "not a pre-auth token")
 	}
+	loginSource, _ := claims["login_source"].(string)
 	switch v := claims["user_id"].(type) {
 	case float64:
-		return int64(v), nil
+		return int64(v), loginSource, nil
 	case int64:
-		return v, nil
+		return v, loginSource, nil
 	default:
-		return 0, errors.Unauthorized(reasonUnauthorized, "invalid user_id in token")
+		return 0, "", errors.Unauthorized(reasonUnauthorized, "invalid user_id in token")
 	}
 }
 

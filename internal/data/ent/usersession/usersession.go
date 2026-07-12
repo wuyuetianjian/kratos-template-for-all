@@ -26,6 +26,12 @@ const (
 	FieldStatus = "status"
 	// FieldKickedBy holds the string denoting the kicked_by field in the database.
 	FieldKickedBy = "kicked_by"
+	// FieldLoginSource holds the string denoting the login_source field in the database.
+	FieldLoginSource = "login_source"
+	// FieldSSOProviderID holds the string denoting the sso_provider_id field in the database.
+	FieldSSOProviderID = "sso_provider_id"
+	// FieldNameID holds the string denoting the name_id field in the database.
+	FieldNameID = "name_id"
 	// FieldLoginAt holds the string denoting the login_at field in the database.
 	FieldLoginAt = "login_at"
 	// FieldLastAccessAt holds the string denoting the last_access_at field in the database.
@@ -52,6 +58,9 @@ var Columns = []string{
 	FieldOs,
 	FieldStatus,
 	FieldKickedBy,
+	FieldLoginSource,
+	FieldSSOProviderID,
+	FieldNameID,
 	FieldLoginAt,
 	FieldLastAccessAt,
 }
@@ -82,6 +91,8 @@ var (
 	TokenHashValidator func(string) error
 	// DefaultStatus holds the default value on creation for the "status" field.
 	DefaultStatus string
+	// DefaultSSOProviderID holds the default value on creation for the "sso_provider_id" field.
+	DefaultSSOProviderID int64
 	// DefaultLoginAt holds the default value on creation for the "login_at" field.
 	DefaultLoginAt func() time.Time
 	// DefaultLastAccessAt holds the default value on creation for the "last_access_at" field.
@@ -124,6 +135,21 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByKickedBy orders the results by the kicked_by field.
 func ByKickedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKickedBy, opts...).ToFunc()
+}
+
+// ByLoginSource orders the results by the login_source field.
+func ByLoginSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLoginSource, opts...).ToFunc()
+}
+
+// BySSOProviderID orders the results by the sso_provider_id field.
+func BySSOProviderID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSSOProviderID, opts...).ToFunc()
+}
+
+// ByNameID orders the results by the name_id field.
+func ByNameID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNameID, opts...).ToFunc()
 }
 
 // ByLoginAt orders the results by the login_at field.

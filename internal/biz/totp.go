@@ -73,7 +73,7 @@ func (uc *UseCase) AdminDisableUser2FA(ctx context.Context, targetUserID int64) 
 }
 
 func (uc *UseCase) VerifyTOTPLogin(ctx context.Context, preAuthToken, totpCode string) (*LoginResult, error) {
-	userID, err := uc.parsePreAuthToken(preAuthToken)
+	userID, loginSource, err := uc.parsePreAuthToken(preAuthToken)
 	if err != nil {
 		return nil, err
 	}
@@ -99,5 +99,5 @@ func (uc *UseCase) VerifyTOTPLogin(ctx context.Context, preAuthToken, totpCode s
 		return nil, err
 	}
 	user.Roles = roles
-	return &LoginResult{Token: token, User: user}, nil
+	return &LoginResult{Token: token, User: user, LoginSource: loginSource}, nil
 }

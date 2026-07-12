@@ -11,6 +11,7 @@ import (
 	entpermission "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
 	entrole "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	entuser "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	entusersession "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/kratos/v3/errors"
@@ -68,6 +69,7 @@ func (r *authRepo) BootstrapAdmin(ctx context.Context, passwordHash string) (*bi
 			SetPasswordHash(passwordHash).
 			SetSystem(true).
 			SetInitialPasswordUsed(false).
+			SetAuthSources([]string{"local"}).
 			AddRoleIDs(role.ID).
 			Save(ctx)
 		if err != nil {
@@ -150,6 +152,17 @@ func (r *authRepo) ChangePassword(ctx context.Context, userID int64, passwordHas
 		Exec(ctx)
 }
 
+func (r *authRepo) ResetUserPassword(ctx context.Context, userID int64, passwordHash string) error {
+	err := r.data.WriteEnt.User.UpdateOneID(int(userID)).
+		SetPasswordHash(passwordHash).
+		SetInitialPasswordUsed(true).
+		Exec(ctx)
+	if ent.IsNotFound(err) {
+		return errors.NotFound(bizReasonNotFound, "user not found")
+	}
+	return err
+}
+
 func (r *authRepo) SetTOTPSecret(ctx context.Context, userID int64, secret string) error {
 	return r.data.WriteEnt.User.UpdateOneID(int(userID)).
 		SetTotpSecret(secret).
@@ -193,18 +206,68 @@ func (r *authRepo) EffectivePermissions(ctx context.Context, userID int64) ([]bi
 	return permissions, resultRoles, nil
 }
 
+func (r *authRepo) DeleteUserAuthSource(ctx context.Context, userID int64, source string) (*biz.User, error) {
+	u, err := r.data.ReadEnt.User.Get(ctx, int(userID))
+	if ent.IsNotFound(err) {
+		return nil, errors.NotFound(bizReasonNotFound, "user not found")
+	}
+	if err != nil {
+		return nil, err
+	}
+	sources := u.AuthSources
+	if len(sources) == 0 && u.Source != "" {
+		sources = []string{u.Source}
+	}
+	idx := -1
+	for i, s := range sources {
+		if s == source {
+			idx = i
+			break
+		}
+	}
+	if idx == -1 {
+		return nil, errors.NotFound(bizReasonNotFound, "auth source not found")
+	}
+	if len(sources) == 1 {
+		return nil, errors.BadRequest(bizReasonSystemProtected, "cannot remove the last auth source")
+	}
+	newSources := append(sources[:idx], sources[idx+1:]...)
+	if err := r.data.WriteEnt.User.UpdateOneID(int(userID)).SetAuthSources(newSources).Exec(ctx); err != nil {
+		return nil, err
+	}
+	return r.findUserByID(ctx, r.data.ReadEnt, userID)
+}
+
 func (r *authRepo) UpsertLDAPUser(ctx context.Context, username, displayName string) (*biz.User, error) {
+	return r.UpsertExternalUser(ctx, username, displayName, "", "ldap")
+}
+
+func (r *authRepo) UpsertExternalUser(ctx context.Context, username, displayName, email, source string) (*biz.User, error) {
 	existing, err := r.data.ReadEnt.User.Query().
 		Where(entuser.Username(username)).
 		WithRoles(withRoleEdges).
 		Only(ctx)
 	if err == nil {
-		if existing.Source != "ldap" {
-			return nil, errors.Forbidden(bizReasonSystemProtected, "username conflicts with a local account")
-		}
 		update := r.data.WriteEnt.User.UpdateOneID(existing.ID)
 		if displayName != "" && displayName != existing.DisplayName {
 			update.SetDisplayName(displayName)
+		}
+		if email != "" && email != existing.Email {
+			update.SetEmail(email)
+		}
+		sources := existing.AuthSources
+		if len(sources) == 0 {
+			sources = []string{existing.Source}
+		}
+		hasSource := false
+		for _, s := range sources {
+			if s == source {
+				hasSource = true
+				break
+			}
+		}
+		if !hasSource {
+			update.SetAuthSources(append(sources, source))
 		}
 		if err := update.Exec(ctx); err != nil {
 			return nil, err
@@ -218,7 +281,9 @@ func (r *authRepo) UpsertLDAPUser(ctx context.Context, username, displayName str
 		SetUsername(username).
 		SetPasswordHash("").
 		SetDisplayName(displayName).
-		SetSource("ldap").
+		SetEmail(email).
+		SetSource(source).
+		SetAuthSources([]string{source}).
 		SetInitialPasswordUsed(true).
 		Save(ctx)
 	if err != nil {
@@ -233,6 +298,7 @@ func (r *authRepo) CreateUser(ctx context.Context, in *biz.CreateUser) (*biz.Use
 		SetPasswordHash(in.Password).
 		SetDisplayName(in.DisplayName).
 		SetDisabled(in.Disabled).
+		SetAuthSources([]string{"local"}).
 		AddRoleIDs(intIDs(in.RoleIDs)...).
 		Save(ctx)
 	if ent.IsConstraintError(err) {
@@ -246,6 +312,12 @@ func (r *authRepo) CreateUser(ctx context.Context, in *biz.CreateUser) (*biz.Use
 
 func (r *authRepo) ListUsers(ctx context.Context, page biz.Page) ([]biz.User, int, error) {
 	query := r.data.ReadEnt.User.Query()
+	if page.Search != "" {
+		query = query.Where(entuser.Or(
+			entuser.UsernameContainsFold(page.Search),
+			entuser.DisplayNameContainsFold(page.Search),
+		))
+	}
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, 0, err
@@ -275,6 +347,17 @@ func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.Use
 	return r.FindUserByID(ctx, in.ID)
 }
 
+func (r *authRepo) UpdateUserTheme(ctx context.Context, in *biz.UpdateUserTheme) (*biz.User, error) {
+	updater := r.data.WriteEnt.User.UpdateOneID(int(in.UserID)).
+		SetThemePreset(in.ThemePreset).
+		SetThemeMode(in.ThemeMode).
+		SetThemeConfig(in.ThemeConfig)
+	if err := updater.Exec(ctx); err != nil {
+		return nil, err
+	}
+	return r.FindUserByID(ctx, in.UserID)
+}
+
 func (r *authRepo) DeleteUser(ctx context.Context, targetUserID int64, currentUserID int64) error {
 	if targetUserID == currentUserID {
 		return errors.Forbidden(bizReasonSystemProtected, "cannot delete current user")
@@ -289,7 +372,23 @@ func (r *authRepo) DeleteUser(ctx context.Context, targetUserID int64, currentUs
 	if u.System || u.Username == "admin" {
 		return errors.Forbidden(bizReasonSystemProtected, "cannot delete system admin user")
 	}
-	return r.data.WriteEnt.User.DeleteOneID(int(targetUserID)).Exec(ctx)
+	// UserSession has a required FK to User with no ON DELETE CASCADE, so remove
+	// the user's sessions first; do it in one transaction for atomicity.
+	tx, err := r.data.WriteEnt.Tx(ctx)
+	if err != nil {
+		return err
+	}
+	if _, err := tx.UserSession.Delete().
+		Where(entusersession.HasUserWith(entuser.ID(int(targetUserID)))).
+		Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	if err := tx.User.DeleteOneID(int(targetUserID)).Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	return tx.Commit()
 }
 
 func (r *authRepo) AssignUserRoles(ctx context.Context, userID int64, roleIDs []int64) (*biz.User, error) {
@@ -634,17 +733,26 @@ func toBizUsers(users []*ent.User) []biz.User {
 }
 
 func toBizUser(user *ent.User) *biz.User {
+	authSources := user.AuthSources
+	if len(authSources) == 0 && user.Source != "" {
+		authSources = []string{user.Source}
+	}
 	return &biz.User{
 		ID:                  int64(user.ID),
 		Username:            user.Username,
 		PasswordHash:        user.PasswordHash,
 		DisplayName:         user.DisplayName,
+		Email:               user.Email,
 		Disabled:            user.Disabled,
 		System:              user.System,
 		Source:              user.Source,
+		AuthSources:         authSources,
 		InitialPasswordUsed: user.InitialPasswordUsed,
 		TOTPSecret:          user.TotpSecret,
 		TOTPEnabled:         user.TotpEnabled,
+		ThemePreset:         user.ThemePreset,
+		ThemeMode:           user.ThemeMode,
+		ThemeConfig:         user.ThemeConfig,
 		Roles:               toBizRoles(user.Edges.Roles),
 		CreatedAt:           user.CreatedAt,
 		UpdatedAt:           user.UpdatedAt,

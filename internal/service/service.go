@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"net/url"
 	"reflect"
 	"strings"
 	"time"
@@ -66,7 +67,7 @@ func (s *IncidentService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.
 	ip, ua := requestMeta(ctx)
 	browser, os := biz.ParseUserAgent(ua)
 	tokenHash := biz.TokenHash(result.Token)
-	_ = s.useCase.CreateSession(ctx, tokenHash, ip, browser, os, result.User.ID, result.User.Username)
+	_ = s.useCase.CreateSession(ctx, tokenHash, ip, browser, os, result.User.ID, result.User.Username, result.LoginSource)
 	s.useCase.LogAuditEvent(ctx, "login", "session", result.User.Username, ip,
 		auditFieldsDetail("登录 "+userLabel(result.User), loginAuditFields(result.User, browser, os, false)))
 	return &v1.LoginReply{
@@ -85,7 +86,7 @@ func (s *IncidentService) VerifyTOTPLogin(ctx context.Context, req *v1.VerifyTOT
 	ip, ua := requestMeta(ctx)
 	browser, os := biz.ParseUserAgent(ua)
 	tokenHash := biz.TokenHash(result.Token)
-	_ = s.useCase.CreateSession(ctx, tokenHash, ip, browser, os, result.User.ID, result.User.Username)
+	_ = s.useCase.CreateSession(ctx, tokenHash, ip, browser, os, result.User.ID, result.User.Username, result.LoginSource)
 	s.useCase.LogAuditEvent(ctx, "login", "session", result.User.Username, ip,
 		auditFieldsDetail("完成 2FA 登录 "+userLabel(result.User), loginAuditFields(result.User, browser, os, true)))
 	return &v1.LoginReply{
@@ -176,8 +177,17 @@ func (s *IncidentService) AdminResetUser2FA(ctx context.Context, req *v1.AdminRe
 	return &emptypb.Empty{}, nil
 }
 
-func (s *IncidentService) Logout(ctx context.Context, req *v1.LogoutRequest) (*emptypb.Empty, error) {
+func (s *IncidentService) Logout(ctx context.Context, req *v1.LogoutRequest) (*v1.LogoutReply, error) {
 	token := bearerTokenFromContext(ctx)
+	reply := &v1.LogoutReply{}
+	// If this is an SSO session, build the IdP logout (SLO) URL so the browser
+	// can also terminate the Keycloak session.
+	if session, err := s.useCase.FindSessionByToken(ctx, token); err == nil && session != nil && session.SSOProviderID > 0 {
+		redirect := req.GetRedirectUri()
+		if url, err := s.useCase.SSOLogoutURL(ctx, session.SSOProviderID, session.NameID, originOf(redirect), redirect); err == nil {
+			reply.SsoLogoutUrl = url
+		}
+	}
 	_ = s.useCase.LogoutSession(ctx, token)
 	ip, _ := requestMeta(ctx)
 	detail := req.GetDetail()
@@ -187,7 +197,16 @@ func (s *IncidentService) Logout(ctx context.Context, req *v1.LogoutRequest) (*e
 		}
 	}
 	s.useCase.LogAuditEvent(ctx, "logout", "session", "", ip, detail)
-	return &emptypb.Empty{}, nil
+	return reply, nil
+}
+
+// originOf returns scheme://host of an absolute URL, or "" if not absolute.
+func originOf(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil || !u.IsAbs() {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host
 }
 
 func (s *IncidentService) GetInitialPassword(ctx context.Context, _ *emptypb.Empty) (*v1.InitialPasswordReply, error) {
@@ -225,6 +244,23 @@ func (s *IncidentService) GetCurrentUser(ctx context.Context, _ *emptypb.Empty) 
 	return convertUser(user), nil
 }
 
+func (s *IncidentService) UpdateCurrentUserTheme(ctx context.Context, req *v1.UpdateCurrentUserThemeRequest) (*v1.User, error) {
+	preset := req.GetThemePreset()
+	mode := req.GetThemeMode()
+	if !validThemePreset(preset) || !validThemeMode(mode) {
+		return nil, errors.BadRequest("INVALID_ARGUMENT", "invalid theme preference")
+	}
+	user, err := s.useCase.UpdateCurrentUserTheme(ctx, &biz.UpdateUserTheme{
+		ThemePreset: preset,
+		ThemeMode:   mode,
+		ThemeConfig: req.GetThemeConfig(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return convertUser(user), nil
+}
+
 func (s *IncidentService) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.User, error) {
 	user, err := s.useCase.CreateUser(ctx, &biz.CreateUser{
 		Username:    req.GetUsername(),
@@ -242,7 +278,7 @@ func (s *IncidentService) CreateUser(ctx context.Context, req *v1.CreateUserRequ
 }
 
 func (s *IncidentService) ListUsers(ctx context.Context, req *v1.ListUsersRequest) (*v1.ListUsersReply, error) {
-	users, total, err := s.useCase.ListUsers(ctx, biz.Page{Size: int(req.GetPageSize()), Token: int(req.GetPageToken())})
+	users, total, err := s.useCase.ListUsers(ctx, biz.Page{Size: int(req.GetPageSize()), Token: int(req.GetPageToken()), Search: req.GetSearch()})
 	if err != nil {
 		return nil, err
 	}
@@ -285,6 +321,34 @@ func (s *IncidentService) DeleteUser(ctx context.Context, req *v1.DeleteUserRequ
 	}
 	s.useCase.LogAuditEvent(ctx, "delete", "user", label, ip, auditFieldsDetail("删除用户 "+label, userAuditMap(user)))
 	return &emptypb.Empty{}, nil
+}
+
+func (s *IncidentService) ResetUserPassword(ctx context.Context, req *v1.ResetUserPasswordRequest) (*v1.ResetUserPasswordReply, error) {
+	user, _ := s.useCase.CurrentUser(ctx, req.GetUserId())
+	password, err := s.useCase.ResetUserPassword(ctx, req.GetUserId())
+	if err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	label := userLabel(user)
+	if label == "" {
+		label = resourceID(req.GetUserId())
+	}
+	s.useCase.LogAuditEvent(ctx, "admin_reset_password", "user", label, ip,
+		auditFieldsDetail("管理员重置用户密码 "+label, userAuditMap(user)))
+	return &v1.ResetUserPasswordReply{Password: password}, nil
+}
+
+func (s *IncidentService) DeleteUserAuthSource(ctx context.Context, req *v1.DeleteUserAuthSourceRequest) (*v1.User, error) {
+	before, _ := s.useCase.CurrentUser(ctx, req.GetUserId())
+	user, err := s.useCase.DeleteUserAuthSource(ctx, req.GetUserId(), req.GetSource())
+	if err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	s.useCase.LogAuditEvent(ctx, "delete_auth_source", "user", userLabel(user), ip,
+		auditDiffDetail("删除用户源认证 "+userLabel(user), userAuthSourcesAuditMap(before), userAuthSourcesAuditMap(user)))
+	return convertUser(user), nil
 }
 
 func (s *IncidentService) AssignUserRoles(ctx context.Context, req *v1.AssignUserRolesRequest) (*v1.User, error) {
@@ -450,9 +514,22 @@ func (s *IncidentService) ListSSOProvidersPublic(ctx context.Context, _ *emptypb
 	}
 	briefs := make([]*v1.SSOProviderBrief, 0, len(providers))
 	for _, p := range providers {
+		if !isBrowserRedirectSSOProvider(p.Type) {
+			continue
+		}
 		briefs = append(briefs, &v1.SSOProviderBrief{Id: p.ID, Name: p.Name, Type: p.Type, Icon: p.Icon})
 	}
 	return &v1.ListSSOProvidersPublicReply{Providers: briefs}, nil
+}
+
+func isBrowserRedirectSSOProvider(providerType string) bool {
+	switch providerType {
+	case string(biz.SSOTypeOAuth1), string(biz.SSOTypeOAuth2), string(biz.SSOTypeOIDC), string(biz.SSOTypeSAML1), string(biz.SSOTypeSAML2):
+		return true
+	default:
+		// LDAP is a password-authentication fallback, not a browser redirect provider.
+		return false
+	}
 }
 
 func (s *IncidentService) ListSSOProviders(ctx context.Context, req *v1.ListSSOProvidersRequest) (*v1.ListSSOProvidersReply, error) {
@@ -506,6 +583,31 @@ func (s *IncidentService) UpdateSSOProvider(ctx context.Context, req *v1.UpdateS
 	return convertSSOProvider(p), nil
 }
 
+func (s *IncidentService) TestSSOProvider(ctx context.Context, req *v1.TestSSOProviderRequest) (*v1.TestSSOProviderReply, error) {
+	result, err := s.useCase.TestSSOProvider(ctx, &biz.TestSSOProvider{
+		Type:     req.GetType(),
+		Config:   req.GetConfig(),
+		Username: req.GetUsername(),
+		Password: req.GetPassword(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &v1.TestSSOProviderReply{
+		Success:     result.Success,
+		DisplayName: result.DisplayName,
+		Message:     result.Message,
+	}, nil
+}
+
+func (s *IncidentService) GenerateSAMLKeyPair(_ context.Context, req *v1.GenerateSAMLKeyPairRequest) (*v1.GenerateSAMLKeyPairReply, error) {
+	privateKey, certificate, err := s.useCase.GenerateSAMLKeyPair(req.GetCommonName())
+	if err != nil {
+		return nil, err
+	}
+	return &v1.GenerateSAMLKeyPairReply{PrivateKey: privateKey, Certificate: certificate}, nil
+}
+
 func (s *IncidentService) DeleteSSOProvider(ctx context.Context, req *v1.DeleteSSOProviderRequest) (*emptypb.Empty, error) {
 	provider, _ := s.useCase.GetSSOProvider(ctx, req.GetId())
 	if err := s.useCase.DeleteSSOProvider(ctx, req.GetId()); err != nil {
@@ -539,6 +641,7 @@ func (s *IncidentService) ListSessions(ctx context.Context, req *v1.ListSessions
 			Os:           sess.OS,
 			Status:       sess.Status,
 			KickedBy:     sess.KickedBy,
+			LoginSource:  sess.LoginSource,
 			LoginAt:      timestamppb.New(sess.LoginAt),
 			LastAccessAt: timestamppb.New(sess.LastAccessAt),
 		})
@@ -629,6 +732,9 @@ func (s *IncidentService) GetSystemSettings(ctx context.Context, _ *emptypb.Empt
 		SiteIcon:                settings.SiteIcon,
 		CornerIcon:              settings.CornerIcon,
 		TotpEnabled:             settings.TOTPEnabled,
+		DefaultThemePreset:      settings.DefaultThemePreset,
+		DefaultThemeMode:        settings.DefaultThemeMode,
+		DefaultThemeConfig:      settings.DefaultThemeConfig,
 	}, nil
 }
 
@@ -641,6 +747,9 @@ func (s *IncidentService) UpdateSystemSettings(ctx context.Context, req *v1.Upda
 		SiteIcon:                req.GetSiteIcon(),
 		CornerIcon:              req.GetCornerIcon(),
 		TOTPEnabled:             req.GetTotpEnabled(),
+		DefaultThemePreset:      req.GetDefaultThemePreset(),
+		DefaultThemeMode:        req.GetDefaultThemeMode(),
+		DefaultThemeConfig:      req.GetDefaultThemeConfig(),
 	}
 	if err := s.useCase.UpdateSettings(ctx, settings); err != nil {
 		return nil, err
@@ -654,6 +763,9 @@ func (s *IncidentService) UpdateSystemSettings(ctx context.Context, req *v1.Upda
 		SiteIcon:                settings.SiteIcon,
 		CornerIcon:              settings.CornerIcon,
 		TotpEnabled:             settings.TOTPEnabled,
+		DefaultThemePreset:      settings.DefaultThemePreset,
+		DefaultThemeMode:        settings.DefaultThemeMode,
+		DefaultThemeConfig:      settings.DefaultThemeConfig,
 	}, nil
 }
 
@@ -875,6 +987,16 @@ func userAuditMap(user *biz.User) map[string]any {
 	}
 }
 
+func userAuthSourcesAuditMap(user *biz.User) map[string]any {
+	if user == nil {
+		return map[string]any{}
+	}
+	return map[string]any{
+		"username":     user.Username,
+		"auth_sources": user.AuthSources,
+	}
+}
+
 func loginAuditFields(user *biz.User, browser, os string, verified2FA bool) map[string]any {
 	fields := twoFactorAuditMap(user)
 	fields["browser"] = browser
@@ -974,6 +1096,9 @@ func settingsAuditMap(settings *biz.SystemSettings) map[string]any {
 		"site_icon":                  settings.SiteIcon,
 		"corner_icon":                settings.CornerIcon,
 		"totp_enabled":               settings.TOTPEnabled,
+		"default_theme_preset":       settings.DefaultThemePreset,
+		"default_theme_mode":         settings.DefaultThemeMode,
+		"default_theme_config":       settings.DefaultThemeConfig,
 	}
 }
 
@@ -1069,13 +1194,36 @@ func convertUser(user *biz.User) *v1.User {
 		Id:          user.ID,
 		Username:    user.Username,
 		DisplayName: user.DisplayName,
+		Email:       user.Email,
 		Disabled:    user.Disabled,
 		System:      user.System,
 		Source:      user.Source,
 		TotpEnabled: user.TOTPEnabled,
+		ThemePreset: user.ThemePreset,
+		ThemeMode:   user.ThemeMode,
+		ThemeConfig: user.ThemeConfig,
+		AuthSources: user.AuthSources,
 		Roles:       convertRoles(user.Roles),
 		CreatedAt:   timestamppb.New(user.CreatedAt),
 		UpdatedAt:   timestamppb.New(user.UpdatedAt),
+	}
+}
+
+func validThemePreset(value string) bool {
+	switch value {
+	case "default", "dark", "mui", "shadcn", "cartoon", "illustration", "bootstrap", "glass", "geek":
+		return true
+	default:
+		return false
+	}
+}
+
+func validThemeMode(value string) bool {
+	switch value {
+	case "light", "dark", "system":
+		return true
+	default:
+		return false
 	}
 }
 

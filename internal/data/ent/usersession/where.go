@@ -85,6 +85,21 @@ func KickedBy(v string) predicate.UserSession {
 	return predicate.UserSession(sql.FieldEQ(FieldKickedBy, v))
 }
 
+// LoginSource applies equality check predicate on the "login_source" field. It's identical to LoginSourceEQ.
+func LoginSource(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEQ(FieldLoginSource, v))
+}
+
+// SSOProviderID applies equality check predicate on the "sso_provider_id" field. It's identical to SSOProviderIDEQ.
+func SSOProviderID(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEQ(FieldSSOProviderID, v))
+}
+
+// NameID applies equality check predicate on the "name_id" field. It's identical to NameIDEQ.
+func NameID(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEQ(FieldNameID, v))
+}
+
 // LoginAt applies equality check predicate on the "login_at" field. It's identical to LoginAtEQ.
 func LoginAt(v time.Time) predicate.UserSession {
 	return predicate.UserSession(sql.FieldEQ(FieldLoginAt, v))
@@ -523,6 +538,206 @@ func KickedByEqualFold(v string) predicate.UserSession {
 // KickedByContainsFold applies the ContainsFold predicate on the "kicked_by" field.
 func KickedByContainsFold(v string) predicate.UserSession {
 	return predicate.UserSession(sql.FieldContainsFold(FieldKickedBy, v))
+}
+
+// LoginSourceEQ applies the EQ predicate on the "login_source" field.
+func LoginSourceEQ(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEQ(FieldLoginSource, v))
+}
+
+// LoginSourceNEQ applies the NEQ predicate on the "login_source" field.
+func LoginSourceNEQ(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldNEQ(FieldLoginSource, v))
+}
+
+// LoginSourceIn applies the In predicate on the "login_source" field.
+func LoginSourceIn(vs ...string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldIn(FieldLoginSource, vs...))
+}
+
+// LoginSourceNotIn applies the NotIn predicate on the "login_source" field.
+func LoginSourceNotIn(vs ...string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldNotIn(FieldLoginSource, vs...))
+}
+
+// LoginSourceGT applies the GT predicate on the "login_source" field.
+func LoginSourceGT(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldGT(FieldLoginSource, v))
+}
+
+// LoginSourceGTE applies the GTE predicate on the "login_source" field.
+func LoginSourceGTE(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldGTE(FieldLoginSource, v))
+}
+
+// LoginSourceLT applies the LT predicate on the "login_source" field.
+func LoginSourceLT(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldLT(FieldLoginSource, v))
+}
+
+// LoginSourceLTE applies the LTE predicate on the "login_source" field.
+func LoginSourceLTE(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldLTE(FieldLoginSource, v))
+}
+
+// LoginSourceContains applies the Contains predicate on the "login_source" field.
+func LoginSourceContains(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldContains(FieldLoginSource, v))
+}
+
+// LoginSourceHasPrefix applies the HasPrefix predicate on the "login_source" field.
+func LoginSourceHasPrefix(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldHasPrefix(FieldLoginSource, v))
+}
+
+// LoginSourceHasSuffix applies the HasSuffix predicate on the "login_source" field.
+func LoginSourceHasSuffix(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldHasSuffix(FieldLoginSource, v))
+}
+
+// LoginSourceIsNil applies the IsNil predicate on the "login_source" field.
+func LoginSourceIsNil() predicate.UserSession {
+	return predicate.UserSession(sql.FieldIsNull(FieldLoginSource))
+}
+
+// LoginSourceNotNil applies the NotNil predicate on the "login_source" field.
+func LoginSourceNotNil() predicate.UserSession {
+	return predicate.UserSession(sql.FieldNotNull(FieldLoginSource))
+}
+
+// LoginSourceEqualFold applies the EqualFold predicate on the "login_source" field.
+func LoginSourceEqualFold(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEqualFold(FieldLoginSource, v))
+}
+
+// LoginSourceContainsFold applies the ContainsFold predicate on the "login_source" field.
+func LoginSourceContainsFold(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldContainsFold(FieldLoginSource, v))
+}
+
+// SSOProviderIDEQ applies the EQ predicate on the "sso_provider_id" field.
+func SSOProviderIDEQ(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEQ(FieldSSOProviderID, v))
+}
+
+// SSOProviderIDNEQ applies the NEQ predicate on the "sso_provider_id" field.
+func SSOProviderIDNEQ(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldNEQ(FieldSSOProviderID, v))
+}
+
+// SSOProviderIDIn applies the In predicate on the "sso_provider_id" field.
+func SSOProviderIDIn(vs ...int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldIn(FieldSSOProviderID, vs...))
+}
+
+// SSOProviderIDNotIn applies the NotIn predicate on the "sso_provider_id" field.
+func SSOProviderIDNotIn(vs ...int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldNotIn(FieldSSOProviderID, vs...))
+}
+
+// SSOProviderIDGT applies the GT predicate on the "sso_provider_id" field.
+func SSOProviderIDGT(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldGT(FieldSSOProviderID, v))
+}
+
+// SSOProviderIDGTE applies the GTE predicate on the "sso_provider_id" field.
+func SSOProviderIDGTE(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldGTE(FieldSSOProviderID, v))
+}
+
+// SSOProviderIDLT applies the LT predicate on the "sso_provider_id" field.
+func SSOProviderIDLT(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldLT(FieldSSOProviderID, v))
+}
+
+// SSOProviderIDLTE applies the LTE predicate on the "sso_provider_id" field.
+func SSOProviderIDLTE(v int64) predicate.UserSession {
+	return predicate.UserSession(sql.FieldLTE(FieldSSOProviderID, v))
+}
+
+// SSOProviderIDIsNil applies the IsNil predicate on the "sso_provider_id" field.
+func SSOProviderIDIsNil() predicate.UserSession {
+	return predicate.UserSession(sql.FieldIsNull(FieldSSOProviderID))
+}
+
+// SSOProviderIDNotNil applies the NotNil predicate on the "sso_provider_id" field.
+func SSOProviderIDNotNil() predicate.UserSession {
+	return predicate.UserSession(sql.FieldNotNull(FieldSSOProviderID))
+}
+
+// NameIDEQ applies the EQ predicate on the "name_id" field.
+func NameIDEQ(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEQ(FieldNameID, v))
+}
+
+// NameIDNEQ applies the NEQ predicate on the "name_id" field.
+func NameIDNEQ(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldNEQ(FieldNameID, v))
+}
+
+// NameIDIn applies the In predicate on the "name_id" field.
+func NameIDIn(vs ...string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldIn(FieldNameID, vs...))
+}
+
+// NameIDNotIn applies the NotIn predicate on the "name_id" field.
+func NameIDNotIn(vs ...string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldNotIn(FieldNameID, vs...))
+}
+
+// NameIDGT applies the GT predicate on the "name_id" field.
+func NameIDGT(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldGT(FieldNameID, v))
+}
+
+// NameIDGTE applies the GTE predicate on the "name_id" field.
+func NameIDGTE(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldGTE(FieldNameID, v))
+}
+
+// NameIDLT applies the LT predicate on the "name_id" field.
+func NameIDLT(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldLT(FieldNameID, v))
+}
+
+// NameIDLTE applies the LTE predicate on the "name_id" field.
+func NameIDLTE(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldLTE(FieldNameID, v))
+}
+
+// NameIDContains applies the Contains predicate on the "name_id" field.
+func NameIDContains(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldContains(FieldNameID, v))
+}
+
+// NameIDHasPrefix applies the HasPrefix predicate on the "name_id" field.
+func NameIDHasPrefix(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldHasPrefix(FieldNameID, v))
+}
+
+// NameIDHasSuffix applies the HasSuffix predicate on the "name_id" field.
+func NameIDHasSuffix(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldHasSuffix(FieldNameID, v))
+}
+
+// NameIDIsNil applies the IsNil predicate on the "name_id" field.
+func NameIDIsNil() predicate.UserSession {
+	return predicate.UserSession(sql.FieldIsNull(FieldNameID))
+}
+
+// NameIDNotNil applies the NotNil predicate on the "name_id" field.
+func NameIDNotNil() predicate.UserSession {
+	return predicate.UserSession(sql.FieldNotNull(FieldNameID))
+}
+
+// NameIDEqualFold applies the EqualFold predicate on the "name_id" field.
+func NameIDEqualFold(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldEqualFold(FieldNameID, v))
+}
+
+// NameIDContainsFold applies the ContainsFold predicate on the "name_id" field.
+func NameIDContainsFold(v string) predicate.UserSession {
+	return predicate.UserSession(sql.FieldContainsFold(FieldNameID, v))
 }
 
 // LoginAtEQ applies the EQ predicate on the "login_at" field.

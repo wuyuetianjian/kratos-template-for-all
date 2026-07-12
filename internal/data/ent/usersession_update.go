@@ -137,6 +137,73 @@ func (_u *UserSessionUpdate) ClearKickedBy() *UserSessionUpdate {
 	return _u
 }
 
+// SetLoginSource sets the "login_source" field.
+func (_u *UserSessionUpdate) SetLoginSource(v string) *UserSessionUpdate {
+	_u.mutation.SetLoginSource(v)
+	return _u
+}
+
+// SetNillableLoginSource sets the "login_source" field if the given value is not nil.
+func (_u *UserSessionUpdate) SetNillableLoginSource(v *string) *UserSessionUpdate {
+	if v != nil {
+		_u.SetLoginSource(*v)
+	}
+	return _u
+}
+
+// ClearLoginSource clears the value of the "login_source" field.
+func (_u *UserSessionUpdate) ClearLoginSource() *UserSessionUpdate {
+	_u.mutation.ClearLoginSource()
+	return _u
+}
+
+// SetSSOProviderID sets the "sso_provider_id" field.
+func (_u *UserSessionUpdate) SetSSOProviderID(v int64) *UserSessionUpdate {
+	_u.mutation.ResetSSOProviderID()
+	_u.mutation.SetSSOProviderID(v)
+	return _u
+}
+
+// SetNillableSSOProviderID sets the "sso_provider_id" field if the given value is not nil.
+func (_u *UserSessionUpdate) SetNillableSSOProviderID(v *int64) *UserSessionUpdate {
+	if v != nil {
+		_u.SetSSOProviderID(*v)
+	}
+	return _u
+}
+
+// AddSSOProviderID adds value to the "sso_provider_id" field.
+func (_u *UserSessionUpdate) AddSSOProviderID(v int64) *UserSessionUpdate {
+	_u.mutation.AddSSOProviderID(v)
+	return _u
+}
+
+// ClearSSOProviderID clears the value of the "sso_provider_id" field.
+func (_u *UserSessionUpdate) ClearSSOProviderID() *UserSessionUpdate {
+	_u.mutation.ClearSSOProviderID()
+	return _u
+}
+
+// SetNameID sets the "name_id" field.
+func (_u *UserSessionUpdate) SetNameID(v string) *UserSessionUpdate {
+	_u.mutation.SetNameID(v)
+	return _u
+}
+
+// SetNillableNameID sets the "name_id" field if the given value is not nil.
+func (_u *UserSessionUpdate) SetNillableNameID(v *string) *UserSessionUpdate {
+	if v != nil {
+		_u.SetNameID(*v)
+	}
+	return _u
+}
+
+// ClearNameID clears the value of the "name_id" field.
+func (_u *UserSessionUpdate) ClearNameID() *UserSessionUpdate {
+	_u.mutation.ClearNameID()
+	return _u
+}
+
 // SetLastAccessAt sets the "last_access_at" field.
 func (_u *UserSessionUpdate) SetLastAccessAt(v time.Time) *UserSessionUpdate {
 	_u.mutation.SetLastAccessAt(v)
@@ -254,6 +321,27 @@ func (_u *UserSessionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.KickedByCleared() {
 		_spec.ClearField(usersession.FieldKickedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.LoginSource(); ok {
+		_spec.SetField(usersession.FieldLoginSource, field.TypeString, value)
+	}
+	if _u.mutation.LoginSourceCleared() {
+		_spec.ClearField(usersession.FieldLoginSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.SSOProviderID(); ok {
+		_spec.SetField(usersession.FieldSSOProviderID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedSSOProviderID(); ok {
+		_spec.AddField(usersession.FieldSSOProviderID, field.TypeInt64, value)
+	}
+	if _u.mutation.SSOProviderIDCleared() {
+		_spec.ClearField(usersession.FieldSSOProviderID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.NameID(); ok {
+		_spec.SetField(usersession.FieldNameID, field.TypeString, value)
+	}
+	if _u.mutation.NameIDCleared() {
+		_spec.ClearField(usersession.FieldNameID, field.TypeString)
 	}
 	if value, ok := _u.mutation.LastAccessAt(); ok {
 		_spec.SetField(usersession.FieldLastAccessAt, field.TypeTime, value)
@@ -415,6 +503,73 @@ func (_u *UserSessionUpdateOne) ClearKickedBy() *UserSessionUpdateOne {
 	return _u
 }
 
+// SetLoginSource sets the "login_source" field.
+func (_u *UserSessionUpdateOne) SetLoginSource(v string) *UserSessionUpdateOne {
+	_u.mutation.SetLoginSource(v)
+	return _u
+}
+
+// SetNillableLoginSource sets the "login_source" field if the given value is not nil.
+func (_u *UserSessionUpdateOne) SetNillableLoginSource(v *string) *UserSessionUpdateOne {
+	if v != nil {
+		_u.SetLoginSource(*v)
+	}
+	return _u
+}
+
+// ClearLoginSource clears the value of the "login_source" field.
+func (_u *UserSessionUpdateOne) ClearLoginSource() *UserSessionUpdateOne {
+	_u.mutation.ClearLoginSource()
+	return _u
+}
+
+// SetSSOProviderID sets the "sso_provider_id" field.
+func (_u *UserSessionUpdateOne) SetSSOProviderID(v int64) *UserSessionUpdateOne {
+	_u.mutation.ResetSSOProviderID()
+	_u.mutation.SetSSOProviderID(v)
+	return _u
+}
+
+// SetNillableSSOProviderID sets the "sso_provider_id" field if the given value is not nil.
+func (_u *UserSessionUpdateOne) SetNillableSSOProviderID(v *int64) *UserSessionUpdateOne {
+	if v != nil {
+		_u.SetSSOProviderID(*v)
+	}
+	return _u
+}
+
+// AddSSOProviderID adds value to the "sso_provider_id" field.
+func (_u *UserSessionUpdateOne) AddSSOProviderID(v int64) *UserSessionUpdateOne {
+	_u.mutation.AddSSOProviderID(v)
+	return _u
+}
+
+// ClearSSOProviderID clears the value of the "sso_provider_id" field.
+func (_u *UserSessionUpdateOne) ClearSSOProviderID() *UserSessionUpdateOne {
+	_u.mutation.ClearSSOProviderID()
+	return _u
+}
+
+// SetNameID sets the "name_id" field.
+func (_u *UserSessionUpdateOne) SetNameID(v string) *UserSessionUpdateOne {
+	_u.mutation.SetNameID(v)
+	return _u
+}
+
+// SetNillableNameID sets the "name_id" field if the given value is not nil.
+func (_u *UserSessionUpdateOne) SetNillableNameID(v *string) *UserSessionUpdateOne {
+	if v != nil {
+		_u.SetNameID(*v)
+	}
+	return _u
+}
+
+// ClearNameID clears the value of the "name_id" field.
+func (_u *UserSessionUpdateOne) ClearNameID() *UserSessionUpdateOne {
+	_u.mutation.ClearNameID()
+	return _u
+}
+
 // SetLastAccessAt sets the "last_access_at" field.
 func (_u *UserSessionUpdateOne) SetLastAccessAt(v time.Time) *UserSessionUpdateOne {
 	_u.mutation.SetLastAccessAt(v)
@@ -562,6 +717,27 @@ func (_u *UserSessionUpdateOne) sqlSave(ctx context.Context) (_node *UserSession
 	}
 	if _u.mutation.KickedByCleared() {
 		_spec.ClearField(usersession.FieldKickedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.LoginSource(); ok {
+		_spec.SetField(usersession.FieldLoginSource, field.TypeString, value)
+	}
+	if _u.mutation.LoginSourceCleared() {
+		_spec.ClearField(usersession.FieldLoginSource, field.TypeString)
+	}
+	if value, ok := _u.mutation.SSOProviderID(); ok {
+		_spec.SetField(usersession.FieldSSOProviderID, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedSSOProviderID(); ok {
+		_spec.AddField(usersession.FieldSSOProviderID, field.TypeInt64, value)
+	}
+	if _u.mutation.SSOProviderIDCleared() {
+		_spec.ClearField(usersession.FieldSSOProviderID, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.NameID(); ok {
+		_spec.SetField(usersession.FieldNameID, field.TypeString, value)
+	}
+	if _u.mutation.NameIDCleared() {
+		_spec.ClearField(usersession.FieldNameID, field.TypeString)
 	}
 	if value, ok := _u.mutation.LastAccessAt(); ok {
 		_spec.SetField(usersession.FieldLastAccessAt, field.TypeTime, value)

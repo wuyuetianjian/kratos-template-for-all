@@ -1,11 +1,11 @@
 package server
 
 import (
-	"log/slog"
 	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/service"
+	"log/slog"
 
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/go-kratos/kratos/v3/middleware"
@@ -78,6 +78,9 @@ func NewHTTPServer(
 		srv.Handle(metrics.Path(), metrics.Handler())
 	}
 	v1.RegisterTemperateServiceHTTPServer(srv, service)
+	srv.HandlePrefix("/v1/sso/login/", newSSOLoginHandler(auth))
+	srv.HandlePrefix("/v1/sso/callback/", newSSOCallbackHandler(auth))
+	srv.HandlePrefix("/v1/sso/slo/", newSSOLogoutCallbackHandler(auth))
 	srv.HandleFunc("/v1/ws", newWSHandler(data, auth))
 	return srv
 }
