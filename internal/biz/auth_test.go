@@ -4,11 +4,14 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	kerrors "github.com/go-kratos/kratos/v3/errors"
+	"github.com/golang-jwt/jwt/v5"
 	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 	"golang.org/x/crypto/bcrypt"
+	"google.golang.org/protobuf/types/known/durationpb"
 )
 
 func TestLoginUsesLocalPasswordBeforeLDAP(t *testing.T) {
@@ -154,6 +157,36 @@ func TestAuthorizeStillRequiresPermissionForProtectedOperations(t *testing.T) {
 	}
 }
 
+func TestSignTokenIncludesConfiguredExpiry(t *testing.T) {
+	uc := newLoginTestUseCase(&loginAuthRepo{}, &loginSSORepo{})
+	uc.confData.Api.JwtTtl = durationpb.New(2 * time.Hour)
+
+	before := time.Now()
+	rawToken, err := uc.signToken(&User{ID: 7, Username: "alice"})
+	if err != nil {
+		t.Fatalf("signToken() error = %v", err)
+	}
+	parsed, err := jwt.Parse(rawToken, func(token *jwt.Token) (any, error) {
+		return []byte("test-secret"), nil
+	})
+	if err != nil || !parsed.Valid {
+		t.Fatalf("Parse() token = %v, err = %v", parsed, err)
+	}
+	claims, ok := parsed.Claims.(jwt.MapClaims)
+	if !ok {
+		t.Fatalf("claims type = %T, want jwt.MapClaims", parsed.Claims)
+	}
+	expiresAt, err := claims.GetExpirationTime()
+	if err != nil {
+		t.Fatalf("GetExpirationTime() error = %v", err)
+	}
+	min := before.Add(2*time.Hour - time.Second)
+	max := before.Add(2*time.Hour + time.Second)
+	if expiresAt.Time.Before(min) || expiresAt.Time.After(max) {
+		t.Fatalf("exp = %s, want between %s and %s", expiresAt.Time, min, max)
+	}
+}
+
 func newLoginTestUseCase(authRepo *loginAuthRepo, ssoRepo *loginSSORepo) *UseCase {
 	return &UseCase{
 		authRepo:     authRepo,
@@ -176,6 +209,9 @@ type loginAuthRepo struct {
 }
 
 func (r *loginAuthRepo) BootstrapAdmin(context.Context, string) (*User, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) BootstrapOrganization(context.Context) (*OrganizationUnit, error) {
 	panic("not implemented")
 }
 func (r *loginAuthRepo) AdminInitialPasswordUsed(context.Context) (bool, error) {
@@ -220,6 +256,9 @@ func (r *loginAuthRepo) CreateUser(context.Context, *CreateUser) (*User, error) 
 func (r *loginAuthRepo) ListUsers(context.Context, Page) ([]User, int, error) {
 	panic("not implemented")
 }
+func (r *loginAuthRepo) ListUsersByOrganizations(context.Context, Page, []int64) ([]User, int, error) {
+	panic("not implemented")
+}
 func (r *loginAuthRepo) UpdateUser(context.Context, *UpdateUser) (*User, error) {
 	panic("not implemented")
 }
@@ -236,6 +275,18 @@ func (r *loginAuthRepo) DeleteUser(context.Context, int64, int64) error {
 }
 func (r *loginAuthRepo) AssignUserRoles(context.Context, int64, []int64) (*User, error) {
 	panic("not implemented")
+}
+func (r *loginAuthRepo) AssignUserOrganization(context.Context, int64, int64) (*User, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) ListUserRoleScopes(context.Context, int64) ([]UserRoleScope, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) SetUserRoleScopes(context.Context, int64, []SetUserRoleScope) ([]UserRoleScope, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) AccessibleOrganizationIDs(context.Context, int64, string) ([]int64, bool, error) {
+	return nil, true, nil
 }
 func (r *loginAuthRepo) CreateRole(context.Context, *CreateRole) (*Role, error) {
 	panic("not implemented")
@@ -267,6 +318,24 @@ func (r *loginAuthRepo) UpdatePermission(context.Context, *UpdatePermission) (*P
 	panic("not implemented")
 }
 func (r *loginAuthRepo) DeletePermission(context.Context, int64) error {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) CreateOrganizationUnit(context.Context, *CreateOrganizationUnit) (*OrganizationUnit, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) ListOrganizationUnits(context.Context, OrganizationUnitFilter, Page) ([]OrganizationUnit, int, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) ListOrganizationTree(context.Context, OrganizationUnitFilter) ([]OrganizationUnit, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) GetOrganizationUnit(context.Context, int64) (*OrganizationUnit, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) UpdateOrganizationUnit(context.Context, *UpdateOrganizationUnit) (*OrganizationUnit, error) {
+	panic("not implemented")
+}
+func (r *loginAuthRepo) DeleteOrganizationUnit(context.Context, int64) error {
 	panic("not implemented")
 }
 

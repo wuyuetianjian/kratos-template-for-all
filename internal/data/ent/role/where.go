@@ -356,6 +356,29 @@ func HasServiceAccountsWith(preds ...predicate.ServiceAccount) predicate.Role {
 	})
 }
 
+// HasRoleScopes applies the HasEdge predicate on the "role_scopes" edge.
+func HasRoleScopes() predicate.Role {
+	return predicate.Role(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RoleScopesTable, RoleScopesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRoleScopesWith applies the HasEdge predicate on the "role_scopes" edge with a given conditions (other predicates).
+func HasRoleScopesWith(preds ...predicate.UserRoleScope) predicate.Role {
+	return predicate.Role(func(s *sql.Selector) {
+		step := newRoleScopesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasPermissions applies the HasEdge predicate on the "permissions" edge.
 func HasPermissions() predicate.Role {
 	return predicate.Role(func(s *sql.Selector) {

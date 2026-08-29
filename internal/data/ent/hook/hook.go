@@ -33,6 +33,18 @@ func (f ModuleFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ModuleMutation", m)
 }
 
+// The OrganizationUnitFunc type is an adapter to allow the use of ordinary
+// function as OrganizationUnit mutator.
+type OrganizationUnitFunc func(context.Context, *ent.OrganizationUnitMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationUnitFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.OrganizationUnitMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.OrganizationUnitMutation", m)
+}
+
 // The PermissionFunc type is an adapter to allow the use of ordinary
 // function as Permission mutator.
 type PermissionFunc func(context.Context, *ent.PermissionMutation) (ent.Value, error)
@@ -103,6 +115,18 @@ func (f UserFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error)
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserMutation", m)
+}
+
+// The UserRoleScopeFunc type is an adapter to allow the use of ordinary
+// function as UserRoleScope mutator.
+type UserRoleScopeFunc func(context.Context, *ent.UserRoleScopeMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f UserRoleScopeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.UserRoleScopeMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.UserRoleScopeMutation", m)
 }
 
 // The UserSessionFunc type is an adapter to allow the use of ordinary

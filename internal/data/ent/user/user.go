@@ -42,6 +42,8 @@ const (
 	FieldThemeMode = "theme_mode"
 	// FieldThemeConfig holds the string denoting the theme_config field in the database.
 	FieldThemeConfig = "theme_config"
+	// FieldOrganizationUnitID holds the string denoting the organization_unit_id field in the database.
+	FieldOrganizationUnitID = "organization_unit_id"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -50,6 +52,10 @@ const (
 	EdgeRoles = "roles"
 	// EdgeSessions holds the string denoting the sessions edge name in mutations.
 	EdgeSessions = "sessions"
+	// EdgeRoleScopes holds the string denoting the role_scopes edge name in mutations.
+	EdgeRoleScopes = "role_scopes"
+	// EdgeOrganizationUnit holds the string denoting the organization_unit edge name in mutations.
+	EdgeOrganizationUnit = "organization_unit"
 	// Table holds the table name of the user in the database.
 	Table = "auth_users"
 	// RolesTable is the table that holds the roles relation/edge. The primary key declared below.
@@ -64,6 +70,20 @@ const (
 	SessionsInverseTable = "auth_user_sessions"
 	// SessionsColumn is the table column denoting the sessions relation/edge.
 	SessionsColumn = "user_sessions"
+	// RoleScopesTable is the table that holds the role_scopes relation/edge.
+	RoleScopesTable = "auth_user_role_scopes"
+	// RoleScopesInverseTable is the table name for the UserRoleScope entity.
+	// It exists in this package in order to avoid circular dependency with the "userrolescope" package.
+	RoleScopesInverseTable = "auth_user_role_scopes"
+	// RoleScopesColumn is the table column denoting the role_scopes relation/edge.
+	RoleScopesColumn = "user_id"
+	// OrganizationUnitTable is the table that holds the organization_unit relation/edge.
+	OrganizationUnitTable = "auth_users"
+	// OrganizationUnitInverseTable is the table name for the OrganizationUnit entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationunit" package.
+	OrganizationUnitInverseTable = "auth_organization_units"
+	// OrganizationUnitColumn is the table column denoting the organization_unit relation/edge.
+	OrganizationUnitColumn = "organization_unit_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -83,6 +103,7 @@ var Columns = []string{
 	FieldThemePreset,
 	FieldThemeMode,
 	FieldThemeConfig,
+	FieldOrganizationUnitID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -203,6 +224,11 @@ func ByThemeConfig(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldThemeConfig, opts...).ToFunc()
 }
 
+// ByOrganizationUnitID orders the results by the organization_unit_id field.
+func ByOrganizationUnitID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrganizationUnitID, opts...).ToFunc()
+}
+
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -240,6 +266,27 @@ func BySessions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newSessionsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByRoleScopesCount orders the results by role_scopes count.
+func ByRoleScopesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRoleScopesStep(), opts...)
+	}
+}
+
+// ByRoleScopes orders the results by role_scopes terms.
+func ByRoleScopes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRoleScopesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByOrganizationUnitField orders the results by organization_unit field.
+func ByOrganizationUnitField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOrganizationUnitStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newRolesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -252,5 +299,19 @@ func newSessionsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SessionsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, SessionsTable, SessionsColumn),
+	)
+}
+func newRoleScopesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RoleScopesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RoleScopesTable, RoleScopesColumn),
+	)
+}
+func newOrganizationUnitStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OrganizationUnitInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, OrganizationUnitTable, OrganizationUnitColumn),
 	)
 }

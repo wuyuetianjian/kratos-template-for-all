@@ -16,6 +16,8 @@ type Tx struct {
 	AuditLog *AuditLogClient
 	// Module is the client for interacting with the Module builders.
 	Module *ModuleClient
+	// OrganizationUnit is the client for interacting with the OrganizationUnit builders.
+	OrganizationUnit *OrganizationUnitClient
 	// Permission is the client for interacting with the Permission builders.
 	Permission *PermissionClient
 	// Role is the client for interacting with the Role builders.
@@ -28,6 +30,8 @@ type Tx struct {
 	SystemSetting *SystemSettingClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
+	// UserRoleScope is the client for interacting with the UserRoleScope builders.
+	UserRoleScope *UserRoleScopeClient
 	// UserSession is the client for interacting with the UserSession builders.
 	UserSession *UserSessionClient
 
@@ -163,12 +167,14 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AuditLog = NewAuditLogClient(tx.config)
 	tx.Module = NewModuleClient(tx.config)
+	tx.OrganizationUnit = NewOrganizationUnitClient(tx.config)
 	tx.Permission = NewPermissionClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
 	tx.SSOProvider = NewSSOProviderClient(tx.config)
 	tx.ServiceAccount = NewServiceAccountClient(tx.config)
 	tx.SystemSetting = NewSystemSettingClient(tx.config)
 	tx.User = NewUserClient(tx.config)
+	tx.UserRoleScope = NewUserRoleScopeClient(tx.config)
 	tx.UserSession = NewUserSessionClient(tx.config)
 }
 

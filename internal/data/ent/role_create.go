@@ -14,6 +14,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/serviceaccount"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 )
 
 // RoleCreate is the builder for creating a Role entity.
@@ -113,6 +114,21 @@ func (_c *RoleCreate) AddServiceAccounts(v ...*ServiceAccount) *RoleCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddServiceAccountIDs(ids...)
+}
+
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (_c *RoleCreate) AddRoleScopeIDs(ids ...int) *RoleCreate {
+	_c.mutation.AddRoleScopeIDs(ids...)
+	return _c
+}
+
+// AddRoleScopes adds the "role_scopes" edges to the UserRoleScope entity.
+func (_c *RoleCreate) AddRoleScopes(v ...*UserRoleScope) *RoleCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRoleScopeIDs(ids...)
 }
 
 // AddPermissionIDs adds the "permissions" edge to the Permission entity by IDs.
@@ -284,6 +300,22 @@ func (_c *RoleCreate) createSpec() (*Role, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(serviceaccount.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RoleScopesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

@@ -107,6 +107,26 @@ service TemperateService {
         };
     }
 
+    rpc AssignUserOrganization(AssignUserOrganizationRequest) returns (User) {
+        option (google.api.http) = {
+            put: "/v1/users/{user_id}/organization"
+            body: "*"
+        };
+    }
+
+    rpc ListUserRoleScopes(ListUserRoleScopesRequest) returns (ListUserRoleScopesReply) {
+        option (google.api.http) = {
+            get: "/v1/users/{user_id}/role-scopes"
+        };
+    }
+
+    rpc SetUserRoleScopes(SetUserRoleScopesRequest) returns (ListUserRoleScopesReply) {
+        option (google.api.http) = {
+            put: "/v1/users/{user_id}/role-scopes"
+            body: "*"
+        };
+    }
+
     rpc DeleteUserAuthSource(DeleteUserAuthSourceRequest) returns (User) {
         option (google.api.http) = {
             delete: "/v1/users/{user_id}/auth-sources/{source}"
@@ -235,6 +255,46 @@ service TemperateService {
     rpc DeleteSSOProvider(DeleteSSOProviderRequest) returns (google.protobuf.Empty) {
         option (google.api.http) = {
             delete: "/v1/sso/providers/{id}"
+        };
+    }
+
+    // ── Organization structure ───────────────────────────────────────────────
+
+    rpc CreateOrganizationUnit(CreateOrganizationUnitRequest) returns (OrganizationUnit) {
+        option (google.api.http) = {
+            post: "/v1/organizations"
+            body: "*"
+        };
+    }
+
+    rpc ListOrganizationUnits(ListOrganizationUnitsRequest) returns (ListOrganizationUnitsReply) {
+        option (google.api.http) = {
+            get: "/v1/organizations"
+        };
+    }
+
+    rpc ListOrganizationTree(ListOrganizationUnitsRequest) returns (ListOrganizationTreeReply) {
+        option (google.api.http) = {
+            get: "/v1/organizations/tree"
+        };
+    }
+
+    rpc GetOrganizationUnit(GetOrganizationUnitRequest) returns (OrganizationUnit) {
+        option (google.api.http) = {
+            get: "/v1/organizations/{id}"
+        };
+    }
+
+    rpc UpdateOrganizationUnit(UpdateOrganizationUnitRequest) returns (OrganizationUnit) {
+        option (google.api.http) = {
+            patch: "/v1/organizations/{id}"
+            body: "*"
+        };
+    }
+
+    rpc DeleteOrganizationUnit(DeleteOrganizationUnitRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/v1/organizations/{id}"
         };
     }
 
@@ -416,6 +476,9 @@ message User {
     string theme_config = 13;
     repeated string auth_sources = 14;
     string email = 15;
+    OrganizationUnit organization_unit = 16;
+    int64 organization_unit_id = 17;
+    repeated UserRoleScope role_scopes = 18;
 }
 
 message Role {
@@ -446,12 +509,15 @@ message CreateUserRequest {
     string display_name = 3;
     bool disabled = 4;
     repeated int64 role_ids = 5;
+    int64 organization_unit_id = 6;
 }
 
 message ListUsersRequest {
     int32 page_size = 1;
     int32 page_token = 2;
     string search = 3;
+    int64 organization_unit_id = 4;
+    bool include_descendants = 5;
 }
 
 message ListUsersReply {
@@ -468,6 +534,7 @@ message UpdateUserRequest {
     string display_name = 2;
     bool disabled = 3;
     repeated int64 role_ids = 4;
+    int64 organization_unit_id = 5;
 }
 
 message UpdateCurrentUserThemeRequest {
@@ -491,6 +558,42 @@ message ResetUserPasswordReply {
 message AssignUserRolesRequest {
     int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
     repeated int64 role_ids = 2;
+}
+
+message AssignUserOrganizationRequest {
+    int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
+    int64 organization_unit_id = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UserRoleScope {
+    int64 id = 1;
+    int64 user_id = 2;
+    Role role = 3;
+    int64 role_id = 4;
+    OrganizationUnit organization_unit = 5;
+    int64 organization_unit_id = 6;
+    bool include_descendants = 7;
+    google.protobuf.Timestamp created_at = 8;
+    google.protobuf.Timestamp updated_at = 9;
+}
+
+message UserRoleScopeInput {
+    int64 role_id = 1 [(google.api.field_behavior) = REQUIRED];
+    int64 organization_unit_id = 2 [(google.api.field_behavior) = REQUIRED];
+    bool include_descendants = 3;
+}
+
+message ListUserRoleScopesRequest {
+    int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message ListUserRoleScopesReply {
+    repeated UserRoleScope role_scopes = 1;
+}
+
+message SetUserRoleScopesRequest {
+    int64 user_id = 1 [(google.api.field_behavior) = REQUIRED];
+    repeated UserRoleScopeInput role_scopes = 2;
 }
 
 message DeleteUserAuthSourceRequest {
@@ -644,6 +747,67 @@ message UpdateSSOProviderRequest {
 }
 
 message DeleteSSOProviderRequest {
+    int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// ── Organization structure messages ─────────────────────────────────────────
+
+message OrganizationUnit {
+    int64 id = 1;
+    int64 parent_id = 2;
+    string name = 3;
+    string code = 4;
+    string description = 5;
+    int32 sort_order = 6;
+    bool disabled = 7;
+    bool system = 8;
+    repeated OrganizationUnit children = 9;
+    int32 user_count = 10;
+    google.protobuf.Timestamp created_at = 11;
+    google.protobuf.Timestamp updated_at = 12;
+}
+
+message CreateOrganizationUnitRequest {
+    int64 parent_id = 1;
+    string name = 2 [(google.api.field_behavior) = REQUIRED];
+    string code = 3;
+    string description = 4;
+    int32 sort_order = 5;
+    bool disabled = 6;
+}
+
+message ListOrganizationUnitsRequest {
+    int32 page_size = 1;
+    int32 page_token = 2;
+    string search = 3;
+    int64 parent_id = 4;
+    bool include_disabled = 5;
+}
+
+message ListOrganizationUnitsReply {
+    repeated OrganizationUnit organizations = 1;
+    int32 total = 2;
+}
+
+message ListOrganizationTreeReply {
+    repeated OrganizationUnit organizations = 1;
+}
+
+message GetOrganizationUnitRequest {
+    int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateOrganizationUnitRequest {
+    int64 id = 1 [(google.api.field_behavior) = REQUIRED];
+    int64 parent_id = 2;
+    string name = 3;
+    string code = 4;
+    string description = 5;
+    int32 sort_order = 6;
+    bool disabled = 7;
+}
+
+message DeleteOrganizationUnitRequest {
     int64 id = 1 [(google.api.field_behavior) = REQUIRED];
 }
 

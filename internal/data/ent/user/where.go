@@ -120,6 +120,11 @@ func ThemeConfig(v string) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldThemeConfig, v))
 }
 
+// OrganizationUnitID applies equality check predicate on the "organization_unit_id" field. It's identical to OrganizationUnitIDEQ.
+func OrganizationUnitID(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldOrganizationUnitID, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -805,6 +810,36 @@ func ThemeConfigContainsFold(v string) predicate.User {
 	return predicate.User(sql.FieldContainsFold(FieldThemeConfig, v))
 }
 
+// OrganizationUnitIDEQ applies the EQ predicate on the "organization_unit_id" field.
+func OrganizationUnitIDEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldOrganizationUnitID, v))
+}
+
+// OrganizationUnitIDNEQ applies the NEQ predicate on the "organization_unit_id" field.
+func OrganizationUnitIDNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldOrganizationUnitID, v))
+}
+
+// OrganizationUnitIDIn applies the In predicate on the "organization_unit_id" field.
+func OrganizationUnitIDIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldOrganizationUnitID, vs...))
+}
+
+// OrganizationUnitIDNotIn applies the NotIn predicate on the "organization_unit_id" field.
+func OrganizationUnitIDNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldOrganizationUnitID, vs...))
+}
+
+// OrganizationUnitIDIsNil applies the IsNil predicate on the "organization_unit_id" field.
+func OrganizationUnitIDIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldOrganizationUnitID))
+}
+
+// OrganizationUnitIDNotNil applies the NotNil predicate on the "organization_unit_id" field.
+func OrganizationUnitIDNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldOrganizationUnitID))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -923,6 +958,52 @@ func HasSessions() predicate.User {
 func HasSessionsWith(preds ...predicate.UserSession) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newSessionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasRoleScopes applies the HasEdge predicate on the "role_scopes" edge.
+func HasRoleScopes() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, RoleScopesTable, RoleScopesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRoleScopesWith applies the HasEdge predicate on the "role_scopes" edge with a given conditions (other predicates).
+func HasRoleScopesWith(preds ...predicate.UserRoleScope) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newRoleScopesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOrganizationUnit applies the HasEdge predicate on the "organization_unit" edge.
+func HasOrganizationUnit() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, OrganizationUnitTable, OrganizationUnitColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOrganizationUnitWith applies the HasEdge predicate on the "organization_unit" edge with a given conditions (other predicates).
+func HasOrganizationUnitWith(preds ...predicate.OrganizationUnit) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newOrganizationUnitStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -20,13 +20,16 @@ const _ = http.SupportPackageIsVersion3
 
 const OperationTemperateServiceAdminResetUser2FA = "/temperate.v1.TemperateService/AdminResetUser2FA"
 const OperationTemperateServiceAssignRolePermissions = "/temperate.v1.TemperateService/AssignRolePermissions"
+const OperationTemperateServiceAssignUserOrganization = "/temperate.v1.TemperateService/AssignUserOrganization"
 const OperationTemperateServiceAssignUserRoles = "/temperate.v1.TemperateService/AssignUserRoles"
 const OperationTemperateServiceChangePassword = "/temperate.v1.TemperateService/ChangePassword"
+const OperationTemperateServiceCreateOrganizationUnit = "/temperate.v1.TemperateService/CreateOrganizationUnit"
 const OperationTemperateServiceCreatePermission = "/temperate.v1.TemperateService/CreatePermission"
 const OperationTemperateServiceCreateRole = "/temperate.v1.TemperateService/CreateRole"
 const OperationTemperateServiceCreateSSOProvider = "/temperate.v1.TemperateService/CreateSSOProvider"
 const OperationTemperateServiceCreateServiceAccount = "/temperate.v1.TemperateService/CreateServiceAccount"
 const OperationTemperateServiceCreateUser = "/temperate.v1.TemperateService/CreateUser"
+const OperationTemperateServiceDeleteOrganizationUnit = "/temperate.v1.TemperateService/DeleteOrganizationUnit"
 const OperationTemperateServiceDeletePermission = "/temperate.v1.TemperateService/DeletePermission"
 const OperationTemperateServiceDeleteRole = "/temperate.v1.TemperateService/DeleteRole"
 const OperationTemperateServiceDeleteSSOProvider = "/temperate.v1.TemperateService/DeleteSSOProvider"
@@ -38,6 +41,7 @@ const OperationTemperateServiceEnable2FA = "/temperate.v1.TemperateService/Enabl
 const OperationTemperateServiceGenerateSAMLKeyPair = "/temperate.v1.TemperateService/GenerateSAMLKeyPair"
 const OperationTemperateServiceGetCurrentUser = "/temperate.v1.TemperateService/GetCurrentUser"
 const OperationTemperateServiceGetInitialPassword = "/temperate.v1.TemperateService/GetInitialPassword"
+const OperationTemperateServiceGetOrganizationUnit = "/temperate.v1.TemperateService/GetOrganizationUnit"
 const OperationTemperateServiceGetRole = "/temperate.v1.TemperateService/GetRole"
 const OperationTemperateServiceGetSSOProvider = "/temperate.v1.TemperateService/GetSSOProvider"
 const OperationTemperateServiceGetServiceAccount = "/temperate.v1.TemperateService/GetServiceAccount"
@@ -46,6 +50,8 @@ const OperationTemperateServiceGetUser = "/temperate.v1.TemperateService/GetUser
 const OperationTemperateServiceHealth = "/temperate.v1.TemperateService/Health"
 const OperationTemperateServiceKickSession = "/temperate.v1.TemperateService/KickSession"
 const OperationTemperateServiceListAuditLogs = "/temperate.v1.TemperateService/ListAuditLogs"
+const OperationTemperateServiceListOrganizationTree = "/temperate.v1.TemperateService/ListOrganizationTree"
+const OperationTemperateServiceListOrganizationUnits = "/temperate.v1.TemperateService/ListOrganizationUnits"
 const OperationTemperateServiceListPermissionActions = "/temperate.v1.TemperateService/ListPermissionActions"
 const OperationTemperateServiceListPermissions = "/temperate.v1.TemperateService/ListPermissions"
 const OperationTemperateServiceListRoles = "/temperate.v1.TemperateService/ListRoles"
@@ -53,15 +59,18 @@ const OperationTemperateServiceListSSOProviders = "/temperate.v1.TemperateServic
 const OperationTemperateServiceListSSOProvidersPublic = "/temperate.v1.TemperateService/ListSSOProvidersPublic"
 const OperationTemperateServiceListServiceAccounts = "/temperate.v1.TemperateService/ListServiceAccounts"
 const OperationTemperateServiceListSessions = "/temperate.v1.TemperateService/ListSessions"
+const OperationTemperateServiceListUserRoleScopes = "/temperate.v1.TemperateService/ListUserRoleScopes"
 const OperationTemperateServiceListUsers = "/temperate.v1.TemperateService/ListUsers"
 const OperationTemperateServiceLogin = "/temperate.v1.TemperateService/Login"
 const OperationTemperateServiceLogout = "/temperate.v1.TemperateService/Logout"
 const OperationTemperateServiceRegenerateServiceAccountToken = "/temperate.v1.TemperateService/RegenerateServiceAccountToken"
 const OperationTemperateServiceResetUserPassword = "/temperate.v1.TemperateService/ResetUserPassword"
 const OperationTemperateServiceSetRoleInheritances = "/temperate.v1.TemperateService/SetRoleInheritances"
+const OperationTemperateServiceSetUserRoleScopes = "/temperate.v1.TemperateService/SetUserRoleScopes"
 const OperationTemperateServiceSetup2FA = "/temperate.v1.TemperateService/Setup2FA"
 const OperationTemperateServiceTestSSOProvider = "/temperate.v1.TemperateService/TestSSOProvider"
 const OperationTemperateServiceUpdateCurrentUserTheme = "/temperate.v1.TemperateService/UpdateCurrentUserTheme"
+const OperationTemperateServiceUpdateOrganizationUnit = "/temperate.v1.TemperateService/UpdateOrganizationUnit"
 const OperationTemperateServiceUpdatePermission = "/temperate.v1.TemperateService/UpdatePermission"
 const OperationTemperateServiceUpdateRole = "/temperate.v1.TemperateService/UpdateRole"
 const OperationTemperateServiceUpdateSSOProvider = "/temperate.v1.TemperateService/UpdateSSOProvider"
@@ -73,13 +82,16 @@ const OperationTemperateServiceVerifyTOTPLogin = "/temperate.v1.TemperateService
 type TemperateServiceHTTPServer interface {
 	AdminResetUser2FA(context.Context, *AdminResetUser2FARequest) (*emptypb.Empty, error)
 	AssignRolePermissions(context.Context, *AssignRolePermissionsRequest) (*Role, error)
+	AssignUserOrganization(context.Context, *AssignUserOrganizationRequest) (*User, error)
 	AssignUserRoles(context.Context, *AssignUserRolesRequest) (*User, error)
 	ChangePassword(context.Context, *ChangePasswordRequest) (*emptypb.Empty, error)
+	CreateOrganizationUnit(context.Context, *CreateOrganizationUnitRequest) (*OrganizationUnit, error)
 	CreatePermission(context.Context, *CreatePermissionRequest) (*Permission, error)
 	CreateRole(context.Context, *CreateRoleRequest) (*Role, error)
 	CreateSSOProvider(context.Context, *CreateSSOProviderRequest) (*SSOProvider, error)
 	CreateServiceAccount(context.Context, *CreateServiceAccountRequest) (*ServiceAccountTokenReply, error)
 	CreateUser(context.Context, *CreateUserRequest) (*User, error)
+	DeleteOrganizationUnit(context.Context, *DeleteOrganizationUnitRequest) (*emptypb.Empty, error)
 	DeletePermission(context.Context, *DeletePermissionRequest) (*emptypb.Empty, error)
 	DeleteRole(context.Context, *DeleteRoleRequest) (*emptypb.Empty, error)
 	DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error)
@@ -92,6 +104,7 @@ type TemperateServiceHTTPServer interface {
 	GenerateSAMLKeyPair(context.Context, *GenerateSAMLKeyPairRequest) (*GenerateSAMLKeyPairReply, error)
 	GetCurrentUser(context.Context, *emptypb.Empty) (*User, error)
 	GetInitialPassword(context.Context, *emptypb.Empty) (*InitialPasswordReply, error)
+	GetOrganizationUnit(context.Context, *GetOrganizationUnitRequest) (*OrganizationUnit, error)
 	GetRole(context.Context, *GetRoleRequest) (*Role, error)
 	GetSSOProvider(context.Context, *GetSSOProviderRequest) (*SSOProvider, error)
 	GetServiceAccount(context.Context, *GetServiceAccountRequest) (*ServiceAccount, error)
@@ -100,6 +113,8 @@ type TemperateServiceHTTPServer interface {
 	Health(context.Context, *emptypb.Empty) (*GetMessageResponse, error)
 	KickSession(context.Context, *KickSessionRequest) (*emptypb.Empty, error)
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsReply, error)
+	ListOrganizationTree(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationTreeReply, error)
+	ListOrganizationUnits(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationUnitsReply, error)
 	ListPermissionActions(context.Context, *emptypb.Empty) (*ListPermissionActionsReply, error)
 	ListPermissions(context.Context, *ListPermissionsRequest) (*ListPermissionsReply, error)
 	ListRoles(context.Context, *ListRolesRequest) (*ListRolesReply, error)
@@ -109,15 +124,18 @@ type TemperateServiceHTTPServer interface {
 	ListSSOProvidersPublic(context.Context, *emptypb.Empty) (*ListSSOProvidersPublicReply, error)
 	ListServiceAccounts(context.Context, *ListServiceAccountsRequest) (*ListServiceAccountsReply, error)
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsReply, error)
+	ListUserRoleScopes(context.Context, *ListUserRoleScopesRequest) (*ListUserRoleScopesReply, error)
 	ListUsers(context.Context, *ListUsersRequest) (*ListUsersReply, error)
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
 	Logout(context.Context, *LogoutRequest) (*LogoutReply, error)
 	RegenerateServiceAccountToken(context.Context, *RegenerateServiceAccountTokenRequest) (*ServiceAccountTokenReply, error)
 	ResetUserPassword(context.Context, *ResetUserPasswordRequest) (*ResetUserPasswordReply, error)
 	SetRoleInheritances(context.Context, *SetRoleInheritancesRequest) (*Role, error)
+	SetUserRoleScopes(context.Context, *SetUserRoleScopesRequest) (*ListUserRoleScopesReply, error)
 	Setup2FA(context.Context, *emptypb.Empty) (*Setup2FAReply, error)
 	TestSSOProvider(context.Context, *TestSSOProviderRequest) (*TestSSOProviderReply, error)
 	UpdateCurrentUserTheme(context.Context, *UpdateCurrentUserThemeRequest) (*User, error)
+	UpdateOrganizationUnit(context.Context, *UpdateOrganizationUnitRequest) (*OrganizationUnit, error)
 	UpdatePermission(context.Context, *UpdatePermissionRequest) (*Permission, error)
 	UpdateRole(context.Context, *UpdateRoleRequest) (*Role, error)
 	UpdateSSOProvider(context.Context, *UpdateSSOProviderRequest) (*SSOProvider, error)
@@ -143,6 +161,9 @@ func RegisterTemperateServiceHTTPServer(s *http.Server, srv TemperateServiceHTTP
 	r.Handle("DELETE", "/v1/users/{id}", _TemperateService_DeleteUser0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/users/{user_id}/reset-password", _TemperateService_ResetUserPassword0_HTTP_Handler(srv))
 	r.Handle("PUT", "/v1/users/{user_id}/roles", _TemperateService_AssignUserRoles0_HTTP_Handler(srv))
+	r.Handle("PUT", "/v1/users/{user_id}/organization", _TemperateService_AssignUserOrganization0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/users/{user_id}/role-scopes", _TemperateService_ListUserRoleScopes0_HTTP_Handler(srv))
+	r.Handle("PUT", "/v1/users/{user_id}/role-scopes", _TemperateService_SetUserRoleScopes0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/users/{user_id}/auth-sources/{source}", _TemperateService_DeleteUserAuthSource0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/roles", _TemperateService_CreateRole0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/roles", _TemperateService_ListRoles0_HTTP_Handler(srv))
@@ -163,6 +184,12 @@ func RegisterTemperateServiceHTTPServer(s *http.Server, srv TemperateServiceHTTP
 	r.Handle("PATCH", "/v1/sso/providers/{id}", _TemperateService_UpdateSSOProvider0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/sso/providers/test", _TemperateService_TestSSOProvider0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/sso/providers/{id}", _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv))
+	r.Handle("POST", "/v1/organizations", _TemperateService_CreateOrganizationUnit0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/organizations", _TemperateService_ListOrganizationUnits0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/organizations/tree", _TemperateService_ListOrganizationTree0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/organizations/{id}", _TemperateService_GetOrganizationUnit0_HTTP_Handler(srv))
+	r.Handle("PATCH", "/v1/organizations/{id}", _TemperateService_UpdateOrganizationUnit0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/v1/organizations/{id}", _TemperateService_DeleteOrganizationUnit0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/sso/saml/keypair", _TemperateService_GenerateSAMLKeyPair0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/sessions", _TemperateService_ListSessions0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/sessions/{id}/kick", _TemperateService_KickSession0_HTTP_Handler(srv))
@@ -459,6 +486,72 @@ func _TemperateService_AssignUserRoles0_HTTP_Handler(srv TemperateServiceHTTPSer
 			return err
 		}
 		reply := out.(*User)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_AssignUserOrganization0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in AssignUserOrganizationRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceAssignUserOrganization)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.AssignUserOrganization(ctx, req.(*AssignUserOrganizationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*User)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_ListUserRoleScopes0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListUserRoleScopesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceListUserRoleScopes)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListUserRoleScopes(ctx, req.(*ListUserRoleScopesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListUserRoleScopesReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_SetUserRoleScopes0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SetUserRoleScopesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceSetUserRoleScopes)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SetUserRoleScopes(ctx, req.(*SetUserRoleScopesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListUserRoleScopesReply)
 		return ctx.Result(200, reply)
 	}
 }
@@ -876,6 +969,129 @@ func _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv TemperateServiceHTTPS
 	}
 }
 
+func _TemperateService_CreateOrganizationUnit0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateOrganizationUnitRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceCreateOrganizationUnit)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateOrganizationUnit(ctx, req.(*CreateOrganizationUnitRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*OrganizationUnit)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_ListOrganizationUnits0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListOrganizationUnitsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceListOrganizationUnits)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListOrganizationUnits(ctx, req.(*ListOrganizationUnitsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListOrganizationUnitsReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_ListOrganizationTree0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListOrganizationUnitsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceListOrganizationTree)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListOrganizationTree(ctx, req.(*ListOrganizationUnitsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListOrganizationTreeReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_GetOrganizationUnit0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetOrganizationUnitRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceGetOrganizationUnit)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetOrganizationUnit(ctx, req.(*GetOrganizationUnitRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*OrganizationUnit)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_UpdateOrganizationUnit0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateOrganizationUnitRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceUpdateOrganizationUnit)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateOrganizationUnit(ctx, req.(*UpdateOrganizationUnitRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*OrganizationUnit)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_DeleteOrganizationUnit0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteOrganizationUnitRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceDeleteOrganizationUnit)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteOrganizationUnit(ctx, req.(*DeleteOrganizationUnitRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _TemperateService_GenerateSAMLKeyPair0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in GenerateSAMLKeyPairRequest
@@ -1220,13 +1436,16 @@ func _TemperateService_VerifyTOTPLogin0_HTTP_Handler(srv TemperateServiceHTTPSer
 type TemperateServiceHTTPClient interface {
 	AdminResetUser2FA(ctx context.Context, req *AdminResetUser2FARequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	AssignRolePermissions(ctx context.Context, req *AssignRolePermissionsRequest, opts ...http.CallOption) (rsp *Role, err error)
+	AssignUserOrganization(ctx context.Context, req *AssignUserOrganizationRequest, opts ...http.CallOption) (rsp *User, err error)
 	AssignUserRoles(ctx context.Context, req *AssignUserRolesRequest, opts ...http.CallOption) (rsp *User, err error)
 	ChangePassword(ctx context.Context, req *ChangePasswordRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	CreateOrganizationUnit(ctx context.Context, req *CreateOrganizationUnitRequest, opts ...http.CallOption) (rsp *OrganizationUnit, err error)
 	CreatePermission(ctx context.Context, req *CreatePermissionRequest, opts ...http.CallOption) (rsp *Permission, err error)
 	CreateRole(ctx context.Context, req *CreateRoleRequest, opts ...http.CallOption) (rsp *Role, err error)
 	CreateSSOProvider(ctx context.Context, req *CreateSSOProviderRequest, opts ...http.CallOption) (rsp *SSOProvider, err error)
 	CreateServiceAccount(ctx context.Context, req *CreateServiceAccountRequest, opts ...http.CallOption) (rsp *ServiceAccountTokenReply, err error)
 	CreateUser(ctx context.Context, req *CreateUserRequest, opts ...http.CallOption) (rsp *User, err error)
+	DeleteOrganizationUnit(ctx context.Context, req *DeleteOrganizationUnitRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeletePermission(ctx context.Context, req *DeletePermissionRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteRole(ctx context.Context, req *DeleteRoleRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteSSOProvider(ctx context.Context, req *DeleteSSOProviderRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
@@ -1239,6 +1458,7 @@ type TemperateServiceHTTPClient interface {
 	GenerateSAMLKeyPair(ctx context.Context, req *GenerateSAMLKeyPairRequest, opts ...http.CallOption) (rsp *GenerateSAMLKeyPairReply, err error)
 	GetCurrentUser(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *User, err error)
 	GetInitialPassword(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *InitialPasswordReply, err error)
+	GetOrganizationUnit(ctx context.Context, req *GetOrganizationUnitRequest, opts ...http.CallOption) (rsp *OrganizationUnit, err error)
 	GetRole(ctx context.Context, req *GetRoleRequest, opts ...http.CallOption) (rsp *Role, err error)
 	GetSSOProvider(ctx context.Context, req *GetSSOProviderRequest, opts ...http.CallOption) (rsp *SSOProvider, err error)
 	GetServiceAccount(ctx context.Context, req *GetServiceAccountRequest, opts ...http.CallOption) (rsp *ServiceAccount, err error)
@@ -1247,6 +1467,8 @@ type TemperateServiceHTTPClient interface {
 	Health(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *GetMessageResponse, err error)
 	KickSession(ctx context.Context, req *KickSessionRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	ListAuditLogs(ctx context.Context, req *ListAuditLogsRequest, opts ...http.CallOption) (rsp *ListAuditLogsReply, err error)
+	ListOrganizationTree(ctx context.Context, req *ListOrganizationUnitsRequest, opts ...http.CallOption) (rsp *ListOrganizationTreeReply, err error)
+	ListOrganizationUnits(ctx context.Context, req *ListOrganizationUnitsRequest, opts ...http.CallOption) (rsp *ListOrganizationUnitsReply, err error)
 	ListPermissionActions(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ListPermissionActionsReply, err error)
 	ListPermissions(ctx context.Context, req *ListPermissionsRequest, opts ...http.CallOption) (rsp *ListPermissionsReply, err error)
 	ListRoles(ctx context.Context, req *ListRolesRequest, opts ...http.CallOption) (rsp *ListRolesReply, err error)
@@ -1256,15 +1478,18 @@ type TemperateServiceHTTPClient interface {
 	ListSSOProvidersPublic(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ListSSOProvidersPublicReply, err error)
 	ListServiceAccounts(ctx context.Context, req *ListServiceAccountsRequest, opts ...http.CallOption) (rsp *ListServiceAccountsReply, err error)
 	ListSessions(ctx context.Context, req *ListSessionsRequest, opts ...http.CallOption) (rsp *ListSessionsReply, err error)
+	ListUserRoleScopes(ctx context.Context, req *ListUserRoleScopesRequest, opts ...http.CallOption) (rsp *ListUserRoleScopesReply, err error)
 	ListUsers(ctx context.Context, req *ListUsersRequest, opts ...http.CallOption) (rsp *ListUsersReply, err error)
 	Login(ctx context.Context, req *LoginRequest, opts ...http.CallOption) (rsp *LoginReply, err error)
 	Logout(ctx context.Context, req *LogoutRequest, opts ...http.CallOption) (rsp *LogoutReply, err error)
 	RegenerateServiceAccountToken(ctx context.Context, req *RegenerateServiceAccountTokenRequest, opts ...http.CallOption) (rsp *ServiceAccountTokenReply, err error)
 	ResetUserPassword(ctx context.Context, req *ResetUserPasswordRequest, opts ...http.CallOption) (rsp *ResetUserPasswordReply, err error)
 	SetRoleInheritances(ctx context.Context, req *SetRoleInheritancesRequest, opts ...http.CallOption) (rsp *Role, err error)
+	SetUserRoleScopes(ctx context.Context, req *SetUserRoleScopesRequest, opts ...http.CallOption) (rsp *ListUserRoleScopesReply, err error)
 	Setup2FA(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *Setup2FAReply, err error)
 	TestSSOProvider(ctx context.Context, req *TestSSOProviderRequest, opts ...http.CallOption) (rsp *TestSSOProviderReply, err error)
 	UpdateCurrentUserTheme(ctx context.Context, req *UpdateCurrentUserThemeRequest, opts ...http.CallOption) (rsp *User, err error)
+	UpdateOrganizationUnit(ctx context.Context, req *UpdateOrganizationUnitRequest, opts ...http.CallOption) (rsp *OrganizationUnit, err error)
 	UpdatePermission(ctx context.Context, req *UpdatePermissionRequest, opts ...http.CallOption) (rsp *Permission, err error)
 	UpdateRole(ctx context.Context, req *UpdateRoleRequest, opts ...http.CallOption) (rsp *Role, err error)
 	UpdateSSOProvider(ctx context.Context, req *UpdateSSOProviderRequest, opts ...http.CallOption) (rsp *SSOProvider, err error)
@@ -1316,6 +1541,23 @@ func (c *TemperateServiceHTTPClientImpl) AssignRolePermissions(ctx context.Conte
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) AssignUserOrganization(ctx context.Context, in *AssignUserOrganizationRequest, opts ...http.CallOption) (*User, error) {
+	var out User
+	pattern := "/v1/users/{user_id}/organization"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceAssignUserOrganization),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) AssignUserRoles(ctx context.Context, in *AssignUserRolesRequest, opts ...http.CallOption) (*User, error) {
 	var out User
 	pattern := "/v1/users/{user_id}/roles"
@@ -1341,6 +1583,23 @@ func (c *TemperateServiceHTTPClientImpl) ChangePassword(ctx context.Context, in 
 		http.Accept("application/protojson"),
 		http.ContentType("application/protojson"),
 		http.Operation(OperationTemperateServiceChangePassword),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) CreateOrganizationUnit(ctx context.Context, in *CreateOrganizationUnitRequest, opts ...http.CallOption) (*OrganizationUnit, error) {
+	var out OrganizationUnit
+	pattern := "/v1/organizations"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceCreateOrganizationUnit),
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
@@ -1429,6 +1688,22 @@ func (c *TemperateServiceHTTPClientImpl) CreateUser(ctx context.Context, in *Cre
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) DeleteOrganizationUnit(ctx context.Context, in *DeleteOrganizationUnitRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/v1/organizations/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceDeleteOrganizationUnit),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1615,6 +1890,22 @@ func (c *TemperateServiceHTTPClientImpl) GetInitialPassword(ctx context.Context,
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) GetOrganizationUnit(ctx context.Context, in *GetOrganizationUnitRequest, opts ...http.CallOption) (*OrganizationUnit, error) {
+	var out OrganizationUnit
+	pattern := "/v1/organizations/{id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceGetOrganizationUnit),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) GetRole(ctx context.Context, in *GetRoleRequest, opts ...http.CallOption) (*Role, error) {
 	var out Role
 	pattern := "/v1/roles/{id}"
@@ -1743,6 +2034,38 @@ func (c *TemperateServiceHTTPClientImpl) ListAuditLogs(ctx context.Context, in *
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) ListOrganizationTree(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...http.CallOption) (*ListOrganizationTreeReply, error) {
+	var out ListOrganizationTreeReply
+	pattern := "/v1/organizations/tree"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceListOrganizationTree),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) ListOrganizationUnits(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...http.CallOption) (*ListOrganizationUnitsReply, error) {
+	var out ListOrganizationUnitsReply
+	pattern := "/v1/organizations"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceListOrganizationUnits),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) ListPermissionActions(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*ListPermissionActionsReply, error) {
 	var out ListPermissionActionsReply
 	pattern := "/v1/permissions/actions"
@@ -1857,6 +2180,22 @@ func (c *TemperateServiceHTTPClientImpl) ListSessions(ctx context.Context, in *L
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) ListUserRoleScopes(ctx context.Context, in *ListUserRoleScopesRequest, opts ...http.CallOption) (*ListUserRoleScopesReply, error) {
+	var out ListUserRoleScopesReply
+	pattern := "/v1/users/{user_id}/role-scopes"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceListUserRoleScopes),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) ListUsers(ctx context.Context, in *ListUsersRequest, opts ...http.CallOption) (*ListUsersReply, error) {
 	var out ListUsersReply
 	pattern := "/v1/users"
@@ -1958,6 +2297,23 @@ func (c *TemperateServiceHTTPClientImpl) SetRoleInheritances(ctx context.Context
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) SetUserRoleScopes(ctx context.Context, in *SetUserRoleScopesRequest, opts ...http.CallOption) (*ListUserRoleScopesReply, error) {
+	var out ListUserRoleScopesReply
+	pattern := "/v1/users/{user_id}/role-scopes"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceSetUserRoleScopes),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) Setup2FA(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*Setup2FAReply, error) {
 	var out Setup2FAReply
 	pattern := "/v1/auth/2fa/setup"
@@ -2003,6 +2359,23 @@ func (c *TemperateServiceHTTPClientImpl) UpdateCurrentUserTheme(ctx context.Cont
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) UpdateOrganizationUnit(ctx context.Context, in *UpdateOrganizationUnitRequest, opts ...http.CallOption) (*OrganizationUnit, error) {
+	var out OrganizationUnit
+	pattern := "/v1/organizations/{id}"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceUpdateOrganizationUnit),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PATCH", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

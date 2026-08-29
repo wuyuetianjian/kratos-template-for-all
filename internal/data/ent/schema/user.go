@@ -32,6 +32,7 @@ func (User) Fields() []ent.Field {
 		field.String("theme_preset").Default("glass"),
 		field.String("theme_mode").Default("light"),
 		field.Text("theme_config").Optional().Default(""),
+		field.Int("organization_unit_id").Optional().Nillable(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
@@ -42,6 +43,10 @@ func (User) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("roles", Role.Type).StorageKey(edge.Table("auth_user_roles"), edge.Columns("user_id", "role_id")),
 		edge.To("sessions", UserSession.Type),
+		edge.To("role_scopes", UserRoleScope.Type),
+		edge.To("organization_unit", OrganizationUnit.Type).
+			Unique().
+			Field("organization_unit_id"),
 	}
 }
 

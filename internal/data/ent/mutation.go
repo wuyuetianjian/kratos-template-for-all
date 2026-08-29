@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/predicate"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
@@ -20,6 +21,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/ssoprovider"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/systemsetting"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 )
 
@@ -32,15 +34,17 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAuditLog       = "AuditLog"
-	TypeModule         = "Module"
-	TypePermission     = "Permission"
-	TypeRole           = "Role"
-	TypeSSOProvider    = "SSOProvider"
-	TypeServiceAccount = "ServiceAccount"
-	TypeSystemSetting  = "SystemSetting"
-	TypeUser           = "User"
-	TypeUserSession    = "UserSession"
+	TypeAuditLog         = "AuditLog"
+	TypeModule           = "Module"
+	TypeOrganizationUnit = "OrganizationUnit"
+	TypePermission       = "Permission"
+	TypeRole             = "Role"
+	TypeSSOProvider      = "SSOProvider"
+	TypeServiceAccount   = "ServiceAccount"
+	TypeSystemSetting    = "SystemSetting"
+	TypeUser             = "User"
+	TypeUserRoleScope    = "UserRoleScope"
+	TypeUserSession      = "UserSession"
 )
 
 // AuditLogMutation represents an operation that mutates the AuditLog nodes in the graph.
@@ -1519,6 +1523,1165 @@ func (m *ModuleMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Module edge %s", name)
 }
 
+// OrganizationUnitMutation represents an operation that mutates the OrganizationUnit nodes in the graph.
+type OrganizationUnitMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *int
+	name               *string
+	code               *string
+	description        *string
+	sort_order         *int
+	addsort_order      *int
+	disabled           *bool
+	system             *bool
+	created_at         *time.Time
+	updated_at         *time.Time
+	clearedFields      map[string]struct{}
+	parent             *int
+	clearedparent      bool
+	children           map[int]struct{}
+	removedchildren    map[int]struct{}
+	clearedchildren    bool
+	users              map[int]struct{}
+	removedusers       map[int]struct{}
+	clearedusers       bool
+	role_scopes        map[int]struct{}
+	removedrole_scopes map[int]struct{}
+	clearedrole_scopes bool
+	done               bool
+	oldValue           func(context.Context) (*OrganizationUnit, error)
+	predicates         []predicate.OrganizationUnit
+}
+
+var _ ent.Mutation = (*OrganizationUnitMutation)(nil)
+
+// organizationunitOption allows management of the mutation configuration using functional options.
+type organizationunitOption func(*OrganizationUnitMutation)
+
+// newOrganizationUnitMutation creates new mutation for the OrganizationUnit entity.
+func newOrganizationUnitMutation(c config, op Op, opts ...organizationunitOption) *OrganizationUnitMutation {
+	m := &OrganizationUnitMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOrganizationUnit,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOrganizationUnitID sets the ID field of the mutation.
+func withOrganizationUnitID(id int) organizationunitOption {
+	return func(m *OrganizationUnitMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OrganizationUnit
+		)
+		m.oldValue = func(ctx context.Context) (*OrganizationUnit, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OrganizationUnit.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrganizationUnit sets the old OrganizationUnit of the mutation.
+func withOrganizationUnit(node *OrganizationUnit) organizationunitOption {
+	return func(m *OrganizationUnitMutation) {
+		m.oldValue = func(context.Context) (*OrganizationUnit, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrganizationUnitMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrganizationUnitMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrganizationUnitMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrganizationUnitMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OrganizationUnit.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetParentID sets the "parent_id" field.
+func (m *OrganizationUnitMutation) SetParentID(i int) {
+	m.parent = &i
+}
+
+// ParentID returns the value of the "parent_id" field in the mutation.
+func (m *OrganizationUnitMutation) ParentID() (r int, exists bool) {
+	v := m.parent
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParentID returns the old "parent_id" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldParentID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParentID: %w", err)
+	}
+	return oldValue.ParentID, nil
+}
+
+// ClearParentID clears the value of the "parent_id" field.
+func (m *OrganizationUnitMutation) ClearParentID() {
+	m.parent = nil
+	m.clearedFields[organizationunit.FieldParentID] = struct{}{}
+}
+
+// ParentIDCleared returns if the "parent_id" field was cleared in this mutation.
+func (m *OrganizationUnitMutation) ParentIDCleared() bool {
+	_, ok := m.clearedFields[organizationunit.FieldParentID]
+	return ok
+}
+
+// ResetParentID resets all changes to the "parent_id" field.
+func (m *OrganizationUnitMutation) ResetParentID() {
+	m.parent = nil
+	delete(m.clearedFields, organizationunit.FieldParentID)
+}
+
+// SetName sets the "name" field.
+func (m *OrganizationUnitMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *OrganizationUnitMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *OrganizationUnitMutation) ResetName() {
+	m.name = nil
+}
+
+// SetCode sets the "code" field.
+func (m *OrganizationUnitMutation) SetCode(s string) {
+	m.code = &s
+}
+
+// Code returns the value of the "code" field in the mutation.
+func (m *OrganizationUnitMutation) Code() (r string, exists bool) {
+	v := m.code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCode returns the old "code" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldCode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCode: %w", err)
+	}
+	return oldValue.Code, nil
+}
+
+// ClearCode clears the value of the "code" field.
+func (m *OrganizationUnitMutation) ClearCode() {
+	m.code = nil
+	m.clearedFields[organizationunit.FieldCode] = struct{}{}
+}
+
+// CodeCleared returns if the "code" field was cleared in this mutation.
+func (m *OrganizationUnitMutation) CodeCleared() bool {
+	_, ok := m.clearedFields[organizationunit.FieldCode]
+	return ok
+}
+
+// ResetCode resets all changes to the "code" field.
+func (m *OrganizationUnitMutation) ResetCode() {
+	m.code = nil
+	delete(m.clearedFields, organizationunit.FieldCode)
+}
+
+// SetDescription sets the "description" field.
+func (m *OrganizationUnitMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *OrganizationUnitMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ClearDescription clears the value of the "description" field.
+func (m *OrganizationUnitMutation) ClearDescription() {
+	m.description = nil
+	m.clearedFields[organizationunit.FieldDescription] = struct{}{}
+}
+
+// DescriptionCleared returns if the "description" field was cleared in this mutation.
+func (m *OrganizationUnitMutation) DescriptionCleared() bool {
+	_, ok := m.clearedFields[organizationunit.FieldDescription]
+	return ok
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *OrganizationUnitMutation) ResetDescription() {
+	m.description = nil
+	delete(m.clearedFields, organizationunit.FieldDescription)
+}
+
+// SetSortOrder sets the "sort_order" field.
+func (m *OrganizationUnitMutation) SetSortOrder(i int) {
+	m.sort_order = &i
+	m.addsort_order = nil
+}
+
+// SortOrder returns the value of the "sort_order" field in the mutation.
+func (m *OrganizationUnitMutation) SortOrder() (r int, exists bool) {
+	v := m.sort_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSortOrder returns the old "sort_order" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldSortOrder(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSortOrder is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSortOrder requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSortOrder: %w", err)
+	}
+	return oldValue.SortOrder, nil
+}
+
+// AddSortOrder adds i to the "sort_order" field.
+func (m *OrganizationUnitMutation) AddSortOrder(i int) {
+	if m.addsort_order != nil {
+		*m.addsort_order += i
+	} else {
+		m.addsort_order = &i
+	}
+}
+
+// AddedSortOrder returns the value that was added to the "sort_order" field in this mutation.
+func (m *OrganizationUnitMutation) AddedSortOrder() (r int, exists bool) {
+	v := m.addsort_order
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSortOrder resets all changes to the "sort_order" field.
+func (m *OrganizationUnitMutation) ResetSortOrder() {
+	m.sort_order = nil
+	m.addsort_order = nil
+}
+
+// SetDisabled sets the "disabled" field.
+func (m *OrganizationUnitMutation) SetDisabled(b bool) {
+	m.disabled = &b
+}
+
+// Disabled returns the value of the "disabled" field in the mutation.
+func (m *OrganizationUnitMutation) Disabled() (r bool, exists bool) {
+	v := m.disabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisabled returns the old "disabled" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldDisabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisabled: %w", err)
+	}
+	return oldValue.Disabled, nil
+}
+
+// ResetDisabled resets all changes to the "disabled" field.
+func (m *OrganizationUnitMutation) ResetDisabled() {
+	m.disabled = nil
+}
+
+// SetSystem sets the "system" field.
+func (m *OrganizationUnitMutation) SetSystem(b bool) {
+	m.system = &b
+}
+
+// System returns the value of the "system" field in the mutation.
+func (m *OrganizationUnitMutation) System() (r bool, exists bool) {
+	v := m.system
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSystem returns the old "system" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldSystem(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSystem is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSystem requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSystem: %w", err)
+	}
+	return oldValue.System, nil
+}
+
+// ResetSystem resets all changes to the "system" field.
+func (m *OrganizationUnitMutation) ResetSystem() {
+	m.system = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *OrganizationUnitMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *OrganizationUnitMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *OrganizationUnitMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OrganizationUnitMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OrganizationUnitMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OrganizationUnitMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearParent clears the "parent" edge to the OrganizationUnit entity.
+func (m *OrganizationUnitMutation) ClearParent() {
+	m.clearedparent = true
+	m.clearedFields[organizationunit.FieldParentID] = struct{}{}
+}
+
+// ParentCleared reports if the "parent" edge to the OrganizationUnit entity was cleared.
+func (m *OrganizationUnitMutation) ParentCleared() bool {
+	return m.ParentIDCleared() || m.clearedparent
+}
+
+// ParentIDs returns the "parent" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ParentID instead. It exists only for internal usage by the builders.
+func (m *OrganizationUnitMutation) ParentIDs() (ids []int) {
+	if id := m.parent; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetParent resets all changes to the "parent" edge.
+func (m *OrganizationUnitMutation) ResetParent() {
+	m.parent = nil
+	m.clearedparent = false
+}
+
+// AddChildIDs adds the "children" edge to the OrganizationUnit entity by ids.
+func (m *OrganizationUnitMutation) AddChildIDs(ids ...int) {
+	if m.children == nil {
+		m.children = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.children[ids[i]] = struct{}{}
+	}
+}
+
+// ClearChildren clears the "children" edge to the OrganizationUnit entity.
+func (m *OrganizationUnitMutation) ClearChildren() {
+	m.clearedchildren = true
+}
+
+// ChildrenCleared reports if the "children" edge to the OrganizationUnit entity was cleared.
+func (m *OrganizationUnitMutation) ChildrenCleared() bool {
+	return m.clearedchildren
+}
+
+// RemoveChildIDs removes the "children" edge to the OrganizationUnit entity by IDs.
+func (m *OrganizationUnitMutation) RemoveChildIDs(ids ...int) {
+	if m.removedchildren == nil {
+		m.removedchildren = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.children, ids[i])
+		m.removedchildren[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedChildren returns the removed IDs of the "children" edge to the OrganizationUnit entity.
+func (m *OrganizationUnitMutation) RemovedChildrenIDs() (ids []int) {
+	for id := range m.removedchildren {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ChildrenIDs returns the "children" edge IDs in the mutation.
+func (m *OrganizationUnitMutation) ChildrenIDs() (ids []int) {
+	for id := range m.children {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetChildren resets all changes to the "children" edge.
+func (m *OrganizationUnitMutation) ResetChildren() {
+	m.children = nil
+	m.clearedchildren = false
+	m.removedchildren = nil
+}
+
+// AddUserIDs adds the "users" edge to the User entity by ids.
+func (m *OrganizationUnitMutation) AddUserIDs(ids ...int) {
+	if m.users == nil {
+		m.users = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.users[ids[i]] = struct{}{}
+	}
+}
+
+// ClearUsers clears the "users" edge to the User entity.
+func (m *OrganizationUnitMutation) ClearUsers() {
+	m.clearedusers = true
+}
+
+// UsersCleared reports if the "users" edge to the User entity was cleared.
+func (m *OrganizationUnitMutation) UsersCleared() bool {
+	return m.clearedusers
+}
+
+// RemoveUserIDs removes the "users" edge to the User entity by IDs.
+func (m *OrganizationUnitMutation) RemoveUserIDs(ids ...int) {
+	if m.removedusers == nil {
+		m.removedusers = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.users, ids[i])
+		m.removedusers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedUsers returns the removed IDs of the "users" edge to the User entity.
+func (m *OrganizationUnitMutation) RemovedUsersIDs() (ids []int) {
+	for id := range m.removedusers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// UsersIDs returns the "users" edge IDs in the mutation.
+func (m *OrganizationUnitMutation) UsersIDs() (ids []int) {
+	for id := range m.users {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetUsers resets all changes to the "users" edge.
+func (m *OrganizationUnitMutation) ResetUsers() {
+	m.users = nil
+	m.clearedusers = false
+	m.removedusers = nil
+}
+
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by ids.
+func (m *OrganizationUnitMutation) AddRoleScopeIDs(ids ...int) {
+	if m.role_scopes == nil {
+		m.role_scopes = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.role_scopes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRoleScopes clears the "role_scopes" edge to the UserRoleScope entity.
+func (m *OrganizationUnitMutation) ClearRoleScopes() {
+	m.clearedrole_scopes = true
+}
+
+// RoleScopesCleared reports if the "role_scopes" edge to the UserRoleScope entity was cleared.
+func (m *OrganizationUnitMutation) RoleScopesCleared() bool {
+	return m.clearedrole_scopes
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (m *OrganizationUnitMutation) RemoveRoleScopeIDs(ids ...int) {
+	if m.removedrole_scopes == nil {
+		m.removedrole_scopes = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.role_scopes, ids[i])
+		m.removedrole_scopes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRoleScopes returns the removed IDs of the "role_scopes" edge to the UserRoleScope entity.
+func (m *OrganizationUnitMutation) RemovedRoleScopesIDs() (ids []int) {
+	for id := range m.removedrole_scopes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RoleScopesIDs returns the "role_scopes" edge IDs in the mutation.
+func (m *OrganizationUnitMutation) RoleScopesIDs() (ids []int) {
+	for id := range m.role_scopes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRoleScopes resets all changes to the "role_scopes" edge.
+func (m *OrganizationUnitMutation) ResetRoleScopes() {
+	m.role_scopes = nil
+	m.clearedrole_scopes = false
+	m.removedrole_scopes = nil
+}
+
+// Where appends a list predicates to the OrganizationUnitMutation builder.
+func (m *OrganizationUnitMutation) Where(ps ...predicate.OrganizationUnit) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OrganizationUnitMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OrganizationUnitMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OrganizationUnit, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OrganizationUnitMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OrganizationUnitMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (OrganizationUnit).
+func (m *OrganizationUnitMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OrganizationUnitMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.parent != nil {
+		fields = append(fields, organizationunit.FieldParentID)
+	}
+	if m.name != nil {
+		fields = append(fields, organizationunit.FieldName)
+	}
+	if m.code != nil {
+		fields = append(fields, organizationunit.FieldCode)
+	}
+	if m.description != nil {
+		fields = append(fields, organizationunit.FieldDescription)
+	}
+	if m.sort_order != nil {
+		fields = append(fields, organizationunit.FieldSortOrder)
+	}
+	if m.disabled != nil {
+		fields = append(fields, organizationunit.FieldDisabled)
+	}
+	if m.system != nil {
+		fields = append(fields, organizationunit.FieldSystem)
+	}
+	if m.created_at != nil {
+		fields = append(fields, organizationunit.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, organizationunit.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OrganizationUnitMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case organizationunit.FieldParentID:
+		return m.ParentID()
+	case organizationunit.FieldName:
+		return m.Name()
+	case organizationunit.FieldCode:
+		return m.Code()
+	case organizationunit.FieldDescription:
+		return m.Description()
+	case organizationunit.FieldSortOrder:
+		return m.SortOrder()
+	case organizationunit.FieldDisabled:
+		return m.Disabled()
+	case organizationunit.FieldSystem:
+		return m.System()
+	case organizationunit.FieldCreatedAt:
+		return m.CreatedAt()
+	case organizationunit.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrganizationUnitMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case organizationunit.FieldParentID:
+		return m.OldParentID(ctx)
+	case organizationunit.FieldName:
+		return m.OldName(ctx)
+	case organizationunit.FieldCode:
+		return m.OldCode(ctx)
+	case organizationunit.FieldDescription:
+		return m.OldDescription(ctx)
+	case organizationunit.FieldSortOrder:
+		return m.OldSortOrder(ctx)
+	case organizationunit.FieldDisabled:
+		return m.OldDisabled(ctx)
+	case organizationunit.FieldSystem:
+		return m.OldSystem(ctx)
+	case organizationunit.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case organizationunit.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown OrganizationUnit field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrganizationUnitMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case organizationunit.FieldParentID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParentID(v)
+		return nil
+	case organizationunit.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case organizationunit.FieldCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCode(v)
+		return nil
+	case organizationunit.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case organizationunit.FieldSortOrder:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSortOrder(v)
+		return nil
+	case organizationunit.FieldDisabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisabled(v)
+		return nil
+	case organizationunit.FieldSystem:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSystem(v)
+		return nil
+	case organizationunit.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case organizationunit.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationUnit field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OrganizationUnitMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort_order != nil {
+		fields = append(fields, organizationunit.FieldSortOrder)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OrganizationUnitMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case organizationunit.FieldSortOrder:
+		return m.AddedSortOrder()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrganizationUnitMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case organizationunit.FieldSortOrder:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSortOrder(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationUnit numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OrganizationUnitMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(organizationunit.FieldParentID) {
+		fields = append(fields, organizationunit.FieldParentID)
+	}
+	if m.FieldCleared(organizationunit.FieldCode) {
+		fields = append(fields, organizationunit.FieldCode)
+	}
+	if m.FieldCleared(organizationunit.FieldDescription) {
+		fields = append(fields, organizationunit.FieldDescription)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OrganizationUnitMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OrganizationUnitMutation) ClearField(name string) error {
+	switch name {
+	case organizationunit.FieldParentID:
+		m.ClearParentID()
+		return nil
+	case organizationunit.FieldCode:
+		m.ClearCode()
+		return nil
+	case organizationunit.FieldDescription:
+		m.ClearDescription()
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationUnit nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OrganizationUnitMutation) ResetField(name string) error {
+	switch name {
+	case organizationunit.FieldParentID:
+		m.ResetParentID()
+		return nil
+	case organizationunit.FieldName:
+		m.ResetName()
+		return nil
+	case organizationunit.FieldCode:
+		m.ResetCode()
+		return nil
+	case organizationunit.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case organizationunit.FieldSortOrder:
+		m.ResetSortOrder()
+		return nil
+	case organizationunit.FieldDisabled:
+		m.ResetDisabled()
+		return nil
+	case organizationunit.FieldSystem:
+		m.ResetSystem()
+		return nil
+	case organizationunit.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case organizationunit.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationUnit field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OrganizationUnitMutation) AddedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.parent != nil {
+		edges = append(edges, organizationunit.EdgeParent)
+	}
+	if m.children != nil {
+		edges = append(edges, organizationunit.EdgeChildren)
+	}
+	if m.users != nil {
+		edges = append(edges, organizationunit.EdgeUsers)
+	}
+	if m.role_scopes != nil {
+		edges = append(edges, organizationunit.EdgeRoleScopes)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OrganizationUnitMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case organizationunit.EdgeParent:
+		if id := m.parent; id != nil {
+			return []ent.Value{*id}
+		}
+	case organizationunit.EdgeChildren:
+		ids := make([]ent.Value, 0, len(m.children))
+		for id := range m.children {
+			ids = append(ids, id)
+		}
+		return ids
+	case organizationunit.EdgeUsers:
+		ids := make([]ent.Value, 0, len(m.users))
+		for id := range m.users {
+			ids = append(ids, id)
+		}
+		return ids
+	case organizationunit.EdgeRoleScopes:
+		ids := make([]ent.Value, 0, len(m.role_scopes))
+		for id := range m.role_scopes {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OrganizationUnitMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.removedchildren != nil {
+		edges = append(edges, organizationunit.EdgeChildren)
+	}
+	if m.removedusers != nil {
+		edges = append(edges, organizationunit.EdgeUsers)
+	}
+	if m.removedrole_scopes != nil {
+		edges = append(edges, organizationunit.EdgeRoleScopes)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OrganizationUnitMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case organizationunit.EdgeChildren:
+		ids := make([]ent.Value, 0, len(m.removedchildren))
+		for id := range m.removedchildren {
+			ids = append(ids, id)
+		}
+		return ids
+	case organizationunit.EdgeUsers:
+		ids := make([]ent.Value, 0, len(m.removedusers))
+		for id := range m.removedusers {
+			ids = append(ids, id)
+		}
+		return ids
+	case organizationunit.EdgeRoleScopes:
+		ids := make([]ent.Value, 0, len(m.removedrole_scopes))
+		for id := range m.removedrole_scopes {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OrganizationUnitMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 4)
+	if m.clearedparent {
+		edges = append(edges, organizationunit.EdgeParent)
+	}
+	if m.clearedchildren {
+		edges = append(edges, organizationunit.EdgeChildren)
+	}
+	if m.clearedusers {
+		edges = append(edges, organizationunit.EdgeUsers)
+	}
+	if m.clearedrole_scopes {
+		edges = append(edges, organizationunit.EdgeRoleScopes)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OrganizationUnitMutation) EdgeCleared(name string) bool {
+	switch name {
+	case organizationunit.EdgeParent:
+		return m.clearedparent
+	case organizationunit.EdgeChildren:
+		return m.clearedchildren
+	case organizationunit.EdgeUsers:
+		return m.clearedusers
+	case organizationunit.EdgeRoleScopes:
+		return m.clearedrole_scopes
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OrganizationUnitMutation) ClearEdge(name string) error {
+	switch name {
+	case organizationunit.EdgeParent:
+		m.ClearParent()
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationUnit unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OrganizationUnitMutation) ResetEdge(name string) error {
+	switch name {
+	case organizationunit.EdgeParent:
+		m.ResetParent()
+		return nil
+	case organizationunit.EdgeChildren:
+		m.ResetChildren()
+		return nil
+	case organizationunit.EdgeUsers:
+		m.ResetUsers()
+		return nil
+	case organizationunit.EdgeRoleScopes:
+		m.ResetRoleScopes()
+		return nil
+	}
+	return fmt.Errorf("unknown OrganizationUnit edge %s", name)
+}
+
 // PermissionMutation represents an operation that mutates the Permission nodes in the graph.
 type PermissionMutation struct {
 	config
@@ -2326,6 +3489,9 @@ type RoleMutation struct {
 	service_accounts        map[int]struct{}
 	removedservice_accounts map[int]struct{}
 	clearedservice_accounts bool
+	role_scopes             map[int]struct{}
+	removedrole_scopes      map[int]struct{}
+	clearedrole_scopes      bool
 	permissions             map[int]struct{}
 	removedpermissions      map[int]struct{}
 	clearedpermissions      bool
@@ -2736,6 +3902,60 @@ func (m *RoleMutation) ResetServiceAccounts() {
 	m.removedservice_accounts = nil
 }
 
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by ids.
+func (m *RoleMutation) AddRoleScopeIDs(ids ...int) {
+	if m.role_scopes == nil {
+		m.role_scopes = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.role_scopes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRoleScopes clears the "role_scopes" edge to the UserRoleScope entity.
+func (m *RoleMutation) ClearRoleScopes() {
+	m.clearedrole_scopes = true
+}
+
+// RoleScopesCleared reports if the "role_scopes" edge to the UserRoleScope entity was cleared.
+func (m *RoleMutation) RoleScopesCleared() bool {
+	return m.clearedrole_scopes
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (m *RoleMutation) RemoveRoleScopeIDs(ids ...int) {
+	if m.removedrole_scopes == nil {
+		m.removedrole_scopes = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.role_scopes, ids[i])
+		m.removedrole_scopes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRoleScopes returns the removed IDs of the "role_scopes" edge to the UserRoleScope entity.
+func (m *RoleMutation) RemovedRoleScopesIDs() (ids []int) {
+	for id := range m.removedrole_scopes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RoleScopesIDs returns the "role_scopes" edge IDs in the mutation.
+func (m *RoleMutation) RoleScopesIDs() (ids []int) {
+	for id := range m.role_scopes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRoleScopes resets all changes to the "role_scopes" edge.
+func (m *RoleMutation) ResetRoleScopes() {
+	m.role_scopes = nil
+	m.clearedrole_scopes = false
+	m.removedrole_scopes = nil
+}
+
 // AddPermissionIDs adds the "permissions" edge to the Permission entity by ids.
 func (m *RoleMutation) AddPermissionIDs(ids ...int) {
 	if m.permissions == nil {
@@ -3054,12 +4274,15 @@ func (m *RoleMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *RoleMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.users != nil {
 		edges = append(edges, role.EdgeUsers)
 	}
 	if m.service_accounts != nil {
 		edges = append(edges, role.EdgeServiceAccounts)
+	}
+	if m.role_scopes != nil {
+		edges = append(edges, role.EdgeRoleScopes)
 	}
 	if m.permissions != nil {
 		edges = append(edges, role.EdgePermissions)
@@ -3086,6 +4309,12 @@ func (m *RoleMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case role.EdgeRoleScopes:
+		ids := make([]ent.Value, 0, len(m.role_scopes))
+		for id := range m.role_scopes {
+			ids = append(ids, id)
+		}
+		return ids
 	case role.EdgePermissions:
 		ids := make([]ent.Value, 0, len(m.permissions))
 		for id := range m.permissions {
@@ -3104,12 +4333,15 @@ func (m *RoleMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *RoleMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedusers != nil {
 		edges = append(edges, role.EdgeUsers)
 	}
 	if m.removedservice_accounts != nil {
 		edges = append(edges, role.EdgeServiceAccounts)
+	}
+	if m.removedrole_scopes != nil {
+		edges = append(edges, role.EdgeRoleScopes)
 	}
 	if m.removedpermissions != nil {
 		edges = append(edges, role.EdgePermissions)
@@ -3136,6 +4368,12 @@ func (m *RoleMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case role.EdgeRoleScopes:
+		ids := make([]ent.Value, 0, len(m.removedrole_scopes))
+		for id := range m.removedrole_scopes {
+			ids = append(ids, id)
+		}
+		return ids
 	case role.EdgePermissions:
 		ids := make([]ent.Value, 0, len(m.removedpermissions))
 		for id := range m.removedpermissions {
@@ -3154,12 +4392,15 @@ func (m *RoleMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *RoleMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedusers {
 		edges = append(edges, role.EdgeUsers)
 	}
 	if m.clearedservice_accounts {
 		edges = append(edges, role.EdgeServiceAccounts)
+	}
+	if m.clearedrole_scopes {
+		edges = append(edges, role.EdgeRoleScopes)
 	}
 	if m.clearedpermissions {
 		edges = append(edges, role.EdgePermissions)
@@ -3178,6 +4419,8 @@ func (m *RoleMutation) EdgeCleared(name string) bool {
 		return m.clearedusers
 	case role.EdgeServiceAccounts:
 		return m.clearedservice_accounts
+	case role.EdgeRoleScopes:
+		return m.clearedrole_scopes
 	case role.EdgePermissions:
 		return m.clearedpermissions
 	case role.EdgeParents:
@@ -3203,6 +4446,9 @@ func (m *RoleMutation) ResetEdge(name string) error {
 		return nil
 	case role.EdgeServiceAccounts:
 		m.ResetServiceAccounts()
+		return nil
+	case role.EdgeRoleScopes:
+		m.ResetRoleScopes()
 		return nil
 	case role.EdgePermissions:
 		m.ResetPermissions()
@@ -5216,36 +6462,41 @@ func (m *SystemSettingMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *int
-	username              *string
-	password_hash         *string
-	display_name          *string
-	email                 *string
-	disabled              *bool
-	system                *bool
-	initial_password_used *bool
-	totp_secret           *string
-	totp_enabled          *bool
-	source                *string
-	auth_sources          *[]string
-	appendauth_sources    []string
-	theme_preset          *string
-	theme_mode            *string
-	theme_config          *string
-	created_at            *time.Time
-	updated_at            *time.Time
-	clearedFields         map[string]struct{}
-	roles                 map[int]struct{}
-	removedroles          map[int]struct{}
-	clearedroles          bool
-	sessions              map[int]struct{}
-	removedsessions       map[int]struct{}
-	clearedsessions       bool
-	done                  bool
-	oldValue              func(context.Context) (*User, error)
-	predicates            []predicate.User
+	op                       Op
+	typ                      string
+	id                       *int
+	username                 *string
+	password_hash            *string
+	display_name             *string
+	email                    *string
+	disabled                 *bool
+	system                   *bool
+	initial_password_used    *bool
+	totp_secret              *string
+	totp_enabled             *bool
+	source                   *string
+	auth_sources             *[]string
+	appendauth_sources       []string
+	theme_preset             *string
+	theme_mode               *string
+	theme_config             *string
+	created_at               *time.Time
+	updated_at               *time.Time
+	clearedFields            map[string]struct{}
+	roles                    map[int]struct{}
+	removedroles             map[int]struct{}
+	clearedroles             bool
+	sessions                 map[int]struct{}
+	removedsessions          map[int]struct{}
+	clearedsessions          bool
+	role_scopes              map[int]struct{}
+	removedrole_scopes       map[int]struct{}
+	clearedrole_scopes       bool
+	organization_unit        *int
+	clearedorganization_unit bool
+	done                     bool
+	oldValue                 func(context.Context) (*User, error)
+	predicates               []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -5931,6 +7182,55 @@ func (m *UserMutation) ResetThemeConfig() {
 	delete(m.clearedFields, user.FieldThemeConfig)
 }
 
+// SetOrganizationUnitID sets the "organization_unit_id" field.
+func (m *UserMutation) SetOrganizationUnitID(i int) {
+	m.organization_unit = &i
+}
+
+// OrganizationUnitID returns the value of the "organization_unit_id" field in the mutation.
+func (m *UserMutation) OrganizationUnitID() (r int, exists bool) {
+	v := m.organization_unit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrganizationUnitID returns the old "organization_unit_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldOrganizationUnitID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationUnitID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrganizationUnitID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationUnitID: %w", err)
+	}
+	return oldValue.OrganizationUnitID, nil
+}
+
+// ClearOrganizationUnitID clears the value of the "organization_unit_id" field.
+func (m *UserMutation) ClearOrganizationUnitID() {
+	m.organization_unit = nil
+	m.clearedFields[user.FieldOrganizationUnitID] = struct{}{}
+}
+
+// OrganizationUnitIDCleared returns if the "organization_unit_id" field was cleared in this mutation.
+func (m *UserMutation) OrganizationUnitIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldOrganizationUnitID]
+	return ok
+}
+
+// ResetOrganizationUnitID resets all changes to the "organization_unit_id" field.
+func (m *UserMutation) ResetOrganizationUnitID() {
+	m.organization_unit = nil
+	delete(m.clearedFields, user.FieldOrganizationUnitID)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *UserMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -6111,6 +7411,87 @@ func (m *UserMutation) ResetSessions() {
 	m.removedsessions = nil
 }
 
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by ids.
+func (m *UserMutation) AddRoleScopeIDs(ids ...int) {
+	if m.role_scopes == nil {
+		m.role_scopes = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.role_scopes[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRoleScopes clears the "role_scopes" edge to the UserRoleScope entity.
+func (m *UserMutation) ClearRoleScopes() {
+	m.clearedrole_scopes = true
+}
+
+// RoleScopesCleared reports if the "role_scopes" edge to the UserRoleScope entity was cleared.
+func (m *UserMutation) RoleScopesCleared() bool {
+	return m.clearedrole_scopes
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (m *UserMutation) RemoveRoleScopeIDs(ids ...int) {
+	if m.removedrole_scopes == nil {
+		m.removedrole_scopes = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.role_scopes, ids[i])
+		m.removedrole_scopes[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRoleScopes returns the removed IDs of the "role_scopes" edge to the UserRoleScope entity.
+func (m *UserMutation) RemovedRoleScopesIDs() (ids []int) {
+	for id := range m.removedrole_scopes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RoleScopesIDs returns the "role_scopes" edge IDs in the mutation.
+func (m *UserMutation) RoleScopesIDs() (ids []int) {
+	for id := range m.role_scopes {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRoleScopes resets all changes to the "role_scopes" edge.
+func (m *UserMutation) ResetRoleScopes() {
+	m.role_scopes = nil
+	m.clearedrole_scopes = false
+	m.removedrole_scopes = nil
+}
+
+// ClearOrganizationUnit clears the "organization_unit" edge to the OrganizationUnit entity.
+func (m *UserMutation) ClearOrganizationUnit() {
+	m.clearedorganization_unit = true
+	m.clearedFields[user.FieldOrganizationUnitID] = struct{}{}
+}
+
+// OrganizationUnitCleared reports if the "organization_unit" edge to the OrganizationUnit entity was cleared.
+func (m *UserMutation) OrganizationUnitCleared() bool {
+	return m.OrganizationUnitIDCleared() || m.clearedorganization_unit
+}
+
+// OrganizationUnitIDs returns the "organization_unit" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrganizationUnitID instead. It exists only for internal usage by the builders.
+func (m *UserMutation) OrganizationUnitIDs() (ids []int) {
+	if id := m.organization_unit; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrganizationUnit resets all changes to the "organization_unit" edge.
+func (m *UserMutation) ResetOrganizationUnit() {
+	m.organization_unit = nil
+	m.clearedorganization_unit = false
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -6145,7 +7526,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 17)
 	if m.username != nil {
 		fields = append(fields, user.FieldUsername)
 	}
@@ -6187,6 +7568,9 @@ func (m *UserMutation) Fields() []string {
 	}
 	if m.theme_config != nil {
 		fields = append(fields, user.FieldThemeConfig)
+	}
+	if m.organization_unit != nil {
+		fields = append(fields, user.FieldOrganizationUnitID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
@@ -6230,6 +7614,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.ThemeMode()
 	case user.FieldThemeConfig:
 		return m.ThemeConfig()
+	case user.FieldOrganizationUnitID:
+		return m.OrganizationUnitID()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	case user.FieldUpdatedAt:
@@ -6271,6 +7657,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldThemeMode(ctx)
 	case user.FieldThemeConfig:
 		return m.OldThemeConfig(ctx)
+	case user.FieldOrganizationUnitID:
+		return m.OldOrganizationUnitID(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case user.FieldUpdatedAt:
@@ -6382,6 +7770,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetThemeConfig(v)
 		return nil
+	case user.FieldOrganizationUnitID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationUnitID(v)
+		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -6403,13 +7798,16 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *UserMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
@@ -6441,6 +7839,9 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldThemeConfig) {
 		fields = append(fields, user.FieldThemeConfig)
 	}
+	if m.FieldCleared(user.FieldOrganizationUnitID) {
+		fields = append(fields, user.FieldOrganizationUnitID)
+	}
 	return fields
 }
 
@@ -6469,6 +7870,9 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldThemeConfig:
 		m.ClearThemeConfig()
+		return nil
+	case user.FieldOrganizationUnitID:
+		m.ClearOrganizationUnitID()
 		return nil
 	}
 	return fmt.Errorf("unknown User nullable field %s", name)
@@ -6520,6 +7924,9 @@ func (m *UserMutation) ResetField(name string) error {
 	case user.FieldThemeConfig:
 		m.ResetThemeConfig()
 		return nil
+	case user.FieldOrganizationUnitID:
+		m.ResetOrganizationUnitID()
+		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
@@ -6532,12 +7939,18 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.roles != nil {
 		edges = append(edges, user.EdgeRoles)
 	}
 	if m.sessions != nil {
 		edges = append(edges, user.EdgeSessions)
+	}
+	if m.role_scopes != nil {
+		edges = append(edges, user.EdgeRoleScopes)
+	}
+	if m.organization_unit != nil {
+		edges = append(edges, user.EdgeOrganizationUnit)
 	}
 	return edges
 }
@@ -6558,18 +7971,31 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeRoleScopes:
+		ids := make([]ent.Value, 0, len(m.role_scopes))
+		for id := range m.role_scopes {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeOrganizationUnit:
+		if id := m.organization_unit; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.removedroles != nil {
 		edges = append(edges, user.EdgeRoles)
 	}
 	if m.removedsessions != nil {
 		edges = append(edges, user.EdgeSessions)
+	}
+	if m.removedrole_scopes != nil {
+		edges = append(edges, user.EdgeRoleScopes)
 	}
 	return edges
 }
@@ -6590,18 +8016,30 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeRoleScopes:
+		ids := make([]ent.Value, 0, len(m.removedrole_scopes))
+		for id := range m.removedrole_scopes {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 4)
 	if m.clearedroles {
 		edges = append(edges, user.EdgeRoles)
 	}
 	if m.clearedsessions {
 		edges = append(edges, user.EdgeSessions)
+	}
+	if m.clearedrole_scopes {
+		edges = append(edges, user.EdgeRoleScopes)
+	}
+	if m.clearedorganization_unit {
+		edges = append(edges, user.EdgeOrganizationUnit)
 	}
 	return edges
 }
@@ -6614,6 +8052,10 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedroles
 	case user.EdgeSessions:
 		return m.clearedsessions
+	case user.EdgeRoleScopes:
+		return m.clearedrole_scopes
+	case user.EdgeOrganizationUnit:
+		return m.clearedorganization_unit
 	}
 	return false
 }
@@ -6622,6 +8064,9 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *UserMutation) ClearEdge(name string) error {
 	switch name {
+	case user.EdgeOrganizationUnit:
+		m.ClearOrganizationUnit()
+		return nil
 	}
 	return fmt.Errorf("unknown User unique edge %s", name)
 }
@@ -6636,8 +8081,759 @@ func (m *UserMutation) ResetEdge(name string) error {
 	case user.EdgeSessions:
 		m.ResetSessions()
 		return nil
+	case user.EdgeRoleScopes:
+		m.ResetRoleScopes()
+		return nil
+	case user.EdgeOrganizationUnit:
+		m.ResetOrganizationUnit()
+		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)
+}
+
+// UserRoleScopeMutation represents an operation that mutates the UserRoleScope nodes in the graph.
+type UserRoleScopeMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *int
+	include_descendants      *bool
+	created_at               *time.Time
+	updated_at               *time.Time
+	clearedFields            map[string]struct{}
+	user                     *int
+	cleareduser              bool
+	role                     *int
+	clearedrole              bool
+	organization_unit        *int
+	clearedorganization_unit bool
+	done                     bool
+	oldValue                 func(context.Context) (*UserRoleScope, error)
+	predicates               []predicate.UserRoleScope
+}
+
+var _ ent.Mutation = (*UserRoleScopeMutation)(nil)
+
+// userrolescopeOption allows management of the mutation configuration using functional options.
+type userrolescopeOption func(*UserRoleScopeMutation)
+
+// newUserRoleScopeMutation creates new mutation for the UserRoleScope entity.
+func newUserRoleScopeMutation(c config, op Op, opts ...userrolescopeOption) *UserRoleScopeMutation {
+	m := &UserRoleScopeMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeUserRoleScope,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withUserRoleScopeID sets the ID field of the mutation.
+func withUserRoleScopeID(id int) userrolescopeOption {
+	return func(m *UserRoleScopeMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *UserRoleScope
+		)
+		m.oldValue = func(ctx context.Context) (*UserRoleScope, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().UserRoleScope.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withUserRoleScope sets the old UserRoleScope of the mutation.
+func withUserRoleScope(node *UserRoleScope) userrolescopeOption {
+	return func(m *UserRoleScopeMutation) {
+		m.oldValue = func(context.Context) (*UserRoleScope, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m UserRoleScopeMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m UserRoleScopeMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *UserRoleScopeMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *UserRoleScopeMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().UserRoleScope.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUserID sets the "user_id" field.
+func (m *UserRoleScopeMutation) SetUserID(i int) {
+	m.user = &i
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *UserRoleScopeMutation) UserID() (r int, exists bool) {
+	v := m.user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the UserRoleScope entity.
+// If the UserRoleScope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserRoleScopeMutation) OldUserID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *UserRoleScopeMutation) ResetUserID() {
+	m.user = nil
+}
+
+// SetRoleID sets the "role_id" field.
+func (m *UserRoleScopeMutation) SetRoleID(i int) {
+	m.role = &i
+}
+
+// RoleID returns the value of the "role_id" field in the mutation.
+func (m *UserRoleScopeMutation) RoleID() (r int, exists bool) {
+	v := m.role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoleID returns the old "role_id" field's value of the UserRoleScope entity.
+// If the UserRoleScope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserRoleScopeMutation) OldRoleID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoleID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoleID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoleID: %w", err)
+	}
+	return oldValue.RoleID, nil
+}
+
+// ResetRoleID resets all changes to the "role_id" field.
+func (m *UserRoleScopeMutation) ResetRoleID() {
+	m.role = nil
+}
+
+// SetOrganizationUnitID sets the "organization_unit_id" field.
+func (m *UserRoleScopeMutation) SetOrganizationUnitID(i int) {
+	m.organization_unit = &i
+}
+
+// OrganizationUnitID returns the value of the "organization_unit_id" field in the mutation.
+func (m *UserRoleScopeMutation) OrganizationUnitID() (r int, exists bool) {
+	v := m.organization_unit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrganizationUnitID returns the old "organization_unit_id" field's value of the UserRoleScope entity.
+// If the UserRoleScope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserRoleScopeMutation) OldOrganizationUnitID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationUnitID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrganizationUnitID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationUnitID: %w", err)
+	}
+	return oldValue.OrganizationUnitID, nil
+}
+
+// ResetOrganizationUnitID resets all changes to the "organization_unit_id" field.
+func (m *UserRoleScopeMutation) ResetOrganizationUnitID() {
+	m.organization_unit = nil
+}
+
+// SetIncludeDescendants sets the "include_descendants" field.
+func (m *UserRoleScopeMutation) SetIncludeDescendants(b bool) {
+	m.include_descendants = &b
+}
+
+// IncludeDescendants returns the value of the "include_descendants" field in the mutation.
+func (m *UserRoleScopeMutation) IncludeDescendants() (r bool, exists bool) {
+	v := m.include_descendants
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIncludeDescendants returns the old "include_descendants" field's value of the UserRoleScope entity.
+// If the UserRoleScope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserRoleScopeMutation) OldIncludeDescendants(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIncludeDescendants is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIncludeDescendants requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIncludeDescendants: %w", err)
+	}
+	return oldValue.IncludeDescendants, nil
+}
+
+// ResetIncludeDescendants resets all changes to the "include_descendants" field.
+func (m *UserRoleScopeMutation) ResetIncludeDescendants() {
+	m.include_descendants = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *UserRoleScopeMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *UserRoleScopeMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the UserRoleScope entity.
+// If the UserRoleScope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserRoleScopeMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *UserRoleScopeMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *UserRoleScopeMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *UserRoleScopeMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the UserRoleScope entity.
+// If the UserRoleScope object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserRoleScopeMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *UserRoleScopeMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearUser clears the "user" edge to the User entity.
+func (m *UserRoleScopeMutation) ClearUser() {
+	m.cleareduser = true
+	m.clearedFields[userrolescope.FieldUserID] = struct{}{}
+}
+
+// UserCleared reports if the "user" edge to the User entity was cleared.
+func (m *UserRoleScopeMutation) UserCleared() bool {
+	return m.cleareduser
+}
+
+// UserIDs returns the "user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UserID instead. It exists only for internal usage by the builders.
+func (m *UserRoleScopeMutation) UserIDs() (ids []int) {
+	if id := m.user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUser resets all changes to the "user" edge.
+func (m *UserRoleScopeMutation) ResetUser() {
+	m.user = nil
+	m.cleareduser = false
+}
+
+// ClearRole clears the "role" edge to the Role entity.
+func (m *UserRoleScopeMutation) ClearRole() {
+	m.clearedrole = true
+	m.clearedFields[userrolescope.FieldRoleID] = struct{}{}
+}
+
+// RoleCleared reports if the "role" edge to the Role entity was cleared.
+func (m *UserRoleScopeMutation) RoleCleared() bool {
+	return m.clearedrole
+}
+
+// RoleIDs returns the "role" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// RoleID instead. It exists only for internal usage by the builders.
+func (m *UserRoleScopeMutation) RoleIDs() (ids []int) {
+	if id := m.role; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetRole resets all changes to the "role" edge.
+func (m *UserRoleScopeMutation) ResetRole() {
+	m.role = nil
+	m.clearedrole = false
+}
+
+// ClearOrganizationUnit clears the "organization_unit" edge to the OrganizationUnit entity.
+func (m *UserRoleScopeMutation) ClearOrganizationUnit() {
+	m.clearedorganization_unit = true
+	m.clearedFields[userrolescope.FieldOrganizationUnitID] = struct{}{}
+}
+
+// OrganizationUnitCleared reports if the "organization_unit" edge to the OrganizationUnit entity was cleared.
+func (m *UserRoleScopeMutation) OrganizationUnitCleared() bool {
+	return m.clearedorganization_unit
+}
+
+// OrganizationUnitIDs returns the "organization_unit" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrganizationUnitID instead. It exists only for internal usage by the builders.
+func (m *UserRoleScopeMutation) OrganizationUnitIDs() (ids []int) {
+	if id := m.organization_unit; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrganizationUnit resets all changes to the "organization_unit" edge.
+func (m *UserRoleScopeMutation) ResetOrganizationUnit() {
+	m.organization_unit = nil
+	m.clearedorganization_unit = false
+}
+
+// Where appends a list predicates to the UserRoleScopeMutation builder.
+func (m *UserRoleScopeMutation) Where(ps ...predicate.UserRoleScope) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the UserRoleScopeMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *UserRoleScopeMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.UserRoleScope, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *UserRoleScopeMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *UserRoleScopeMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (UserRoleScope).
+func (m *UserRoleScopeMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *UserRoleScopeMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.user != nil {
+		fields = append(fields, userrolescope.FieldUserID)
+	}
+	if m.role != nil {
+		fields = append(fields, userrolescope.FieldRoleID)
+	}
+	if m.organization_unit != nil {
+		fields = append(fields, userrolescope.FieldOrganizationUnitID)
+	}
+	if m.include_descendants != nil {
+		fields = append(fields, userrolescope.FieldIncludeDescendants)
+	}
+	if m.created_at != nil {
+		fields = append(fields, userrolescope.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, userrolescope.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *UserRoleScopeMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case userrolescope.FieldUserID:
+		return m.UserID()
+	case userrolescope.FieldRoleID:
+		return m.RoleID()
+	case userrolescope.FieldOrganizationUnitID:
+		return m.OrganizationUnitID()
+	case userrolescope.FieldIncludeDescendants:
+		return m.IncludeDescendants()
+	case userrolescope.FieldCreatedAt:
+		return m.CreatedAt()
+	case userrolescope.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *UserRoleScopeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case userrolescope.FieldUserID:
+		return m.OldUserID(ctx)
+	case userrolescope.FieldRoleID:
+		return m.OldRoleID(ctx)
+	case userrolescope.FieldOrganizationUnitID:
+		return m.OldOrganizationUnitID(ctx)
+	case userrolescope.FieldIncludeDescendants:
+		return m.OldIncludeDescendants(ctx)
+	case userrolescope.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case userrolescope.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown UserRoleScope field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserRoleScopeMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case userrolescope.FieldUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case userrolescope.FieldRoleID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoleID(v)
+		return nil
+	case userrolescope.FieldOrganizationUnitID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationUnitID(v)
+		return nil
+	case userrolescope.FieldIncludeDescendants:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIncludeDescendants(v)
+		return nil
+	case userrolescope.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case userrolescope.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown UserRoleScope field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *UserRoleScopeMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *UserRoleScopeMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *UserRoleScopeMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown UserRoleScope numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *UserRoleScopeMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *UserRoleScopeMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *UserRoleScopeMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown UserRoleScope nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *UserRoleScopeMutation) ResetField(name string) error {
+	switch name {
+	case userrolescope.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case userrolescope.FieldRoleID:
+		m.ResetRoleID()
+		return nil
+	case userrolescope.FieldOrganizationUnitID:
+		m.ResetOrganizationUnitID()
+		return nil
+	case userrolescope.FieldIncludeDescendants:
+		m.ResetIncludeDescendants()
+		return nil
+	case userrolescope.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case userrolescope.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown UserRoleScope field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *UserRoleScopeMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.user != nil {
+		edges = append(edges, userrolescope.EdgeUser)
+	}
+	if m.role != nil {
+		edges = append(edges, userrolescope.EdgeRole)
+	}
+	if m.organization_unit != nil {
+		edges = append(edges, userrolescope.EdgeOrganizationUnit)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *UserRoleScopeMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case userrolescope.EdgeUser:
+		if id := m.user; id != nil {
+			return []ent.Value{*id}
+		}
+	case userrolescope.EdgeRole:
+		if id := m.role; id != nil {
+			return []ent.Value{*id}
+		}
+	case userrolescope.EdgeOrganizationUnit:
+		if id := m.organization_unit; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *UserRoleScopeMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *UserRoleScopeMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *UserRoleScopeMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.cleareduser {
+		edges = append(edges, userrolescope.EdgeUser)
+	}
+	if m.clearedrole {
+		edges = append(edges, userrolescope.EdgeRole)
+	}
+	if m.clearedorganization_unit {
+		edges = append(edges, userrolescope.EdgeOrganizationUnit)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *UserRoleScopeMutation) EdgeCleared(name string) bool {
+	switch name {
+	case userrolescope.EdgeUser:
+		return m.cleareduser
+	case userrolescope.EdgeRole:
+		return m.clearedrole
+	case userrolescope.EdgeOrganizationUnit:
+		return m.clearedorganization_unit
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *UserRoleScopeMutation) ClearEdge(name string) error {
+	switch name {
+	case userrolescope.EdgeUser:
+		m.ClearUser()
+		return nil
+	case userrolescope.EdgeRole:
+		m.ClearRole()
+		return nil
+	case userrolescope.EdgeOrganizationUnit:
+		m.ClearOrganizationUnit()
+		return nil
+	}
+	return fmt.Errorf("unknown UserRoleScope unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *UserRoleScopeMutation) ResetEdge(name string) error {
+	switch name {
+	case userrolescope.EdgeUser:
+		m.ResetUser()
+		return nil
+	case userrolescope.EdgeRole:
+		m.ResetRole()
+		return nil
+	case userrolescope.EdgeOrganizationUnit:
+		m.ResetOrganizationUnit()
+		return nil
+	}
+	return fmt.Errorf("unknown UserRoleScope edge %s", name)
 }
 
 // UserSessionMutation represents an operation that mutates the UserSession nodes in the graph.

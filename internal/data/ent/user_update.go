@@ -12,9 +12,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/predicate"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 )
 
@@ -255,6 +257,26 @@ func (_u *UserUpdate) ClearThemeConfig() *UserUpdate {
 	return _u
 }
 
+// SetOrganizationUnitID sets the "organization_unit_id" field.
+func (_u *UserUpdate) SetOrganizationUnitID(v int) *UserUpdate {
+	_u.mutation.SetOrganizationUnitID(v)
+	return _u
+}
+
+// SetNillableOrganizationUnitID sets the "organization_unit_id" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableOrganizationUnitID(v *int) *UserUpdate {
+	if v != nil {
+		_u.SetOrganizationUnitID(*v)
+	}
+	return _u
+}
+
+// ClearOrganizationUnitID clears the value of the "organization_unit_id" field.
+func (_u *UserUpdate) ClearOrganizationUnitID() *UserUpdate {
+	_u.mutation.ClearOrganizationUnitID()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UserUpdate) SetUpdatedAt(v time.Time) *UserUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -289,6 +311,26 @@ func (_u *UserUpdate) AddSessions(v ...*UserSession) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddSessionIDs(ids...)
+}
+
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (_u *UserUpdate) AddRoleScopeIDs(ids ...int) *UserUpdate {
+	_u.mutation.AddRoleScopeIDs(ids...)
+	return _u
+}
+
+// AddRoleScopes adds the "role_scopes" edges to the UserRoleScope entity.
+func (_u *UserUpdate) AddRoleScopes(v ...*UserRoleScope) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRoleScopeIDs(ids...)
+}
+
+// SetOrganizationUnit sets the "organization_unit" edge to the OrganizationUnit entity.
+func (_u *UserUpdate) SetOrganizationUnit(v *OrganizationUnit) *UserUpdate {
+	return _u.SetOrganizationUnitID(v.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -336,6 +378,33 @@ func (_u *UserUpdate) RemoveSessions(v ...*UserSession) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSessionIDs(ids...)
+}
+
+// ClearRoleScopes clears all "role_scopes" edges to the UserRoleScope entity.
+func (_u *UserUpdate) ClearRoleScopes() *UserUpdate {
+	_u.mutation.ClearRoleScopes()
+	return _u
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to UserRoleScope entities by IDs.
+func (_u *UserUpdate) RemoveRoleScopeIDs(ids ...int) *UserUpdate {
+	_u.mutation.RemoveRoleScopeIDs(ids...)
+	return _u
+}
+
+// RemoveRoleScopes removes "role_scopes" edges to UserRoleScope entities.
+func (_u *UserUpdate) RemoveRoleScopes(v ...*UserRoleScope) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRoleScopeIDs(ids...)
+}
+
+// ClearOrganizationUnit clears the "organization_unit" edge to the OrganizationUnit entity.
+func (_u *UserUpdate) ClearOrganizationUnit() *UserUpdate {
+	_u.mutation.ClearOrganizationUnit()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -544,6 +613,80 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(usersession.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRoleScopesIDs(); len(nodes) > 0 && !_u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RoleScopesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrganizationUnitCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.OrganizationUnitTable,
+			Columns: []string{user.OrganizationUnitColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationUnitIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.OrganizationUnitTable,
+			Columns: []string{user.OrganizationUnitColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -795,6 +938,26 @@ func (_u *UserUpdateOne) ClearThemeConfig() *UserUpdateOne {
 	return _u
 }
 
+// SetOrganizationUnitID sets the "organization_unit_id" field.
+func (_u *UserUpdateOne) SetOrganizationUnitID(v int) *UserUpdateOne {
+	_u.mutation.SetOrganizationUnitID(v)
+	return _u
+}
+
+// SetNillableOrganizationUnitID sets the "organization_unit_id" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableOrganizationUnitID(v *int) *UserUpdateOne {
+	if v != nil {
+		_u.SetOrganizationUnitID(*v)
+	}
+	return _u
+}
+
+// ClearOrganizationUnitID clears the value of the "organization_unit_id" field.
+func (_u *UserUpdateOne) ClearOrganizationUnitID() *UserUpdateOne {
+	_u.mutation.ClearOrganizationUnitID()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UserUpdateOne) SetUpdatedAt(v time.Time) *UserUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -829,6 +992,26 @@ func (_u *UserUpdateOne) AddSessions(v ...*UserSession) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddSessionIDs(ids...)
+}
+
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (_u *UserUpdateOne) AddRoleScopeIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.AddRoleScopeIDs(ids...)
+	return _u
+}
+
+// AddRoleScopes adds the "role_scopes" edges to the UserRoleScope entity.
+func (_u *UserUpdateOne) AddRoleScopes(v ...*UserRoleScope) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRoleScopeIDs(ids...)
+}
+
+// SetOrganizationUnit sets the "organization_unit" edge to the OrganizationUnit entity.
+func (_u *UserUpdateOne) SetOrganizationUnit(v *OrganizationUnit) *UserUpdateOne {
+	return _u.SetOrganizationUnitID(v.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -876,6 +1059,33 @@ func (_u *UserUpdateOne) RemoveSessions(v ...*UserSession) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSessionIDs(ids...)
+}
+
+// ClearRoleScopes clears all "role_scopes" edges to the UserRoleScope entity.
+func (_u *UserUpdateOne) ClearRoleScopes() *UserUpdateOne {
+	_u.mutation.ClearRoleScopes()
+	return _u
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to UserRoleScope entities by IDs.
+func (_u *UserUpdateOne) RemoveRoleScopeIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.RemoveRoleScopeIDs(ids...)
+	return _u
+}
+
+// RemoveRoleScopes removes "role_scopes" edges to UserRoleScope entities.
+func (_u *UserUpdateOne) RemoveRoleScopes(v ...*UserRoleScope) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRoleScopeIDs(ids...)
+}
+
+// ClearOrganizationUnit clears the "organization_unit" edge to the OrganizationUnit entity.
+func (_u *UserUpdateOne) ClearOrganizationUnit() *UserUpdateOne {
+	_u.mutation.ClearOrganizationUnit()
+	return _u
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -1114,6 +1324,80 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(usersession.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRoleScopesIDs(); len(nodes) > 0 && !_u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RoleScopesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OrganizationUnitCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.OrganizationUnitTable,
+			Columns: []string{user.OrganizationUnitColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OrganizationUnitIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.OrganizationUnitTable,
+			Columns: []string{user.OrganizationUnitColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

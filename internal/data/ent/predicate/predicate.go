@@ -12,6 +12,9 @@ type AuditLog func(*sql.Selector)
 // Module is the predicate function for module builders.
 type Module func(*sql.Selector)
 
+// OrganizationUnit is the predicate function for organizationunit builders.
+type OrganizationUnit func(*sql.Selector)
+
 // Permission is the predicate function for permission builders.
 type Permission func(*sql.Selector)
 
@@ -29,6 +32,9 @@ type SystemSetting func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
+
+// UserRoleScope is the predicate function for userrolescope builders.
+type UserRoleScope func(*sql.Selector)
 
 // UserSession is the predicate function for usersession builders.
 type UserSession func(*sql.Selector)

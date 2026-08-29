@@ -218,6 +218,148 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.LoginReply'
+    /v1/organizations:
+        get:
+            tags:
+                - TemperateService
+            operationId: TemperateService_ListOrganizationUnits
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+                - name: parentId
+                  in: query
+                  schema:
+                    type: string
+                - name: includeDisabled
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.ListOrganizationUnitsReply'
+        post:
+            tags:
+                - TemperateService
+            operationId: TemperateService_CreateOrganizationUnit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.CreateOrganizationUnitRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+    /v1/organizations/tree:
+        get:
+            tags:
+                - TemperateService
+            operationId: TemperateService_ListOrganizationTree
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: search
+                  in: query
+                  schema:
+                    type: string
+                - name: parentId
+                  in: query
+                  schema:
+                    type: string
+                - name: includeDisabled
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.ListOrganizationTreeReply'
+    /v1/organizations/{id}:
+        get:
+            tags:
+                - TemperateService
+            operationId: TemperateService_GetOrganizationUnit
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+        delete:
+            tags:
+                - TemperateService
+            operationId: TemperateService_DeleteOrganizationUnit
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        patch:
+            tags:
+                - TemperateService
+            operationId: TemperateService_UpdateOrganizationUnit
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.UpdateOrganizationUnitRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
     /v1/permissions:
         get:
             tags:
@@ -797,6 +939,14 @@ paths:
                   in: query
                   schema:
                     type: string
+                - name: organizationUnitId
+                  in: query
+                  schema:
+                    type: string
+                - name: includeDescendants
+                  in: query
+                  schema:
+                    type: boolean
             responses:
                 "200":
                     description: OK
@@ -899,6 +1049,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.User'
+    /v1/users/{userId}/organization:
+        put:
+            tags:
+                - TemperateService
+            operationId: TemperateService_AssignUserOrganization
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.AssignUserOrganizationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.User'
     /v1/users/{userId}/reset-2fa:
         post:
             tags:
@@ -944,6 +1118,47 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.ResetUserPasswordReply'
+    /v1/users/{userId}/role-scopes:
+        get:
+            tags:
+                - TemperateService
+            operationId: TemperateService_ListUserRoleScopes
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.ListUserRoleScopesReply'
+        put:
+            tags:
+                - TemperateService
+            operationId: TemperateService_SetUserRoleScopes
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.SetUserRoleScopesRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.ListUserRoleScopesReply'
     /v1/users/{userId}/roles:
         put:
             tags:
@@ -988,6 +1203,16 @@ components:
                     type: array
                     items:
                         type: string
+        temperate.v1.AssignUserOrganizationRequest:
+            required:
+                - userId
+                - organizationUnitId
+            type: object
+            properties:
+                userId:
+                    type: string
+                organizationUnitId:
+                    type: string
         temperate.v1.AssignUserRolesRequest:
             required:
                 - userId
@@ -1031,6 +1256,24 @@ components:
                     type: string
                 newPassword:
                     type: string
+        temperate.v1.CreateOrganizationUnitRequest:
+            required:
+                - name
+            type: object
+            properties:
+                parentId:
+                    type: string
+                name:
+                    type: string
+                code:
+                    type: string
+                description:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+                disabled:
+                    type: boolean
         temperate.v1.CreatePermissionRequest:
             required:
                 - module
@@ -1117,6 +1360,8 @@ components:
                     type: array
                     items:
                         type: string
+                organizationUnitId:
+                    type: string
         temperate.v1.Disable2FARequest:
             required:
                 - totpCode
@@ -1165,6 +1410,23 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/temperate.v1.AuditLog'
+                total:
+                    type: integer
+                    format: int32
+        temperate.v1.ListOrganizationTreeReply:
+            type: object
+            properties:
+                organizations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+        temperate.v1.ListOrganizationUnitsReply:
+            type: object
+            properties:
+                organizations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
                 total:
                     type: integer
                     format: int32
@@ -1229,6 +1491,13 @@ components:
                 total:
                     type: integer
                     format: int32
+        temperate.v1.ListUserRoleScopesReply:
+            type: object
+            properties:
+                roleScopes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.UserRoleScope'
         temperate.v1.ListUsersReply:
             type: object
             properties:
@@ -1276,6 +1545,39 @@ components:
                     type: string
                 redirectUri:
                     type: string
+        temperate.v1.OrganizationUnit:
+            type: object
+            properties:
+                id:
+                    type: string
+                parentId:
+                    type: string
+                name:
+                    type: string
+                code:
+                    type: string
+                description:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+                disabled:
+                    type: boolean
+                system:
+                    type: boolean
+                children:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+                userCount:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
         temperate.v1.Permission:
             type: object
             properties:
@@ -1434,6 +1736,17 @@ components:
                     type: array
                     items:
                         type: string
+        temperate.v1.SetUserRoleScopesRequest:
+            required:
+                - userId
+            type: object
+            properties:
+                userId:
+                    type: string
+                roleScopes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.UserRoleScopeInput'
         temperate.v1.Setup2FAReply:
             type: object
             properties:
@@ -1499,6 +1812,26 @@ components:
                     type: string
                 themeConfig:
                     type: string
+        temperate.v1.UpdateOrganizationUnitRequest:
+            required:
+                - id
+            type: object
+            properties:
+                id:
+                    type: string
+                parentId:
+                    type: string
+                name:
+                    type: string
+                code:
+                    type: string
+                description:
+                    type: string
+                sortOrder:
+                    type: integer
+                    format: int32
+                disabled:
+                    type: boolean
         temperate.v1.UpdatePermissionRequest:
             required:
                 - id
@@ -1592,6 +1925,8 @@ components:
                     type: array
                     items:
                         type: string
+                organizationUnitId:
+                    type: string
         temperate.v1.User:
             type: object
             properties:
@@ -1631,6 +1966,49 @@ components:
                         type: string
                 email:
                     type: string
+                organizationUnit:
+                    $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+                organizationUnitId:
+                    type: string
+                roleScopes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.UserRoleScope'
+        temperate.v1.UserRoleScope:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                role:
+                    $ref: '#/components/schemas/temperate.v1.Role'
+                roleId:
+                    type: string
+                organizationUnit:
+                    $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+                organizationUnitId:
+                    type: string
+                includeDescendants:
+                    type: boolean
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+        temperate.v1.UserRoleScopeInput:
+            required:
+                - roleId
+                - organizationUnitId
+            type: object
+            properties:
+                roleId:
+                    type: string
+                organizationUnitId:
+                    type: string
+                includeDescendants:
+                    type: boolean
         temperate.v1.UserSession:
             type: object
             properties:

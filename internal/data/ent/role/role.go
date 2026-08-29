@@ -28,6 +28,8 @@ const (
 	EdgeUsers = "users"
 	// EdgeServiceAccounts holds the string denoting the service_accounts edge name in mutations.
 	EdgeServiceAccounts = "service_accounts"
+	// EdgeRoleScopes holds the string denoting the role_scopes edge name in mutations.
+	EdgeRoleScopes = "role_scopes"
 	// EdgePermissions holds the string denoting the permissions edge name in mutations.
 	EdgePermissions = "permissions"
 	// EdgeParents holds the string denoting the parents edge name in mutations.
@@ -44,6 +46,13 @@ const (
 	// ServiceAccountsInverseTable is the table name for the ServiceAccount entity.
 	// It exists in this package in order to avoid circular dependency with the "serviceaccount" package.
 	ServiceAccountsInverseTable = "auth_service_accounts"
+	// RoleScopesTable is the table that holds the role_scopes relation/edge.
+	RoleScopesTable = "auth_user_role_scopes"
+	// RoleScopesInverseTable is the table name for the UserRoleScope entity.
+	// It exists in this package in order to avoid circular dependency with the "userrolescope" package.
+	RoleScopesInverseTable = "auth_user_role_scopes"
+	// RoleScopesColumn is the table column denoting the role_scopes relation/edge.
+	RoleScopesColumn = "role_id"
 	// PermissionsTable is the table that holds the permissions relation/edge. The primary key declared below.
 	PermissionsTable = "auth_role_permissions"
 	// PermissionsInverseTable is the table name for the Permission entity.
@@ -162,6 +171,20 @@ func ByServiceAccounts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByRoleScopesCount orders the results by role_scopes count.
+func ByRoleScopesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRoleScopesStep(), opts...)
+	}
+}
+
+// ByRoleScopes orders the results by role_scopes terms.
+func ByRoleScopes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRoleScopesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByPermissionsCount orders the results by permissions count.
 func ByPermissionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -201,6 +224,13 @@ func newServiceAccountsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ServiceAccountsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2M, true, ServiceAccountsTable, ServiceAccountsPrimaryKey...),
+	)
+}
+func newRoleScopesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RoleScopesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RoleScopesTable, RoleScopesColumn),
 	)
 }
 func newPermissionsStep() *sqlgraph.Step {

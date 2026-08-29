@@ -7,6 +7,7 @@ import (
 
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/schema"
@@ -14,6 +15,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/ssoprovider"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/systemsetting"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 )
 
@@ -47,6 +49,34 @@ func init() {
 	module.DefaultUpdatedAt = moduleDescUpdatedAt.Default.(func() time.Time)
 	// module.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	module.UpdateDefaultUpdatedAt = moduleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	organizationunitFields := schema.OrganizationUnit{}.Fields()
+	_ = organizationunitFields
+	// organizationunitDescName is the schema descriptor for name field.
+	organizationunitDescName := organizationunitFields[1].Descriptor()
+	// organizationunit.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	organizationunit.NameValidator = organizationunitDescName.Validators[0].(func(string) error)
+	// organizationunitDescSortOrder is the schema descriptor for sort_order field.
+	organizationunitDescSortOrder := organizationunitFields[4].Descriptor()
+	// organizationunit.DefaultSortOrder holds the default value on creation for the sort_order field.
+	organizationunit.DefaultSortOrder = organizationunitDescSortOrder.Default.(int)
+	// organizationunitDescDisabled is the schema descriptor for disabled field.
+	organizationunitDescDisabled := organizationunitFields[5].Descriptor()
+	// organizationunit.DefaultDisabled holds the default value on creation for the disabled field.
+	organizationunit.DefaultDisabled = organizationunitDescDisabled.Default.(bool)
+	// organizationunitDescSystem is the schema descriptor for system field.
+	organizationunitDescSystem := organizationunitFields[6].Descriptor()
+	// organizationunit.DefaultSystem holds the default value on creation for the system field.
+	organizationunit.DefaultSystem = organizationunitDescSystem.Default.(bool)
+	// organizationunitDescCreatedAt is the schema descriptor for created_at field.
+	organizationunitDescCreatedAt := organizationunitFields[7].Descriptor()
+	// organizationunit.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organizationunit.DefaultCreatedAt = organizationunitDescCreatedAt.Default.(func() time.Time)
+	// organizationunitDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationunitDescUpdatedAt := organizationunitFields[8].Descriptor()
+	// organizationunit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organizationunit.DefaultUpdatedAt = organizationunitDescUpdatedAt.Default.(func() time.Time)
+	// organizationunit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organizationunit.UpdateDefaultUpdatedAt = organizationunitDescUpdatedAt.UpdateDefault.(func() time.Time)
 	permissionFields := schema.Permission{}.Fields()
 	_ = permissionFields
 	// permissionDescAction is the schema descriptor for action field.
@@ -196,15 +226,31 @@ func init() {
 	// user.DefaultThemeConfig holds the default value on creation for the theme_config field.
 	user.DefaultThemeConfig = userDescThemeConfig.Default.(string)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[14].Descriptor()
+	userDescCreatedAt := userFields[15].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[15].Descriptor()
+	userDescUpdatedAt := userFields[16].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
+	userrolescopeFields := schema.UserRoleScope{}.Fields()
+	_ = userrolescopeFields
+	// userrolescopeDescIncludeDescendants is the schema descriptor for include_descendants field.
+	userrolescopeDescIncludeDescendants := userrolescopeFields[3].Descriptor()
+	// userrolescope.DefaultIncludeDescendants holds the default value on creation for the include_descendants field.
+	userrolescope.DefaultIncludeDescendants = userrolescopeDescIncludeDescendants.Default.(bool)
+	// userrolescopeDescCreatedAt is the schema descriptor for created_at field.
+	userrolescopeDescCreatedAt := userrolescopeFields[4].Descriptor()
+	// userrolescope.DefaultCreatedAt holds the default value on creation for the created_at field.
+	userrolescope.DefaultCreatedAt = userrolescopeDescCreatedAt.Default.(func() time.Time)
+	// userrolescopeDescUpdatedAt is the schema descriptor for updated_at field.
+	userrolescopeDescUpdatedAt := userrolescopeFields[5].Descriptor()
+	// userrolescope.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	userrolescope.DefaultUpdatedAt = userrolescopeDescUpdatedAt.Default.(func() time.Time)
+	// userrolescope.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	userrolescope.UpdateDefaultUpdatedAt = userrolescopeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	usersessionFields := schema.UserSession{}.Fields()
 	_ = usersessionFields
 	// usersessionDescTokenHash is the schema descriptor for token_hash field.

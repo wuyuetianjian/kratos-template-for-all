@@ -414,24 +414,27 @@ func (x *ChangePasswordRequest) GetNewPassword() string {
 }
 
 type User struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Disabled      bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	System        bool                   `protobuf:"varint,5,opt,name=system,proto3" json:"system,omitempty"`
-	Roles         []*Role                `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	TotpEnabled   bool                   `protobuf:"varint,9,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
-	Source        string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
-	ThemePreset   string                 `protobuf:"bytes,11,opt,name=theme_preset,json=themePreset,proto3" json:"theme_preset,omitempty"`
-	ThemeMode     string                 `protobuf:"bytes,12,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
-	ThemeConfig   string                 `protobuf:"bytes,13,opt,name=theme_config,json=themeConfig,proto3" json:"theme_config,omitempty"`
-	AuthSources   []string               `protobuf:"bytes,14,rep,name=auth_sources,json=authSources,proto3" json:"auth_sources,omitempty"`
-	Email         string                 `protobuf:"bytes,15,opt,name=email,proto3" json:"email,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Username           string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Disabled           bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	System             bool                   `protobuf:"varint,5,opt,name=system,proto3" json:"system,omitempty"`
+	Roles              []*Role                `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	TotpEnabled        bool                   `protobuf:"varint,9,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
+	Source             string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
+	ThemePreset        string                 `protobuf:"bytes,11,opt,name=theme_preset,json=themePreset,proto3" json:"theme_preset,omitempty"`
+	ThemeMode          string                 `protobuf:"bytes,12,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
+	ThemeConfig        string                 `protobuf:"bytes,13,opt,name=theme_config,json=themeConfig,proto3" json:"theme_config,omitempty"`
+	AuthSources        []string               `protobuf:"bytes,14,rep,name=auth_sources,json=authSources,proto3" json:"auth_sources,omitempty"`
+	Email              string                 `protobuf:"bytes,15,opt,name=email,proto3" json:"email,omitempty"`
+	OrganizationUnit   *OrganizationUnit      `protobuf:"bytes,16,opt,name=organization_unit,json=organizationUnit,proto3" json:"organization_unit,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,17,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	RoleScopes         []*UserRoleScope       `protobuf:"bytes,18,rep,name=role_scopes,json=roleScopes,proto3" json:"role_scopes,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *User) Reset() {
@@ -567,6 +570,27 @@ func (x *User) GetEmail() string {
 		return x.Email
 	}
 	return ""
+}
+
+func (x *User) GetOrganizationUnit() *OrganizationUnit {
+	if x != nil {
+		return x.OrganizationUnit
+	}
+	return nil
+}
+
+func (x *User) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+func (x *User) GetRoleScopes() []*UserRoleScope {
+	if x != nil {
+		return x.RoleScopes
+	}
+	return nil
 }
 
 type Role struct {
@@ -770,14 +794,15 @@ func (x *Permission) GetUpdatedAt() *timestamppb.Timestamp {
 }
 
 type CreateUserRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Username      string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
-	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Disabled      bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	RoleIds       []int64                `protobuf:"varint,5,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Username           string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
+	Password           string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Disabled           bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	RoleIds            []int64                `protobuf:"varint,5,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,6,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CreateUserRequest) Reset() {
@@ -845,13 +870,22 @@ func (x *CreateUserRequest) GetRoleIds() []int64 {
 	return nil
 }
 
+func (x *CreateUserRequest) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
+}
+
 type ListUsersRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     int32                  `protobuf:"varint,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	Search        string                 `protobuf:"bytes,3,opt,name=search,proto3" json:"search,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	PageSize           int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken          int32                  `protobuf:"varint,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Search             string                 `protobuf:"bytes,3,opt,name=search,proto3" json:"search,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,4,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	IncludeDescendants bool                   `protobuf:"varint,5,opt,name=include_descendants,json=includeDescendants,proto3" json:"include_descendants,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ListUsersRequest) Reset() {
@@ -903,6 +937,20 @@ func (x *ListUsersRequest) GetSearch() string {
 		return x.Search
 	}
 	return ""
+}
+
+func (x *ListUsersRequest) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+func (x *ListUsersRequest) GetIncludeDescendants() bool {
+	if x != nil {
+		return x.IncludeDescendants
+	}
+	return false
 }
 
 type ListUsersReply struct {
@@ -1002,13 +1050,14 @@ func (x *GetUserRequest) GetId() int64 {
 }
 
 type UpdateUserRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Disabled      bool                   `protobuf:"varint,3,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	RoleIds       []int64                `protobuf:"varint,4,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	DisplayName        string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Disabled           bool                   `protobuf:"varint,3,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	RoleIds            []int64                `protobuf:"varint,4,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,5,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *UpdateUserRequest) Reset() {
@@ -1067,6 +1116,13 @@ func (x *UpdateUserRequest) GetRoleIds() []int64 {
 		return x.RoleIds
 	}
 	return nil
+}
+
+func (x *UpdateUserRequest) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
 }
 
 type UpdateCurrentUserThemeRequest struct {
@@ -1313,6 +1369,366 @@ func (x *AssignUserRolesRequest) GetRoleIds() []int64 {
 	return nil
 }
 
+type AssignUserOrganizationRequest struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	UserId             int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,2,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *AssignUserOrganizationRequest) Reset() {
+	*x = AssignUserOrganizationRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignUserOrganizationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignUserOrganizationRequest) ProtoMessage() {}
+
+func (x *AssignUserOrganizationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignUserOrganizationRequest.ProtoReflect.Descriptor instead.
+func (*AssignUserOrganizationRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *AssignUserOrganizationRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *AssignUserOrganizationRequest) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+type UserRoleScope struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId             int64                  `protobuf:"varint,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Role               *Role                  `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
+	RoleId             int64                  `protobuf:"varint,4,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
+	OrganizationUnit   *OrganizationUnit      `protobuf:"bytes,5,opt,name=organization_unit,json=organizationUnit,proto3" json:"organization_unit,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,6,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	IncludeDescendants bool                   `protobuf:"varint,7,opt,name=include_descendants,json=includeDescendants,proto3" json:"include_descendants,omitempty"`
+	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *UserRoleScope) Reset() {
+	*x = UserRoleScope{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserRoleScope) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserRoleScope) ProtoMessage() {}
+
+func (x *UserRoleScope) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserRoleScope.ProtoReflect.Descriptor instead.
+func (*UserRoleScope) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *UserRoleScope) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UserRoleScope) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *UserRoleScope) GetRole() *Role {
+	if x != nil {
+		return x.Role
+	}
+	return nil
+}
+
+func (x *UserRoleScope) GetRoleId() int64 {
+	if x != nil {
+		return x.RoleId
+	}
+	return 0
+}
+
+func (x *UserRoleScope) GetOrganizationUnit() *OrganizationUnit {
+	if x != nil {
+		return x.OrganizationUnit
+	}
+	return nil
+}
+
+func (x *UserRoleScope) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+func (x *UserRoleScope) GetIncludeDescendants() bool {
+	if x != nil {
+		return x.IncludeDescendants
+	}
+	return false
+}
+
+func (x *UserRoleScope) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *UserRoleScope) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type UserRoleScopeInput struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	RoleId             int64                  `protobuf:"varint,1,opt,name=role_id,json=roleId,proto3" json:"role_id,omitempty"`
+	OrganizationUnitId int64                  `protobuf:"varint,2,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	IncludeDescendants bool                   `protobuf:"varint,3,opt,name=include_descendants,json=includeDescendants,proto3" json:"include_descendants,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *UserRoleScopeInput) Reset() {
+	*x = UserRoleScopeInput{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserRoleScopeInput) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserRoleScopeInput) ProtoMessage() {}
+
+func (x *UserRoleScopeInput) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserRoleScopeInput.ProtoReflect.Descriptor instead.
+func (*UserRoleScopeInput) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *UserRoleScopeInput) GetRoleId() int64 {
+	if x != nil {
+		return x.RoleId
+	}
+	return 0
+}
+
+func (x *UserRoleScopeInput) GetOrganizationUnitId() int64 {
+	if x != nil {
+		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+func (x *UserRoleScopeInput) GetIncludeDescendants() bool {
+	if x != nil {
+		return x.IncludeDescendants
+	}
+	return false
+}
+
+type ListUserRoleScopesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUserRoleScopesRequest) Reset() {
+	*x = ListUserRoleScopesRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserRoleScopesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserRoleScopesRequest) ProtoMessage() {}
+
+func (x *ListUserRoleScopesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserRoleScopesRequest.ProtoReflect.Descriptor instead.
+func (*ListUserRoleScopesRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *ListUserRoleScopesRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+type ListUserRoleScopesReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RoleScopes    []*UserRoleScope       `protobuf:"bytes,1,rep,name=role_scopes,json=roleScopes,proto3" json:"role_scopes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUserRoleScopesReply) Reset() {
+	*x = ListUserRoleScopesReply{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUserRoleScopesReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUserRoleScopesReply) ProtoMessage() {}
+
+func (x *ListUserRoleScopesReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUserRoleScopesReply.ProtoReflect.Descriptor instead.
+func (*ListUserRoleScopesReply) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ListUserRoleScopesReply) GetRoleScopes() []*UserRoleScope {
+	if x != nil {
+		return x.RoleScopes
+	}
+	return nil
+}
+
+type SetUserRoleScopesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	RoleScopes    []*UserRoleScopeInput  `protobuf:"bytes,2,rep,name=role_scopes,json=roleScopes,proto3" json:"role_scopes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetUserRoleScopesRequest) Reset() {
+	*x = SetUserRoleScopesRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetUserRoleScopesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetUserRoleScopesRequest) ProtoMessage() {}
+
+func (x *SetUserRoleScopesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetUserRoleScopesRequest.ProtoReflect.Descriptor instead.
+func (*SetUserRoleScopesRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SetUserRoleScopesRequest) GetUserId() int64 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *SetUserRoleScopesRequest) GetRoleScopes() []*UserRoleScopeInput {
+	if x != nil {
+		return x.RoleScopes
+	}
+	return nil
+}
+
 type DeleteUserAuthSourceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        int64                  `protobuf:"varint,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
@@ -1323,7 +1739,7 @@ type DeleteUserAuthSourceRequest struct {
 
 func (x *DeleteUserAuthSourceRequest) Reset() {
 	*x = DeleteUserAuthSourceRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[20]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1335,7 +1751,7 @@ func (x *DeleteUserAuthSourceRequest) String() string {
 func (*DeleteUserAuthSourceRequest) ProtoMessage() {}
 
 func (x *DeleteUserAuthSourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[20]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1348,7 +1764,7 @@ func (x *DeleteUserAuthSourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserAuthSourceRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserAuthSourceRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{20}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *DeleteUserAuthSourceRequest) GetUserId() int64 {
@@ -1377,7 +1793,7 @@ type CreateRoleRequest struct {
 
 func (x *CreateRoleRequest) Reset() {
 	*x = CreateRoleRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[21]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1389,7 +1805,7 @@ func (x *CreateRoleRequest) String() string {
 func (*CreateRoleRequest) ProtoMessage() {}
 
 func (x *CreateRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[21]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1402,7 +1818,7 @@ func (x *CreateRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRoleRequest.ProtoReflect.Descriptor instead.
 func (*CreateRoleRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{21}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *CreateRoleRequest) GetName() string {
@@ -1443,7 +1859,7 @@ type ListRolesRequest struct {
 
 func (x *ListRolesRequest) Reset() {
 	*x = ListRolesRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[22]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1455,7 +1871,7 @@ func (x *ListRolesRequest) String() string {
 func (*ListRolesRequest) ProtoMessage() {}
 
 func (x *ListRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[22]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1468,7 +1884,7 @@ func (x *ListRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRolesRequest.ProtoReflect.Descriptor instead.
 func (*ListRolesRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{22}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ListRolesRequest) GetPageSize() int32 {
@@ -1495,7 +1911,7 @@ type ListRolesReply struct {
 
 func (x *ListRolesReply) Reset() {
 	*x = ListRolesReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[23]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1507,7 +1923,7 @@ func (x *ListRolesReply) String() string {
 func (*ListRolesReply) ProtoMessage() {}
 
 func (x *ListRolesReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[23]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1520,7 +1936,7 @@ func (x *ListRolesReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRolesReply.ProtoReflect.Descriptor instead.
 func (*ListRolesReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{23}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListRolesReply) GetRoles() []*Role {
@@ -1546,7 +1962,7 @@ type GetRoleRequest struct {
 
 func (x *GetRoleRequest) Reset() {
 	*x = GetRoleRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[24]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1558,7 +1974,7 @@ func (x *GetRoleRequest) String() string {
 func (*GetRoleRequest) ProtoMessage() {}
 
 func (x *GetRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[24]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1571,7 +1987,7 @@ func (x *GetRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRoleRequest.ProtoReflect.Descriptor instead.
 func (*GetRoleRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{24}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *GetRoleRequest) GetId() int64 {
@@ -1591,7 +2007,7 @@ type UpdateRoleRequest struct {
 
 func (x *UpdateRoleRequest) Reset() {
 	*x = UpdateRoleRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[25]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1603,7 +2019,7 @@ func (x *UpdateRoleRequest) String() string {
 func (*UpdateRoleRequest) ProtoMessage() {}
 
 func (x *UpdateRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[25]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1616,7 +2032,7 @@ func (x *UpdateRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRoleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRoleRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{25}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *UpdateRoleRequest) GetId() int64 {
@@ -1642,7 +2058,7 @@ type DeleteRoleRequest struct {
 
 func (x *DeleteRoleRequest) Reset() {
 	*x = DeleteRoleRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[26]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1654,7 +2070,7 @@ func (x *DeleteRoleRequest) String() string {
 func (*DeleteRoleRequest) ProtoMessage() {}
 
 func (x *DeleteRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[26]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1667,7 +2083,7 @@ func (x *DeleteRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRoleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRoleRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{26}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DeleteRoleRequest) GetId() int64 {
@@ -1687,7 +2103,7 @@ type AssignRolePermissionsRequest struct {
 
 func (x *AssignRolePermissionsRequest) Reset() {
 	*x = AssignRolePermissionsRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[27]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1699,7 +2115,7 @@ func (x *AssignRolePermissionsRequest) String() string {
 func (*AssignRolePermissionsRequest) ProtoMessage() {}
 
 func (x *AssignRolePermissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[27]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1712,7 +2128,7 @@ func (x *AssignRolePermissionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignRolePermissionsRequest.ProtoReflect.Descriptor instead.
 func (*AssignRolePermissionsRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{27}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *AssignRolePermissionsRequest) GetRoleId() int64 {
@@ -1739,7 +2155,7 @@ type SetRoleInheritancesRequest struct {
 
 func (x *SetRoleInheritancesRequest) Reset() {
 	*x = SetRoleInheritancesRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[28]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1751,7 +2167,7 @@ func (x *SetRoleInheritancesRequest) String() string {
 func (*SetRoleInheritancesRequest) ProtoMessage() {}
 
 func (x *SetRoleInheritancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[28]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1764,7 +2180,7 @@ func (x *SetRoleInheritancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRoleInheritancesRequest.ProtoReflect.Descriptor instead.
 func (*SetRoleInheritancesRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{28}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SetRoleInheritancesRequest) GetRoleId() int64 {
@@ -1793,7 +2209,7 @@ type CreatePermissionRequest struct {
 
 func (x *CreatePermissionRequest) Reset() {
 	*x = CreatePermissionRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[29]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1805,7 +2221,7 @@ func (x *CreatePermissionRequest) String() string {
 func (*CreatePermissionRequest) ProtoMessage() {}
 
 func (x *CreatePermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[29]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1818,7 +2234,7 @@ func (x *CreatePermissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePermissionRequest.ProtoReflect.Descriptor instead.
 func (*CreatePermissionRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{29}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *CreatePermissionRequest) GetModule() string {
@@ -1859,7 +2275,7 @@ type ListPermissionsRequest struct {
 
 func (x *ListPermissionsRequest) Reset() {
 	*x = ListPermissionsRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[30]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1871,7 +2287,7 @@ func (x *ListPermissionsRequest) String() string {
 func (*ListPermissionsRequest) ProtoMessage() {}
 
 func (x *ListPermissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[30]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1884,7 +2300,7 @@ func (x *ListPermissionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPermissionsRequest.ProtoReflect.Descriptor instead.
 func (*ListPermissionsRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{30}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListPermissionsRequest) GetPageSize() int32 {
@@ -1911,7 +2327,7 @@ type ListPermissionsReply struct {
 
 func (x *ListPermissionsReply) Reset() {
 	*x = ListPermissionsReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[31]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1923,7 +2339,7 @@ func (x *ListPermissionsReply) String() string {
 func (*ListPermissionsReply) ProtoMessage() {}
 
 func (x *ListPermissionsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[31]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1936,7 +2352,7 @@ func (x *ListPermissionsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPermissionsReply.ProtoReflect.Descriptor instead.
 func (*ListPermissionsReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{31}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ListPermissionsReply) GetPermissions() []*Permission {
@@ -1964,7 +2380,7 @@ type PermissionAction struct {
 
 func (x *PermissionAction) Reset() {
 	*x = PermissionAction{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[32]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1976,7 +2392,7 @@ func (x *PermissionAction) String() string {
 func (*PermissionAction) ProtoMessage() {}
 
 func (x *PermissionAction) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[32]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1989,7 +2405,7 @@ func (x *PermissionAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PermissionAction.ProtoReflect.Descriptor instead.
 func (*PermissionAction) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{32}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *PermissionAction) GetAction() string {
@@ -2022,7 +2438,7 @@ type ListPermissionActionsReply struct {
 
 func (x *ListPermissionActionsReply) Reset() {
 	*x = ListPermissionActionsReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[33]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2034,7 +2450,7 @@ func (x *ListPermissionActionsReply) String() string {
 func (*ListPermissionActionsReply) ProtoMessage() {}
 
 func (x *ListPermissionActionsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[33]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2047,7 +2463,7 @@ func (x *ListPermissionActionsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPermissionActionsReply.ProtoReflect.Descriptor instead.
 func (*ListPermissionActionsReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{33}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListPermissionActionsReply) GetActions() []*PermissionAction {
@@ -2068,7 +2484,7 @@ type UpdatePermissionRequest struct {
 
 func (x *UpdatePermissionRequest) Reset() {
 	*x = UpdatePermissionRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[34]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2080,7 +2496,7 @@ func (x *UpdatePermissionRequest) String() string {
 func (*UpdatePermissionRequest) ProtoMessage() {}
 
 func (x *UpdatePermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[34]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2093,7 +2509,7 @@ func (x *UpdatePermissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePermissionRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePermissionRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{34}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UpdatePermissionRequest) GetId() int64 {
@@ -2126,7 +2542,7 @@ type DeletePermissionRequest struct {
 
 func (x *DeletePermissionRequest) Reset() {
 	*x = DeletePermissionRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[35]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2138,7 +2554,7 @@ func (x *DeletePermissionRequest) String() string {
 func (*DeletePermissionRequest) ProtoMessage() {}
 
 func (x *DeletePermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[35]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2151,7 +2567,7 @@ func (x *DeletePermissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePermissionRequest.ProtoReflect.Descriptor instead.
 func (*DeletePermissionRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{35}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *DeletePermissionRequest) GetId() int64 {
@@ -2178,7 +2594,7 @@ type SSOProvider struct {
 
 func (x *SSOProvider) Reset() {
 	*x = SSOProvider{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[36]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2190,7 +2606,7 @@ func (x *SSOProvider) String() string {
 func (*SSOProvider) ProtoMessage() {}
 
 func (x *SSOProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[36]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2203,7 +2619,7 @@ func (x *SSOProvider) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SSOProvider.ProtoReflect.Descriptor instead.
 func (*SSOProvider) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{36}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *SSOProvider) GetId() int64 {
@@ -2281,7 +2697,7 @@ type SSOProviderBrief struct {
 
 func (x *SSOProviderBrief) Reset() {
 	*x = SSOProviderBrief{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[37]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2293,7 +2709,7 @@ func (x *SSOProviderBrief) String() string {
 func (*SSOProviderBrief) ProtoMessage() {}
 
 func (x *SSOProviderBrief) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[37]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2306,7 +2722,7 @@ func (x *SSOProviderBrief) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SSOProviderBrief.ProtoReflect.Descriptor instead.
 func (*SSOProviderBrief) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{37}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SSOProviderBrief) GetId() int64 {
@@ -2346,7 +2762,7 @@ type ListSSOProvidersPublicReply struct {
 
 func (x *ListSSOProvidersPublicReply) Reset() {
 	*x = ListSSOProvidersPublicReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[38]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2358,7 +2774,7 @@ func (x *ListSSOProvidersPublicReply) String() string {
 func (*ListSSOProvidersPublicReply) ProtoMessage() {}
 
 func (x *ListSSOProvidersPublicReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[38]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2371,7 +2787,7 @@ func (x *ListSSOProvidersPublicReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSSOProvidersPublicReply.ProtoReflect.Descriptor instead.
 func (*ListSSOProvidersPublicReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{38}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ListSSOProvidersPublicReply) GetProviders() []*SSOProviderBrief {
@@ -2390,7 +2806,7 @@ type ListSSOProvidersRequest struct {
 
 func (x *ListSSOProvidersRequest) Reset() {
 	*x = ListSSOProvidersRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[39]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2402,7 +2818,7 @@ func (x *ListSSOProvidersRequest) String() string {
 func (*ListSSOProvidersRequest) ProtoMessage() {}
 
 func (x *ListSSOProvidersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[39]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2415,7 +2831,7 @@ func (x *ListSSOProvidersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSSOProvidersRequest.ProtoReflect.Descriptor instead.
 func (*ListSSOProvidersRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{39}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListSSOProvidersRequest) GetIncludeDisabled() bool {
@@ -2434,7 +2850,7 @@ type ListSSOProvidersReply struct {
 
 func (x *ListSSOProvidersReply) Reset() {
 	*x = ListSSOProvidersReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[40]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2446,7 +2862,7 @@ func (x *ListSSOProvidersReply) String() string {
 func (*ListSSOProvidersReply) ProtoMessage() {}
 
 func (x *ListSSOProvidersReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[40]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2459,7 +2875,7 @@ func (x *ListSSOProvidersReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSSOProvidersReply.ProtoReflect.Descriptor instead.
 func (*ListSSOProvidersReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{40}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ListSSOProvidersReply) GetProviders() []*SSOProvider {
@@ -2481,7 +2897,7 @@ type TestSSOProviderRequest struct {
 
 func (x *TestSSOProviderRequest) Reset() {
 	*x = TestSSOProviderRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[41]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2493,7 +2909,7 @@ func (x *TestSSOProviderRequest) String() string {
 func (*TestSSOProviderRequest) ProtoMessage() {}
 
 func (x *TestSSOProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[41]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2506,7 +2922,7 @@ func (x *TestSSOProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestSSOProviderRequest.ProtoReflect.Descriptor instead.
 func (*TestSSOProviderRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{41}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *TestSSOProviderRequest) GetType() string {
@@ -2548,7 +2964,7 @@ type TestSSOProviderReply struct {
 
 func (x *TestSSOProviderReply) Reset() {
 	*x = TestSSOProviderReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[42]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2560,7 +2976,7 @@ func (x *TestSSOProviderReply) String() string {
 func (*TestSSOProviderReply) ProtoMessage() {}
 
 func (x *TestSSOProviderReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[42]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2573,7 +2989,7 @@ func (x *TestSSOProviderReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TestSSOProviderReply.ProtoReflect.Descriptor instead.
 func (*TestSSOProviderReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{42}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *TestSSOProviderReply) GetSuccess() bool {
@@ -2606,7 +3022,7 @@ type GetSSOProviderRequest struct {
 
 func (x *GetSSOProviderRequest) Reset() {
 	*x = GetSSOProviderRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[43]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2618,7 +3034,7 @@ func (x *GetSSOProviderRequest) String() string {
 func (*GetSSOProviderRequest) ProtoMessage() {}
 
 func (x *GetSSOProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[43]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2631,7 +3047,7 @@ func (x *GetSSOProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSSOProviderRequest.ProtoReflect.Descriptor instead.
 func (*GetSSOProviderRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{43}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *GetSSOProviderRequest) GetId() int64 {
@@ -2655,7 +3071,7 @@ type CreateSSOProviderRequest struct {
 
 func (x *CreateSSOProviderRequest) Reset() {
 	*x = CreateSSOProviderRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[44]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2667,7 +3083,7 @@ func (x *CreateSSOProviderRequest) String() string {
 func (*CreateSSOProviderRequest) ProtoMessage() {}
 
 func (x *CreateSSOProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[44]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2680,7 +3096,7 @@ func (x *CreateSSOProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSSOProviderRequest.ProtoReflect.Descriptor instead.
 func (*CreateSSOProviderRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{44}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *CreateSSOProviderRequest) GetName() string {
@@ -2739,7 +3155,7 @@ type UpdateSSOProviderRequest struct {
 
 func (x *UpdateSSOProviderRequest) Reset() {
 	*x = UpdateSSOProviderRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[45]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2751,7 +3167,7 @@ func (x *UpdateSSOProviderRequest) String() string {
 func (*UpdateSSOProviderRequest) ProtoMessage() {}
 
 func (x *UpdateSSOProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[45]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2764,7 +3180,7 @@ func (x *UpdateSSOProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSSOProviderRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSSOProviderRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{45}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *UpdateSSOProviderRequest) GetId() int64 {
@@ -2818,7 +3234,7 @@ type DeleteSSOProviderRequest struct {
 
 func (x *DeleteSSOProviderRequest) Reset() {
 	*x = DeleteSSOProviderRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[46]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2830,7 +3246,7 @@ func (x *DeleteSSOProviderRequest) String() string {
 func (*DeleteSSOProviderRequest) ProtoMessage() {}
 
 func (x *DeleteSSOProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[46]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2843,10 +3259,578 @@ func (x *DeleteSSOProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSSOProviderRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSSOProviderRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{46}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *DeleteSSOProviderRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type OrganizationUnit struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ParentId      int64                  `protobuf:"varint,2,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Code          string                 `protobuf:"bytes,4,opt,name=code,proto3" json:"code,omitempty"`
+	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	SortOrder     int32                  `protobuf:"varint,6,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Disabled      bool                   `protobuf:"varint,7,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	System        bool                   `protobuf:"varint,8,opt,name=system,proto3" json:"system,omitempty"`
+	Children      []*OrganizationUnit    `protobuf:"bytes,9,rep,name=children,proto3" json:"children,omitempty"`
+	UserCount     int32                  `protobuf:"varint,10,opt,name=user_count,json=userCount,proto3" json:"user_count,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OrganizationUnit) Reset() {
+	*x = OrganizationUnit{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OrganizationUnit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OrganizationUnit) ProtoMessage() {}
+
+func (x *OrganizationUnit) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OrganizationUnit.ProtoReflect.Descriptor instead.
+func (*OrganizationUnit) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *OrganizationUnit) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *OrganizationUnit) GetParentId() int64 {
+	if x != nil {
+		return x.ParentId
+	}
+	return 0
+}
+
+func (x *OrganizationUnit) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *OrganizationUnit) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *OrganizationUnit) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *OrganizationUnit) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *OrganizationUnit) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+func (x *OrganizationUnit) GetSystem() bool {
+	if x != nil {
+		return x.System
+	}
+	return false
+}
+
+func (x *OrganizationUnit) GetChildren() []*OrganizationUnit {
+	if x != nil {
+		return x.Children
+	}
+	return nil
+}
+
+func (x *OrganizationUnit) GetUserCount() int32 {
+	if x != nil {
+		return x.UserCount
+	}
+	return 0
+}
+
+func (x *OrganizationUnit) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *OrganizationUnit) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type CreateOrganizationUnitRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ParentId      int64                  `protobuf:"varint,1,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	SortOrder     int32                  `protobuf:"varint,5,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Disabled      bool                   `protobuf:"varint,6,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateOrganizationUnitRequest) Reset() {
+	*x = CreateOrganizationUnitRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateOrganizationUnitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateOrganizationUnitRequest) ProtoMessage() {}
+
+func (x *CreateOrganizationUnitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateOrganizationUnitRequest.ProtoReflect.Descriptor instead.
+func (*CreateOrganizationUnitRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *CreateOrganizationUnitRequest) GetParentId() int64 {
+	if x != nil {
+		return x.ParentId
+	}
+	return 0
+}
+
+func (x *CreateOrganizationUnitRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateOrganizationUnitRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *CreateOrganizationUnitRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *CreateOrganizationUnitRequest) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *CreateOrganizationUnitRequest) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+type ListOrganizationUnitsRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PageSize        int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken       int32                  `protobuf:"varint,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Search          string                 `protobuf:"bytes,3,opt,name=search,proto3" json:"search,omitempty"`
+	ParentId        int64                  `protobuf:"varint,4,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	IncludeDisabled bool                   `protobuf:"varint,5,opt,name=include_disabled,json=includeDisabled,proto3" json:"include_disabled,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListOrganizationUnitsRequest) Reset() {
+	*x = ListOrganizationUnitsRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOrganizationUnitsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOrganizationUnitsRequest) ProtoMessage() {}
+
+func (x *ListOrganizationUnitsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOrganizationUnitsRequest.ProtoReflect.Descriptor instead.
+func (*ListOrganizationUnitsRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *ListOrganizationUnitsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListOrganizationUnitsRequest) GetPageToken() int32 {
+	if x != nil {
+		return x.PageToken
+	}
+	return 0
+}
+
+func (x *ListOrganizationUnitsRequest) GetSearch() string {
+	if x != nil {
+		return x.Search
+	}
+	return ""
+}
+
+func (x *ListOrganizationUnitsRequest) GetParentId() int64 {
+	if x != nil {
+		return x.ParentId
+	}
+	return 0
+}
+
+func (x *ListOrganizationUnitsRequest) GetIncludeDisabled() bool {
+	if x != nil {
+		return x.IncludeDisabled
+	}
+	return false
+}
+
+type ListOrganizationUnitsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Organizations []*OrganizationUnit    `protobuf:"bytes,1,rep,name=organizations,proto3" json:"organizations,omitempty"`
+	Total         int32                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOrganizationUnitsReply) Reset() {
+	*x = ListOrganizationUnitsReply{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOrganizationUnitsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOrganizationUnitsReply) ProtoMessage() {}
+
+func (x *ListOrganizationUnitsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOrganizationUnitsReply.ProtoReflect.Descriptor instead.
+func (*ListOrganizationUnitsReply) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *ListOrganizationUnitsReply) GetOrganizations() []*OrganizationUnit {
+	if x != nil {
+		return x.Organizations
+	}
+	return nil
+}
+
+func (x *ListOrganizationUnitsReply) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+type ListOrganizationTreeReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Organizations []*OrganizationUnit    `protobuf:"bytes,1,rep,name=organizations,proto3" json:"organizations,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListOrganizationTreeReply) Reset() {
+	*x = ListOrganizationTreeReply{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListOrganizationTreeReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListOrganizationTreeReply) ProtoMessage() {}
+
+func (x *ListOrganizationTreeReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListOrganizationTreeReply.ProtoReflect.Descriptor instead.
+func (*ListOrganizationTreeReply) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *ListOrganizationTreeReply) GetOrganizations() []*OrganizationUnit {
+	if x != nil {
+		return x.Organizations
+	}
+	return nil
+}
+
+type GetOrganizationUnitRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetOrganizationUnitRequest) Reset() {
+	*x = GetOrganizationUnitRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetOrganizationUnitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetOrganizationUnitRequest) ProtoMessage() {}
+
+func (x *GetOrganizationUnitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetOrganizationUnitRequest.ProtoReflect.Descriptor instead.
+func (*GetOrganizationUnitRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *GetOrganizationUnitRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+type UpdateOrganizationUnitRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ParentId      int64                  `protobuf:"varint,2,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Code          string                 `protobuf:"bytes,4,opt,name=code,proto3" json:"code,omitempty"`
+	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	SortOrder     int32                  `protobuf:"varint,6,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
+	Disabled      bool                   `protobuf:"varint,7,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateOrganizationUnitRequest) Reset() {
+	*x = UpdateOrganizationUnitRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateOrganizationUnitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateOrganizationUnitRequest) ProtoMessage() {}
+
+func (x *UpdateOrganizationUnitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateOrganizationUnitRequest.ProtoReflect.Descriptor instead.
+func (*UpdateOrganizationUnitRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *UpdateOrganizationUnitRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *UpdateOrganizationUnitRequest) GetParentId() int64 {
+	if x != nil {
+		return x.ParentId
+	}
+	return 0
+}
+
+func (x *UpdateOrganizationUnitRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdateOrganizationUnitRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *UpdateOrganizationUnitRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *UpdateOrganizationUnitRequest) GetSortOrder() int32 {
+	if x != nil {
+		return x.SortOrder
+	}
+	return 0
+}
+
+func (x *UpdateOrganizationUnitRequest) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+type DeleteOrganizationUnitRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteOrganizationUnitRequest) Reset() {
+	*x = DeleteOrganizationUnitRequest{}
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteOrganizationUnitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteOrganizationUnitRequest) ProtoMessage() {}
+
+func (x *DeleteOrganizationUnitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteOrganizationUnitRequest.ProtoReflect.Descriptor instead.
+func (*DeleteOrganizationUnitRequest) Descriptor() ([]byte, []int) {
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *DeleteOrganizationUnitRequest) GetId() int64 {
 	if x != nil {
 		return x.Id
 	}
@@ -2863,7 +3847,7 @@ type GenerateSAMLKeyPairRequest struct {
 
 func (x *GenerateSAMLKeyPairRequest) Reset() {
 	*x = GenerateSAMLKeyPairRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[47]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2875,7 +3859,7 @@ func (x *GenerateSAMLKeyPairRequest) String() string {
 func (*GenerateSAMLKeyPairRequest) ProtoMessage() {}
 
 func (x *GenerateSAMLKeyPairRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[47]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2888,7 +3872,7 @@ func (x *GenerateSAMLKeyPairRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateSAMLKeyPairRequest.ProtoReflect.Descriptor instead.
 func (*GenerateSAMLKeyPairRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{47}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GenerateSAMLKeyPairRequest) GetCommonName() string {
@@ -2908,7 +3892,7 @@ type GenerateSAMLKeyPairReply struct {
 
 func (x *GenerateSAMLKeyPairReply) Reset() {
 	*x = GenerateSAMLKeyPairReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[48]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2920,7 +3904,7 @@ func (x *GenerateSAMLKeyPairReply) String() string {
 func (*GenerateSAMLKeyPairReply) ProtoMessage() {}
 
 func (x *GenerateSAMLKeyPairReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[48]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2933,7 +3917,7 @@ func (x *GenerateSAMLKeyPairReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenerateSAMLKeyPairReply.ProtoReflect.Descriptor instead.
 func (*GenerateSAMLKeyPairReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{48}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GenerateSAMLKeyPairReply) GetPrivateKey() string {
@@ -2969,7 +3953,7 @@ type UserSession struct {
 
 func (x *UserSession) Reset() {
 	*x = UserSession{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[49]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2981,7 +3965,7 @@ func (x *UserSession) String() string {
 func (*UserSession) ProtoMessage() {}
 
 func (x *UserSession) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[49]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2994,7 +3978,7 @@ func (x *UserSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserSession.ProtoReflect.Descriptor instead.
 func (*UserSession) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{49}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *UserSession) GetId() int64 {
@@ -3084,7 +4068,7 @@ type ListSessionsRequest struct {
 
 func (x *ListSessionsRequest) Reset() {
 	*x = ListSessionsRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[50]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3096,7 +4080,7 @@ func (x *ListSessionsRequest) String() string {
 func (*ListSessionsRequest) ProtoMessage() {}
 
 func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[50]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3109,7 +4093,7 @@ func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{50}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListSessionsRequest) GetPageSize() int32 {
@@ -3136,7 +4120,7 @@ type ListSessionsReply struct {
 
 func (x *ListSessionsReply) Reset() {
 	*x = ListSessionsReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[51]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3148,7 +4132,7 @@ func (x *ListSessionsReply) String() string {
 func (*ListSessionsReply) ProtoMessage() {}
 
 func (x *ListSessionsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[51]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3161,7 +4145,7 @@ func (x *ListSessionsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSessionsReply.ProtoReflect.Descriptor instead.
 func (*ListSessionsReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{51}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *ListSessionsReply) GetSessions() []*UserSession {
@@ -3187,7 +4171,7 @@ type KickSessionRequest struct {
 
 func (x *KickSessionRequest) Reset() {
 	*x = KickSessionRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[52]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3199,7 +4183,7 @@ func (x *KickSessionRequest) String() string {
 func (*KickSessionRequest) ProtoMessage() {}
 
 func (x *KickSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[52]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3212,7 +4196,7 @@ func (x *KickSessionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KickSessionRequest.ProtoReflect.Descriptor instead.
 func (*KickSessionRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{52}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *KickSessionRequest) GetId() int64 {
@@ -3239,7 +4223,7 @@ type AuditLog struct {
 
 func (x *AuditLog) Reset() {
 	*x = AuditLog{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[53]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3251,7 +4235,7 @@ func (x *AuditLog) String() string {
 func (*AuditLog) ProtoMessage() {}
 
 func (x *AuditLog) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[53]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3264,7 +4248,7 @@ func (x *AuditLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditLog.ProtoReflect.Descriptor instead.
 func (*AuditLog) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{53}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *AuditLog) GetId() int64 {
@@ -3345,7 +4329,7 @@ type ListAuditLogsRequest struct {
 
 func (x *ListAuditLogsRequest) Reset() {
 	*x = ListAuditLogsRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[54]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3357,7 +4341,7 @@ func (x *ListAuditLogsRequest) String() string {
 func (*ListAuditLogsRequest) ProtoMessage() {}
 
 func (x *ListAuditLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[54]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3370,7 +4354,7 @@ func (x *ListAuditLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListAuditLogsRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{54}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *ListAuditLogsRequest) GetPageSize() int32 {
@@ -3432,7 +4416,7 @@ type ListAuditLogsReply struct {
 
 func (x *ListAuditLogsReply) Reset() {
 	*x = ListAuditLogsReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[55]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3444,7 +4428,7 @@ func (x *ListAuditLogsReply) String() string {
 func (*ListAuditLogsReply) ProtoMessage() {}
 
 func (x *ListAuditLogsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[55]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3457,7 +4441,7 @@ func (x *ListAuditLogsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogsReply.ProtoReflect.Descriptor instead.
 func (*ListAuditLogsReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{55}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *ListAuditLogsReply) GetLogs() []*AuditLog {
@@ -3491,7 +4475,7 @@ type SystemSettingsReply struct {
 
 func (x *SystemSettingsReply) Reset() {
 	*x = SystemSettingsReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[56]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3503,7 +4487,7 @@ func (x *SystemSettingsReply) String() string {
 func (*SystemSettingsReply) ProtoMessage() {}
 
 func (x *SystemSettingsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[56]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3516,7 +4500,7 @@ func (x *SystemSettingsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SystemSettingsReply.ProtoReflect.Descriptor instead.
 func (*SystemSettingsReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{56}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *SystemSettingsReply) GetAuditLogRetentionDays() int32 {
@@ -3599,7 +4583,7 @@ type UpdateSystemSettingsRequest struct {
 
 func (x *UpdateSystemSettingsRequest) Reset() {
 	*x = UpdateSystemSettingsRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[57]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3611,7 +4595,7 @@ func (x *UpdateSystemSettingsRequest) String() string {
 func (*UpdateSystemSettingsRequest) ProtoMessage() {}
 
 func (x *UpdateSystemSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[57]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3624,7 +4608,7 @@ func (x *UpdateSystemSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSystemSettingsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSystemSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{57}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *UpdateSystemSettingsRequest) GetAuditLogRetentionDays() int32 {
@@ -3707,7 +4691,7 @@ type ServiceAccount struct {
 
 func (x *ServiceAccount) Reset() {
 	*x = ServiceAccount{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[58]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3719,7 +4703,7 @@ func (x *ServiceAccount) String() string {
 func (*ServiceAccount) ProtoMessage() {}
 
 func (x *ServiceAccount) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[58]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3732,7 +4716,7 @@ func (x *ServiceAccount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceAccount.ProtoReflect.Descriptor instead.
 func (*ServiceAccount) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{58}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ServiceAccount) GetId() int64 {
@@ -3810,7 +4794,7 @@ type CreateServiceAccountRequest struct {
 
 func (x *CreateServiceAccountRequest) Reset() {
 	*x = CreateServiceAccountRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[59]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3822,7 +4806,7 @@ func (x *CreateServiceAccountRequest) String() string {
 func (*CreateServiceAccountRequest) ProtoMessage() {}
 
 func (x *CreateServiceAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[59]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3835,7 +4819,7 @@ func (x *CreateServiceAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateServiceAccountRequest.ProtoReflect.Descriptor instead.
 func (*CreateServiceAccountRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{59}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *CreateServiceAccountRequest) GetName() string {
@@ -3876,7 +4860,7 @@ type ListServiceAccountsRequest struct {
 
 func (x *ListServiceAccountsRequest) Reset() {
 	*x = ListServiceAccountsRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[60]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3888,7 +4872,7 @@ func (x *ListServiceAccountsRequest) String() string {
 func (*ListServiceAccountsRequest) ProtoMessage() {}
 
 func (x *ListServiceAccountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[60]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3901,7 +4885,7 @@ func (x *ListServiceAccountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListServiceAccountsRequest.ProtoReflect.Descriptor instead.
 func (*ListServiceAccountsRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{60}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ListServiceAccountsRequest) GetPageSize() int32 {
@@ -3928,7 +4912,7 @@ type ListServiceAccountsReply struct {
 
 func (x *ListServiceAccountsReply) Reset() {
 	*x = ListServiceAccountsReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[61]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3940,7 +4924,7 @@ func (x *ListServiceAccountsReply) String() string {
 func (*ListServiceAccountsReply) ProtoMessage() {}
 
 func (x *ListServiceAccountsReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[61]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3953,7 +4937,7 @@ func (x *ListServiceAccountsReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListServiceAccountsReply.ProtoReflect.Descriptor instead.
 func (*ListServiceAccountsReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{61}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *ListServiceAccountsReply) GetServiceAccounts() []*ServiceAccount {
@@ -3979,7 +4963,7 @@ type GetServiceAccountRequest struct {
 
 func (x *GetServiceAccountRequest) Reset() {
 	*x = GetServiceAccountRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[62]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3991,7 +4975,7 @@ func (x *GetServiceAccountRequest) String() string {
 func (*GetServiceAccountRequest) ProtoMessage() {}
 
 func (x *GetServiceAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[62]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4004,7 +4988,7 @@ func (x *GetServiceAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServiceAccountRequest.ProtoReflect.Descriptor instead.
 func (*GetServiceAccountRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{62}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GetServiceAccountRequest) GetId() int64 {
@@ -4026,7 +5010,7 @@ type UpdateServiceAccountRequest struct {
 
 func (x *UpdateServiceAccountRequest) Reset() {
 	*x = UpdateServiceAccountRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[63]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4038,7 +5022,7 @@ func (x *UpdateServiceAccountRequest) String() string {
 func (*UpdateServiceAccountRequest) ProtoMessage() {}
 
 func (x *UpdateServiceAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[63]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4051,7 +5035,7 @@ func (x *UpdateServiceAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateServiceAccountRequest.ProtoReflect.Descriptor instead.
 func (*UpdateServiceAccountRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{63}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *UpdateServiceAccountRequest) GetId() int64 {
@@ -4091,7 +5075,7 @@ type DeleteServiceAccountRequest struct {
 
 func (x *DeleteServiceAccountRequest) Reset() {
 	*x = DeleteServiceAccountRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[64]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4103,7 +5087,7 @@ func (x *DeleteServiceAccountRequest) String() string {
 func (*DeleteServiceAccountRequest) ProtoMessage() {}
 
 func (x *DeleteServiceAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[64]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4116,7 +5100,7 @@ func (x *DeleteServiceAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteServiceAccountRequest.ProtoReflect.Descriptor instead.
 func (*DeleteServiceAccountRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{64}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *DeleteServiceAccountRequest) GetId() int64 {
@@ -4136,7 +5120,7 @@ type RegenerateServiceAccountTokenRequest struct {
 
 func (x *RegenerateServiceAccountTokenRequest) Reset() {
 	*x = RegenerateServiceAccountTokenRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[65]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4148,7 +5132,7 @@ func (x *RegenerateServiceAccountTokenRequest) String() string {
 func (*RegenerateServiceAccountTokenRequest) ProtoMessage() {}
 
 func (x *RegenerateServiceAccountTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[65]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4161,7 +5145,7 @@ func (x *RegenerateServiceAccountTokenRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use RegenerateServiceAccountTokenRequest.ProtoReflect.Descriptor instead.
 func (*RegenerateServiceAccountTokenRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{65}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *RegenerateServiceAccountTokenRequest) GetId() int64 {
@@ -4188,7 +5172,7 @@ type ServiceAccountTokenReply struct {
 
 func (x *ServiceAccountTokenReply) Reset() {
 	*x = ServiceAccountTokenReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[66]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4200,7 +5184,7 @@ func (x *ServiceAccountTokenReply) String() string {
 func (*ServiceAccountTokenReply) ProtoMessage() {}
 
 func (x *ServiceAccountTokenReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[66]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4213,7 +5197,7 @@ func (x *ServiceAccountTokenReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceAccountTokenReply.ProtoReflect.Descriptor instead.
 func (*ServiceAccountTokenReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{66}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ServiceAccountTokenReply) GetServiceAccount() *ServiceAccount {
@@ -4240,7 +5224,7 @@ type Setup2FAReply struct {
 
 func (x *Setup2FAReply) Reset() {
 	*x = Setup2FAReply{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[67]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4252,7 +5236,7 @@ func (x *Setup2FAReply) String() string {
 func (*Setup2FAReply) ProtoMessage() {}
 
 func (x *Setup2FAReply) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[67]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4265,7 +5249,7 @@ func (x *Setup2FAReply) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Setup2FAReply.ProtoReflect.Descriptor instead.
 func (*Setup2FAReply) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{67}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *Setup2FAReply) GetSecret() string {
@@ -4291,7 +5275,7 @@ type Enable2FARequest struct {
 
 func (x *Enable2FARequest) Reset() {
 	*x = Enable2FARequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[68]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4303,7 +5287,7 @@ func (x *Enable2FARequest) String() string {
 func (*Enable2FARequest) ProtoMessage() {}
 
 func (x *Enable2FARequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[68]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4316,7 +5300,7 @@ func (x *Enable2FARequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Enable2FARequest.ProtoReflect.Descriptor instead.
 func (*Enable2FARequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{68}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *Enable2FARequest) GetTotpCode() string {
@@ -4335,7 +5319,7 @@ type Disable2FARequest struct {
 
 func (x *Disable2FARequest) Reset() {
 	*x = Disable2FARequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[69]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4347,7 +5331,7 @@ func (x *Disable2FARequest) String() string {
 func (*Disable2FARequest) ProtoMessage() {}
 
 func (x *Disable2FARequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[69]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4360,7 +5344,7 @@ func (x *Disable2FARequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Disable2FARequest.ProtoReflect.Descriptor instead.
 func (*Disable2FARequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{69}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *Disable2FARequest) GetTotpCode() string {
@@ -4379,7 +5363,7 @@ type AdminResetUser2FARequest struct {
 
 func (x *AdminResetUser2FARequest) Reset() {
 	*x = AdminResetUser2FARequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[70]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4391,7 +5375,7 @@ func (x *AdminResetUser2FARequest) String() string {
 func (*AdminResetUser2FARequest) ProtoMessage() {}
 
 func (x *AdminResetUser2FARequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[70]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4404,7 +5388,7 @@ func (x *AdminResetUser2FARequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminResetUser2FARequest.ProtoReflect.Descriptor instead.
 func (*AdminResetUser2FARequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{70}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *AdminResetUser2FARequest) GetUserId() int64 {
@@ -4424,7 +5408,7 @@ type VerifyTOTPLoginRequest struct {
 
 func (x *VerifyTOTPLoginRequest) Reset() {
 	*x = VerifyTOTPLoginRequest{}
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[71]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4436,7 +5420,7 @@ func (x *VerifyTOTPLoginRequest) String() string {
 func (*VerifyTOTPLoginRequest) ProtoMessage() {}
 
 func (x *VerifyTOTPLoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_api_temperate_v1_temperate_proto_msgTypes[71]
+	mi := &file_api_temperate_v1_temperate_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4449,7 +5433,7 @@ func (x *VerifyTOTPLoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyTOTPLoginRequest.ProtoReflect.Descriptor instead.
 func (*VerifyTOTPLoginRequest) Descriptor() ([]byte, []int) {
-	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{71}
+	return file_api_temperate_v1_temperate_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *VerifyTOTPLoginRequest) GetPreAuthToken() string {
@@ -4495,7 +5479,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x10initial_password\x18\x03 \x01(\tR\x0finitialPassword\"g\n" +
 	"\x15ChangePasswordRequest\x12&\n" +
 	"\fold_password\x18\x01 \x01(\tB\x03\xe0A\x02R\voldPassword\x12&\n" +
-	"\fnew_password\x18\x02 \x01(\tB\x03\xe0A\x02R\vnewPassword\"\x82\x04\n" +
+	"\fnew_password\x18\x02 \x01(\tB\x03\xe0A\x02R\vnewPassword\"\xbf\x05\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12!\n" +
@@ -4515,7 +5499,11 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"theme_mode\x18\f \x01(\tR\tthemeMode\x12!\n" +
 	"\ftheme_config\x18\r \x01(\tR\vthemeConfig\x12!\n" +
 	"\fauth_sources\x18\x0e \x03(\tR\vauthSources\x12\x14\n" +
-	"\x05email\x18\x0f \x01(\tR\x05email\"\xd3\x02\n" +
+	"\x05email\x18\x0f \x01(\tR\x05email\x12K\n" +
+	"\x11organization_unit\x18\x10 \x01(\v2\x1e.temperate.v1.OrganizationUnitR\x10organizationUnit\x120\n" +
+	"\x14organization_unit_id\x18\x11 \x01(\x03R\x12organizationUnitId\x12<\n" +
+	"\vrole_scopes\x18\x12 \x03(\v2\x1b.temperate.v1.UserRoleScopeR\n" +
+	"roleScopes\"\xd3\x02\n" +
 	"\x04Role\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -4538,28 +5526,32 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xaf\x01\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xe1\x01\n" +
 	"\x11CreateUserRequest\x12\x1f\n" +
 	"\busername\x18\x01 \x01(\tB\x03\xe0A\x02R\busername\x12\x1f\n" +
 	"\bpassword\x18\x02 \x01(\tB\x03\xe0A\x02R\bpassword\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x1a\n" +
 	"\bdisabled\x18\x04 \x01(\bR\bdisabled\x12\x19\n" +
-	"\brole_ids\x18\x05 \x03(\x03R\aroleIds\"f\n" +
+	"\brole_ids\x18\x05 \x03(\x03R\aroleIds\x120\n" +
+	"\x14organization_unit_id\x18\x06 \x01(\x03R\x12organizationUnitId\"\xc9\x01\n" +
 	"\x10ListUsersRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x02 \x01(\x05R\tpageToken\x12\x16\n" +
-	"\x06search\x18\x03 \x01(\tR\x06search\"P\n" +
+	"\x06search\x18\x03 \x01(\tR\x06search\x120\n" +
+	"\x14organization_unit_id\x18\x04 \x01(\x03R\x12organizationUnitId\x12/\n" +
+	"\x13include_descendants\x18\x05 \x01(\bR\x12includeDescendants\"P\n" +
 	"\x0eListUsersReply\x12(\n" +
 	"\x05users\x18\x01 \x03(\v2\x12.temperate.v1.UserR\x05users\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"%\n" +
 	"\x0eGetUserRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\x82\x01\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xb4\x01\n" +
 	"\x11UpdateUserRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1a\n" +
 	"\bdisabled\x18\x03 \x01(\bR\bdisabled\x12\x19\n" +
-	"\brole_ids\x18\x04 \x03(\x03R\aroleIds\"\x84\x01\n" +
+	"\brole_ids\x18\x04 \x03(\x03R\aroleIds\x120\n" +
+	"\x14organization_unit_id\x18\x05 \x01(\x03R\x12organizationUnitId\"\x84\x01\n" +
 	"\x1dUpdateCurrentUserThemeRequest\x12!\n" +
 	"\ftheme_preset\x18\x01 \x01(\tR\vthemePreset\x12\x1d\n" +
 	"\n" +
@@ -4573,7 +5565,35 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\"Q\n" +
 	"\x16AssignUserRolesRequest\x12\x1c\n" +
 	"\auser_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06userId\x12\x19\n" +
-	"\brole_ids\x18\x02 \x03(\x03R\aroleIds\"X\n" +
+	"\brole_ids\x18\x02 \x03(\x03R\aroleIds\"t\n" +
+	"\x1dAssignUserOrganizationRequest\x12\x1c\n" +
+	"\auser_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06userId\x125\n" +
+	"\x14organization_unit_id\x18\x02 \x01(\x03B\x03\xe0A\x02R\x12organizationUnitId\"\x9f\x03\n" +
+	"\rUserRoleScope\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\x12&\n" +
+	"\x04role\x18\x03 \x01(\v2\x12.temperate.v1.RoleR\x04role\x12\x17\n" +
+	"\arole_id\x18\x04 \x01(\x03R\x06roleId\x12K\n" +
+	"\x11organization_unit\x18\x05 \x01(\v2\x1e.temperate.v1.OrganizationUnitR\x10organizationUnit\x120\n" +
+	"\x14organization_unit_id\x18\x06 \x01(\x03R\x12organizationUnitId\x12/\n" +
+	"\x13include_descendants\x18\a \x01(\bR\x12includeDescendants\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x9a\x01\n" +
+	"\x12UserRoleScopeInput\x12\x1c\n" +
+	"\arole_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06roleId\x125\n" +
+	"\x14organization_unit_id\x18\x02 \x01(\x03B\x03\xe0A\x02R\x12organizationUnitId\x12/\n" +
+	"\x13include_descendants\x18\x03 \x01(\bR\x12includeDescendants\"9\n" +
+	"\x19ListUserRoleScopesRequest\x12\x1c\n" +
+	"\auser_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06userId\"W\n" +
+	"\x17ListUserRoleScopesReply\x12<\n" +
+	"\vrole_scopes\x18\x01 \x03(\v2\x1b.temperate.v1.UserRoleScopeR\n" +
+	"roleScopes\"{\n" +
+	"\x18SetUserRoleScopesRequest\x12\x1c\n" +
+	"\auser_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06userId\x12A\n" +
+	"\vrole_scopes\x18\x02 \x03(\v2 .temperate.v1.UserRoleScopeInputR\n" +
+	"roleScopes\"X\n" +
 	"\x1bDeleteUserAuthSourceRequest\x12\x1c\n" +
 	"\auser_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06userId\x12\x1b\n" +
 	"\x06source\x18\x02 \x01(\tB\x03\xe0A\x02R\x06source\"\xa3\x01\n" +
@@ -4690,6 +5710,57 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"/\n" +
 	"\x18DeleteSSOProviderRequest\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xad\x03\n" +
+	"\x10OrganizationUnit\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\tparent_id\x18\x02 \x01(\x03R\bparentId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
+	"\x04code\x18\x04 \x01(\tR\x04code\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\x06 \x01(\x05R\tsortOrder\x12\x1a\n" +
+	"\bdisabled\x18\a \x01(\bR\bdisabled\x12\x16\n" +
+	"\x06system\x18\b \x01(\bR\x06system\x12:\n" +
+	"\bchildren\x18\t \x03(\v2\x1e.temperate.v1.OrganizationUnitR\bchildren\x12\x1d\n" +
+	"\n" +
+	"user_count\x18\n" +
+	" \x01(\x05R\tuserCount\x129\n" +
+	"\n" +
+	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xc6\x01\n" +
+	"\x1dCreateOrganizationUnitRequest\x12\x1b\n" +
+	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x12\x17\n" +
+	"\x04name\x18\x02 \x01(\tB\x03\xe0A\x02R\x04name\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\x05 \x01(\x05R\tsortOrder\x12\x1a\n" +
+	"\bdisabled\x18\x06 \x01(\bR\bdisabled\"\xba\x01\n" +
+	"\x1cListOrganizationUnitsRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\x05R\tpageToken\x12\x16\n" +
+	"\x06search\x18\x03 \x01(\tR\x06search\x12\x1b\n" +
+	"\tparent_id\x18\x04 \x01(\x03R\bparentId\x12)\n" +
+	"\x10include_disabled\x18\x05 \x01(\bR\x0fincludeDisabled\"x\n" +
+	"\x1aListOrganizationUnitsReply\x12D\n" +
+	"\rorganizations\x18\x01 \x03(\v2\x1e.temperate.v1.OrganizationUnitR\rorganizations\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"a\n" +
+	"\x19ListOrganizationTreeReply\x12D\n" +
+	"\rorganizations\x18\x01 \x03(\v2\x1e.temperate.v1.OrganizationUnitR\rorganizations\"1\n" +
+	"\x1aGetOrganizationUnitRequest\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xd6\x01\n" +
+	"\x1dUpdateOrganizationUnitRequest\x12\x13\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\x12\x1b\n" +
+	"\tparent_id\x18\x02 \x01(\x03R\bparentId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x12\n" +
+	"\x04code\x18\x04 \x01(\tR\x04code\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1d\n" +
+	"\n" +
+	"sort_order\x18\x06 \x01(\x05R\tsortOrder\x12\x1a\n" +
+	"\bdisabled\x18\a \x01(\bR\bdisabled\"4\n" +
+	"\x1dDeleteOrganizationUnitRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"=\n" +
 	"\x1aGenerateSAMLKeyPairRequest\x12\x1f\n" +
 	"\vcommon_name\x18\x01 \x01(\tR\n" +
@@ -4817,7 +5888,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x06userId\"e\n" +
 	"\x16VerifyTOTPLoginRequest\x12)\n" +
 	"\x0epre_auth_token\x18\x01 \x01(\tB\x03\xe0A\x02R\fpreAuthToken\x12 \n" +
-	"\ttotp_code\x18\x02 \x01(\tB\x03\xe0A\x02R\btotpCode2\xbc-\n" +
+	"\ttotp_code\x18\x02 \x01(\tB\x03\xe0A\x02R\btotpCode2\x907\n" +
 	"\x10TemperateService\x12S\n" +
 	"\x06Health\x12\x16.google.protobuf.Empty\x1a .temperate.v1.GetMessageResponse\"\x0f\x82\xd3\xe4\x93\x02\t\x12\a/health\x12X\n" +
 	"\x05Login\x12\x1a.temperate.v1.LoginRequest\x1a\x18.temperate.v1.LoginReply\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/v1/auth/login\x12\\\n" +
@@ -4835,7 +5906,10 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\n" +
 	"DeleteUser\x12\x1f.temperate.v1.DeleteUserRequest\x1a\x16.google.protobuf.Empty\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/users/{id}\x12\x90\x01\n" +
 	"\x11ResetUserPassword\x12&.temperate.v1.ResetUserPasswordRequest\x1a$.temperate.v1.ResetUserPasswordReply\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/users/{user_id}/reset-password\x12q\n" +
-	"\x0fAssignUserRoles\x12$.temperate.v1.AssignUserRolesRequest\x1a\x12.temperate.v1.User\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/v1/users/{user_id}/roles\x12\x88\x01\n" +
+	"\x0fAssignUserRoles\x12$.temperate.v1.AssignUserRolesRequest\x1a\x12.temperate.v1.User\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/v1/users/{user_id}/roles\x12\x86\x01\n" +
+	"\x16AssignUserOrganization\x12+.temperate.v1.AssignUserOrganizationRequest\x1a\x12.temperate.v1.User\"+\x82\xd3\xe4\x93\x02%:\x01*\x1a /v1/users/{user_id}/organization\x12\x8d\x01\n" +
+	"\x12ListUserRoleScopes\x12'.temperate.v1.ListUserRoleScopesRequest\x1a%.temperate.v1.ListUserRoleScopesReply\"'\x82\xd3\xe4\x93\x02!\x12\x1f/v1/users/{user_id}/role-scopes\x12\x8e\x01\n" +
+	"\x11SetUserRoleScopes\x12&.temperate.v1.SetUserRoleScopesRequest\x1a%.temperate.v1.ListUserRoleScopesReply\"*\x82\xd3\xe4\x93\x02$:\x01*\x1a\x1f/v1/users/{user_id}/role-scopes\x12\x88\x01\n" +
 	"\x14DeleteUserAuthSource\x12).temperate.v1.DeleteUserAuthSourceRequest\x1a\x12.temperate.v1.User\"1\x82\xd3\xe4\x93\x02+*)/v1/users/{user_id}/auth-sources/{source}\x12W\n" +
 	"\n" +
 	"CreateRole\x12\x1f.temperate.v1.CreateRoleRequest\x1a\x12.temperate.v1.Role\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/roles\x12\\\n" +
@@ -4858,7 +5932,13 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x11CreateSSOProvider\x12&.temperate.v1.CreateSSOProviderRequest\x1a\x19.temperate.v1.SSOProvider\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/sso/providers\x12y\n" +
 	"\x11UpdateSSOProvider\x12&.temperate.v1.UpdateSSOProviderRequest\x1a\x19.temperate.v1.SSOProvider\"!\x82\xd3\xe4\x93\x02\x1b:\x01*2\x16/v1/sso/providers/{id}\x12~\n" +
 	"\x0fTestSSOProvider\x12$.temperate.v1.TestSSOProviderRequest\x1a\".temperate.v1.TestSSOProviderReply\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/sso/providers/test\x12s\n" +
-	"\x11DeleteSSOProvider\x12&.temperate.v1.DeleteSSOProviderRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/v1/sso/providers/{id}\x12\x88\x01\n" +
+	"\x11DeleteSSOProvider\x12&.temperate.v1.DeleteSSOProviderRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/v1/sso/providers/{id}\x12\x83\x01\n" +
+	"\x16CreateOrganizationUnit\x12+.temperate.v1.CreateOrganizationUnitRequest\x1a\x1e.temperate.v1.OrganizationUnit\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/organizations\x12\x88\x01\n" +
+	"\x15ListOrganizationUnits\x12*.temperate.v1.ListOrganizationUnitsRequest\x1a(.temperate.v1.ListOrganizationUnitsReply\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/organizations\x12\x8b\x01\n" +
+	"\x14ListOrganizationTree\x12*.temperate.v1.ListOrganizationUnitsRequest\x1a'.temperate.v1.ListOrganizationTreeReply\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/organizations/tree\x12\x7f\n" +
+	"\x13GetOrganizationUnit\x12(.temperate.v1.GetOrganizationUnitRequest\x1a\x1e.temperate.v1.OrganizationUnit\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/v1/organizations/{id}\x12\x88\x01\n" +
+	"\x16UpdateOrganizationUnit\x12+.temperate.v1.UpdateOrganizationUnitRequest\x1a\x1e.temperate.v1.OrganizationUnit\"!\x82\xd3\xe4\x93\x02\x1b:\x01*2\x16/v1/organizations/{id}\x12}\n" +
+	"\x16DeleteOrganizationUnit\x12+.temperate.v1.DeleteOrganizationUnitRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/v1/organizations/{id}\x12\x88\x01\n" +
 	"\x13GenerateSAMLKeyPair\x12(.temperate.v1.GenerateSAMLKeyPairRequest\x1a&.temperate.v1.GenerateSAMLKeyPairReply\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/sso/saml/keypair\x12h\n" +
 	"\fListSessions\x12!.temperate.v1.ListSessionsRequest\x1a\x1f.temperate.v1.ListSessionsReply\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/sessions\x12g\n" +
 	"\vKickSession\x12 .temperate.v1.KickSessionRequest\x1a\x16.google.protobuf.Empty\"\x1e\x82\xd3\xe4\x93\x02\x18\"\x16/v1/sessions/{id}/kick\x12m\n" +
@@ -4891,7 +5971,7 @@ func file_api_temperate_v1_temperate_proto_rawDescGZIP() []byte {
 	return file_api_temperate_v1_temperate_proto_rawDescData
 }
 
-var file_api_temperate_v1_temperate_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
+var file_api_temperate_v1_temperate_proto_msgTypes = make([]protoimpl.MessageInfo, 90)
 var file_api_temperate_v1_temperate_proto_goTypes = []any{
 	(*GetMessageResponse)(nil),                   // 0: temperate.v1.GetMessageResponse
 	(*LoginRequest)(nil),                         // 1: temperate.v1.LoginRequest
@@ -4913,206 +5993,251 @@ var file_api_temperate_v1_temperate_proto_goTypes = []any{
 	(*ResetUserPasswordRequest)(nil),             // 17: temperate.v1.ResetUserPasswordRequest
 	(*ResetUserPasswordReply)(nil),               // 18: temperate.v1.ResetUserPasswordReply
 	(*AssignUserRolesRequest)(nil),               // 19: temperate.v1.AssignUserRolesRequest
-	(*DeleteUserAuthSourceRequest)(nil),          // 20: temperate.v1.DeleteUserAuthSourceRequest
-	(*CreateRoleRequest)(nil),                    // 21: temperate.v1.CreateRoleRequest
-	(*ListRolesRequest)(nil),                     // 22: temperate.v1.ListRolesRequest
-	(*ListRolesReply)(nil),                       // 23: temperate.v1.ListRolesReply
-	(*GetRoleRequest)(nil),                       // 24: temperate.v1.GetRoleRequest
-	(*UpdateRoleRequest)(nil),                    // 25: temperate.v1.UpdateRoleRequest
-	(*DeleteRoleRequest)(nil),                    // 26: temperate.v1.DeleteRoleRequest
-	(*AssignRolePermissionsRequest)(nil),         // 27: temperate.v1.AssignRolePermissionsRequest
-	(*SetRoleInheritancesRequest)(nil),           // 28: temperate.v1.SetRoleInheritancesRequest
-	(*CreatePermissionRequest)(nil),              // 29: temperate.v1.CreatePermissionRequest
-	(*ListPermissionsRequest)(nil),               // 30: temperate.v1.ListPermissionsRequest
-	(*ListPermissionsReply)(nil),                 // 31: temperate.v1.ListPermissionsReply
-	(*PermissionAction)(nil),                     // 32: temperate.v1.PermissionAction
-	(*ListPermissionActionsReply)(nil),           // 33: temperate.v1.ListPermissionActionsReply
-	(*UpdatePermissionRequest)(nil),              // 34: temperate.v1.UpdatePermissionRequest
-	(*DeletePermissionRequest)(nil),              // 35: temperate.v1.DeletePermissionRequest
-	(*SSOProvider)(nil),                          // 36: temperate.v1.SSOProvider
-	(*SSOProviderBrief)(nil),                     // 37: temperate.v1.SSOProviderBrief
-	(*ListSSOProvidersPublicReply)(nil),          // 38: temperate.v1.ListSSOProvidersPublicReply
-	(*ListSSOProvidersRequest)(nil),              // 39: temperate.v1.ListSSOProvidersRequest
-	(*ListSSOProvidersReply)(nil),                // 40: temperate.v1.ListSSOProvidersReply
-	(*TestSSOProviderRequest)(nil),               // 41: temperate.v1.TestSSOProviderRequest
-	(*TestSSOProviderReply)(nil),                 // 42: temperate.v1.TestSSOProviderReply
-	(*GetSSOProviderRequest)(nil),                // 43: temperate.v1.GetSSOProviderRequest
-	(*CreateSSOProviderRequest)(nil),             // 44: temperate.v1.CreateSSOProviderRequest
-	(*UpdateSSOProviderRequest)(nil),             // 45: temperate.v1.UpdateSSOProviderRequest
-	(*DeleteSSOProviderRequest)(nil),             // 46: temperate.v1.DeleteSSOProviderRequest
-	(*GenerateSAMLKeyPairRequest)(nil),           // 47: temperate.v1.GenerateSAMLKeyPairRequest
-	(*GenerateSAMLKeyPairReply)(nil),             // 48: temperate.v1.GenerateSAMLKeyPairReply
-	(*UserSession)(nil),                          // 49: temperate.v1.UserSession
-	(*ListSessionsRequest)(nil),                  // 50: temperate.v1.ListSessionsRequest
-	(*ListSessionsReply)(nil),                    // 51: temperate.v1.ListSessionsReply
-	(*KickSessionRequest)(nil),                   // 52: temperate.v1.KickSessionRequest
-	(*AuditLog)(nil),                             // 53: temperate.v1.AuditLog
-	(*ListAuditLogsRequest)(nil),                 // 54: temperate.v1.ListAuditLogsRequest
-	(*ListAuditLogsReply)(nil),                   // 55: temperate.v1.ListAuditLogsReply
-	(*SystemSettingsReply)(nil),                  // 56: temperate.v1.SystemSettingsReply
-	(*UpdateSystemSettingsRequest)(nil),          // 57: temperate.v1.UpdateSystemSettingsRequest
-	(*ServiceAccount)(nil),                       // 58: temperate.v1.ServiceAccount
-	(*CreateServiceAccountRequest)(nil),          // 59: temperate.v1.CreateServiceAccountRequest
-	(*ListServiceAccountsRequest)(nil),           // 60: temperate.v1.ListServiceAccountsRequest
-	(*ListServiceAccountsReply)(nil),             // 61: temperate.v1.ListServiceAccountsReply
-	(*GetServiceAccountRequest)(nil),             // 62: temperate.v1.GetServiceAccountRequest
-	(*UpdateServiceAccountRequest)(nil),          // 63: temperate.v1.UpdateServiceAccountRequest
-	(*DeleteServiceAccountRequest)(nil),          // 64: temperate.v1.DeleteServiceAccountRequest
-	(*RegenerateServiceAccountTokenRequest)(nil), // 65: temperate.v1.RegenerateServiceAccountTokenRequest
-	(*ServiceAccountTokenReply)(nil),             // 66: temperate.v1.ServiceAccountTokenReply
-	(*Setup2FAReply)(nil),                        // 67: temperate.v1.Setup2FAReply
-	(*Enable2FARequest)(nil),                     // 68: temperate.v1.Enable2FARequest
-	(*Disable2FARequest)(nil),                    // 69: temperate.v1.Disable2FARequest
-	(*AdminResetUser2FARequest)(nil),             // 70: temperate.v1.AdminResetUser2FARequest
-	(*VerifyTOTPLoginRequest)(nil),               // 71: temperate.v1.VerifyTOTPLoginRequest
-	nil,                                          // 72: temperate.v1.SSOProvider.ConfigEntry
-	nil,                                          // 73: temperate.v1.TestSSOProviderRequest.ConfigEntry
-	nil,                                          // 74: temperate.v1.CreateSSOProviderRequest.ConfigEntry
-	nil,                                          // 75: temperate.v1.UpdateSSOProviderRequest.ConfigEntry
-	(*timestamppb.Timestamp)(nil),                // 76: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                        // 77: google.protobuf.Empty
+	(*AssignUserOrganizationRequest)(nil),        // 20: temperate.v1.AssignUserOrganizationRequest
+	(*UserRoleScope)(nil),                        // 21: temperate.v1.UserRoleScope
+	(*UserRoleScopeInput)(nil),                   // 22: temperate.v1.UserRoleScopeInput
+	(*ListUserRoleScopesRequest)(nil),            // 23: temperate.v1.ListUserRoleScopesRequest
+	(*ListUserRoleScopesReply)(nil),              // 24: temperate.v1.ListUserRoleScopesReply
+	(*SetUserRoleScopesRequest)(nil),             // 25: temperate.v1.SetUserRoleScopesRequest
+	(*DeleteUserAuthSourceRequest)(nil),          // 26: temperate.v1.DeleteUserAuthSourceRequest
+	(*CreateRoleRequest)(nil),                    // 27: temperate.v1.CreateRoleRequest
+	(*ListRolesRequest)(nil),                     // 28: temperate.v1.ListRolesRequest
+	(*ListRolesReply)(nil),                       // 29: temperate.v1.ListRolesReply
+	(*GetRoleRequest)(nil),                       // 30: temperate.v1.GetRoleRequest
+	(*UpdateRoleRequest)(nil),                    // 31: temperate.v1.UpdateRoleRequest
+	(*DeleteRoleRequest)(nil),                    // 32: temperate.v1.DeleteRoleRequest
+	(*AssignRolePermissionsRequest)(nil),         // 33: temperate.v1.AssignRolePermissionsRequest
+	(*SetRoleInheritancesRequest)(nil),           // 34: temperate.v1.SetRoleInheritancesRequest
+	(*CreatePermissionRequest)(nil),              // 35: temperate.v1.CreatePermissionRequest
+	(*ListPermissionsRequest)(nil),               // 36: temperate.v1.ListPermissionsRequest
+	(*ListPermissionsReply)(nil),                 // 37: temperate.v1.ListPermissionsReply
+	(*PermissionAction)(nil),                     // 38: temperate.v1.PermissionAction
+	(*ListPermissionActionsReply)(nil),           // 39: temperate.v1.ListPermissionActionsReply
+	(*UpdatePermissionRequest)(nil),              // 40: temperate.v1.UpdatePermissionRequest
+	(*DeletePermissionRequest)(nil),              // 41: temperate.v1.DeletePermissionRequest
+	(*SSOProvider)(nil),                          // 42: temperate.v1.SSOProvider
+	(*SSOProviderBrief)(nil),                     // 43: temperate.v1.SSOProviderBrief
+	(*ListSSOProvidersPublicReply)(nil),          // 44: temperate.v1.ListSSOProvidersPublicReply
+	(*ListSSOProvidersRequest)(nil),              // 45: temperate.v1.ListSSOProvidersRequest
+	(*ListSSOProvidersReply)(nil),                // 46: temperate.v1.ListSSOProvidersReply
+	(*TestSSOProviderRequest)(nil),               // 47: temperate.v1.TestSSOProviderRequest
+	(*TestSSOProviderReply)(nil),                 // 48: temperate.v1.TestSSOProviderReply
+	(*GetSSOProviderRequest)(nil),                // 49: temperate.v1.GetSSOProviderRequest
+	(*CreateSSOProviderRequest)(nil),             // 50: temperate.v1.CreateSSOProviderRequest
+	(*UpdateSSOProviderRequest)(nil),             // 51: temperate.v1.UpdateSSOProviderRequest
+	(*DeleteSSOProviderRequest)(nil),             // 52: temperate.v1.DeleteSSOProviderRequest
+	(*OrganizationUnit)(nil),                     // 53: temperate.v1.OrganizationUnit
+	(*CreateOrganizationUnitRequest)(nil),        // 54: temperate.v1.CreateOrganizationUnitRequest
+	(*ListOrganizationUnitsRequest)(nil),         // 55: temperate.v1.ListOrganizationUnitsRequest
+	(*ListOrganizationUnitsReply)(nil),           // 56: temperate.v1.ListOrganizationUnitsReply
+	(*ListOrganizationTreeReply)(nil),            // 57: temperate.v1.ListOrganizationTreeReply
+	(*GetOrganizationUnitRequest)(nil),           // 58: temperate.v1.GetOrganizationUnitRequest
+	(*UpdateOrganizationUnitRequest)(nil),        // 59: temperate.v1.UpdateOrganizationUnitRequest
+	(*DeleteOrganizationUnitRequest)(nil),        // 60: temperate.v1.DeleteOrganizationUnitRequest
+	(*GenerateSAMLKeyPairRequest)(nil),           // 61: temperate.v1.GenerateSAMLKeyPairRequest
+	(*GenerateSAMLKeyPairReply)(nil),             // 62: temperate.v1.GenerateSAMLKeyPairReply
+	(*UserSession)(nil),                          // 63: temperate.v1.UserSession
+	(*ListSessionsRequest)(nil),                  // 64: temperate.v1.ListSessionsRequest
+	(*ListSessionsReply)(nil),                    // 65: temperate.v1.ListSessionsReply
+	(*KickSessionRequest)(nil),                   // 66: temperate.v1.KickSessionRequest
+	(*AuditLog)(nil),                             // 67: temperate.v1.AuditLog
+	(*ListAuditLogsRequest)(nil),                 // 68: temperate.v1.ListAuditLogsRequest
+	(*ListAuditLogsReply)(nil),                   // 69: temperate.v1.ListAuditLogsReply
+	(*SystemSettingsReply)(nil),                  // 70: temperate.v1.SystemSettingsReply
+	(*UpdateSystemSettingsRequest)(nil),          // 71: temperate.v1.UpdateSystemSettingsRequest
+	(*ServiceAccount)(nil),                       // 72: temperate.v1.ServiceAccount
+	(*CreateServiceAccountRequest)(nil),          // 73: temperate.v1.CreateServiceAccountRequest
+	(*ListServiceAccountsRequest)(nil),           // 74: temperate.v1.ListServiceAccountsRequest
+	(*ListServiceAccountsReply)(nil),             // 75: temperate.v1.ListServiceAccountsReply
+	(*GetServiceAccountRequest)(nil),             // 76: temperate.v1.GetServiceAccountRequest
+	(*UpdateServiceAccountRequest)(nil),          // 77: temperate.v1.UpdateServiceAccountRequest
+	(*DeleteServiceAccountRequest)(nil),          // 78: temperate.v1.DeleteServiceAccountRequest
+	(*RegenerateServiceAccountTokenRequest)(nil), // 79: temperate.v1.RegenerateServiceAccountTokenRequest
+	(*ServiceAccountTokenReply)(nil),             // 80: temperate.v1.ServiceAccountTokenReply
+	(*Setup2FAReply)(nil),                        // 81: temperate.v1.Setup2FAReply
+	(*Enable2FARequest)(nil),                     // 82: temperate.v1.Enable2FARequest
+	(*Disable2FARequest)(nil),                    // 83: temperate.v1.Disable2FARequest
+	(*AdminResetUser2FARequest)(nil),             // 84: temperate.v1.AdminResetUser2FARequest
+	(*VerifyTOTPLoginRequest)(nil),               // 85: temperate.v1.VerifyTOTPLoginRequest
+	nil,                                          // 86: temperate.v1.SSOProvider.ConfigEntry
+	nil,                                          // 87: temperate.v1.TestSSOProviderRequest.ConfigEntry
+	nil,                                          // 88: temperate.v1.CreateSSOProviderRequest.ConfigEntry
+	nil,                                          // 89: temperate.v1.UpdateSSOProviderRequest.ConfigEntry
+	(*timestamppb.Timestamp)(nil),                // 90: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                        // 91: google.protobuf.Empty
 }
 var file_api_temperate_v1_temperate_proto_depIdxs = []int32{
-	7,  // 0: temperate.v1.LoginReply.user:type_name -> temperate.v1.User
-	8,  // 1: temperate.v1.User.roles:type_name -> temperate.v1.Role
-	76, // 2: temperate.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	76, // 3: temperate.v1.User.updated_at:type_name -> google.protobuf.Timestamp
-	9,  // 4: temperate.v1.Role.permissions:type_name -> temperate.v1.Permission
-	8,  // 5: temperate.v1.Role.inherited_roles:type_name -> temperate.v1.Role
-	76, // 6: temperate.v1.Role.created_at:type_name -> google.protobuf.Timestamp
-	76, // 7: temperate.v1.Role.updated_at:type_name -> google.protobuf.Timestamp
-	76, // 8: temperate.v1.Permission.created_at:type_name -> google.protobuf.Timestamp
-	76, // 9: temperate.v1.Permission.updated_at:type_name -> google.protobuf.Timestamp
-	7,  // 10: temperate.v1.ListUsersReply.users:type_name -> temperate.v1.User
-	8,  // 11: temperate.v1.ListRolesReply.roles:type_name -> temperate.v1.Role
-	9,  // 12: temperate.v1.ListPermissionsReply.permissions:type_name -> temperate.v1.Permission
-	32, // 13: temperate.v1.ListPermissionActionsReply.actions:type_name -> temperate.v1.PermissionAction
-	72, // 14: temperate.v1.SSOProvider.config:type_name -> temperate.v1.SSOProvider.ConfigEntry
-	76, // 15: temperate.v1.SSOProvider.created_at:type_name -> google.protobuf.Timestamp
-	76, // 16: temperate.v1.SSOProvider.updated_at:type_name -> google.protobuf.Timestamp
-	37, // 17: temperate.v1.ListSSOProvidersPublicReply.providers:type_name -> temperate.v1.SSOProviderBrief
-	36, // 18: temperate.v1.ListSSOProvidersReply.providers:type_name -> temperate.v1.SSOProvider
-	73, // 19: temperate.v1.TestSSOProviderRequest.config:type_name -> temperate.v1.TestSSOProviderRequest.ConfigEntry
-	74, // 20: temperate.v1.CreateSSOProviderRequest.config:type_name -> temperate.v1.CreateSSOProviderRequest.ConfigEntry
-	75, // 21: temperate.v1.UpdateSSOProviderRequest.config:type_name -> temperate.v1.UpdateSSOProviderRequest.ConfigEntry
-	76, // 22: temperate.v1.UserSession.login_at:type_name -> google.protobuf.Timestamp
-	76, // 23: temperate.v1.UserSession.last_access_at:type_name -> google.protobuf.Timestamp
-	49, // 24: temperate.v1.ListSessionsReply.sessions:type_name -> temperate.v1.UserSession
-	76, // 25: temperate.v1.AuditLog.created_at:type_name -> google.protobuf.Timestamp
-	53, // 26: temperate.v1.ListAuditLogsReply.logs:type_name -> temperate.v1.AuditLog
-	8,  // 27: temperate.v1.ServiceAccount.roles:type_name -> temperate.v1.Role
-	76, // 28: temperate.v1.ServiceAccount.expires_at:type_name -> google.protobuf.Timestamp
-	76, // 29: temperate.v1.ServiceAccount.created_at:type_name -> google.protobuf.Timestamp
-	76, // 30: temperate.v1.ServiceAccount.updated_at:type_name -> google.protobuf.Timestamp
-	58, // 31: temperate.v1.ListServiceAccountsReply.service_accounts:type_name -> temperate.v1.ServiceAccount
-	58, // 32: temperate.v1.ServiceAccountTokenReply.service_account:type_name -> temperate.v1.ServiceAccount
-	77, // 33: temperate.v1.TemperateService.Health:input_type -> google.protobuf.Empty
-	1,  // 34: temperate.v1.TemperateService.Login:input_type -> temperate.v1.LoginRequest
-	3,  // 35: temperate.v1.TemperateService.Logout:input_type -> temperate.v1.LogoutRequest
-	77, // 36: temperate.v1.TemperateService.GetInitialPassword:input_type -> google.protobuf.Empty
-	6,  // 37: temperate.v1.TemperateService.ChangePassword:input_type -> temperate.v1.ChangePasswordRequest
-	77, // 38: temperate.v1.TemperateService.GetCurrentUser:input_type -> google.protobuf.Empty
-	15, // 39: temperate.v1.TemperateService.UpdateCurrentUserTheme:input_type -> temperate.v1.UpdateCurrentUserThemeRequest
-	10, // 40: temperate.v1.TemperateService.CreateUser:input_type -> temperate.v1.CreateUserRequest
-	11, // 41: temperate.v1.TemperateService.ListUsers:input_type -> temperate.v1.ListUsersRequest
-	13, // 42: temperate.v1.TemperateService.GetUser:input_type -> temperate.v1.GetUserRequest
-	14, // 43: temperate.v1.TemperateService.UpdateUser:input_type -> temperate.v1.UpdateUserRequest
-	16, // 44: temperate.v1.TemperateService.DeleteUser:input_type -> temperate.v1.DeleteUserRequest
-	17, // 45: temperate.v1.TemperateService.ResetUserPassword:input_type -> temperate.v1.ResetUserPasswordRequest
-	19, // 46: temperate.v1.TemperateService.AssignUserRoles:input_type -> temperate.v1.AssignUserRolesRequest
-	20, // 47: temperate.v1.TemperateService.DeleteUserAuthSource:input_type -> temperate.v1.DeleteUserAuthSourceRequest
-	21, // 48: temperate.v1.TemperateService.CreateRole:input_type -> temperate.v1.CreateRoleRequest
-	22, // 49: temperate.v1.TemperateService.ListRoles:input_type -> temperate.v1.ListRolesRequest
-	24, // 50: temperate.v1.TemperateService.GetRole:input_type -> temperate.v1.GetRoleRequest
-	25, // 51: temperate.v1.TemperateService.UpdateRole:input_type -> temperate.v1.UpdateRoleRequest
-	26, // 52: temperate.v1.TemperateService.DeleteRole:input_type -> temperate.v1.DeleteRoleRequest
-	27, // 53: temperate.v1.TemperateService.AssignRolePermissions:input_type -> temperate.v1.AssignRolePermissionsRequest
-	28, // 54: temperate.v1.TemperateService.SetRoleInheritances:input_type -> temperate.v1.SetRoleInheritancesRequest
-	29, // 55: temperate.v1.TemperateService.CreatePermission:input_type -> temperate.v1.CreatePermissionRequest
-	30, // 56: temperate.v1.TemperateService.ListPermissions:input_type -> temperate.v1.ListPermissionsRequest
-	77, // 57: temperate.v1.TemperateService.ListPermissionActions:input_type -> google.protobuf.Empty
-	34, // 58: temperate.v1.TemperateService.UpdatePermission:input_type -> temperate.v1.UpdatePermissionRequest
-	35, // 59: temperate.v1.TemperateService.DeletePermission:input_type -> temperate.v1.DeletePermissionRequest
-	77, // 60: temperate.v1.TemperateService.ListSSOProvidersPublic:input_type -> google.protobuf.Empty
-	39, // 61: temperate.v1.TemperateService.ListSSOProviders:input_type -> temperate.v1.ListSSOProvidersRequest
-	43, // 62: temperate.v1.TemperateService.GetSSOProvider:input_type -> temperate.v1.GetSSOProviderRequest
-	44, // 63: temperate.v1.TemperateService.CreateSSOProvider:input_type -> temperate.v1.CreateSSOProviderRequest
-	45, // 64: temperate.v1.TemperateService.UpdateSSOProvider:input_type -> temperate.v1.UpdateSSOProviderRequest
-	41, // 65: temperate.v1.TemperateService.TestSSOProvider:input_type -> temperate.v1.TestSSOProviderRequest
-	46, // 66: temperate.v1.TemperateService.DeleteSSOProvider:input_type -> temperate.v1.DeleteSSOProviderRequest
-	47, // 67: temperate.v1.TemperateService.GenerateSAMLKeyPair:input_type -> temperate.v1.GenerateSAMLKeyPairRequest
-	50, // 68: temperate.v1.TemperateService.ListSessions:input_type -> temperate.v1.ListSessionsRequest
-	52, // 69: temperate.v1.TemperateService.KickSession:input_type -> temperate.v1.KickSessionRequest
-	54, // 70: temperate.v1.TemperateService.ListAuditLogs:input_type -> temperate.v1.ListAuditLogsRequest
-	77, // 71: temperate.v1.TemperateService.GetSystemSettings:input_type -> google.protobuf.Empty
-	57, // 72: temperate.v1.TemperateService.UpdateSystemSettings:input_type -> temperate.v1.UpdateSystemSettingsRequest
-	59, // 73: temperate.v1.TemperateService.CreateServiceAccount:input_type -> temperate.v1.CreateServiceAccountRequest
-	60, // 74: temperate.v1.TemperateService.ListServiceAccounts:input_type -> temperate.v1.ListServiceAccountsRequest
-	62, // 75: temperate.v1.TemperateService.GetServiceAccount:input_type -> temperate.v1.GetServiceAccountRequest
-	63, // 76: temperate.v1.TemperateService.UpdateServiceAccount:input_type -> temperate.v1.UpdateServiceAccountRequest
-	64, // 77: temperate.v1.TemperateService.DeleteServiceAccount:input_type -> temperate.v1.DeleteServiceAccountRequest
-	65, // 78: temperate.v1.TemperateService.RegenerateServiceAccountToken:input_type -> temperate.v1.RegenerateServiceAccountTokenRequest
-	77, // 79: temperate.v1.TemperateService.Setup2FA:input_type -> google.protobuf.Empty
-	68, // 80: temperate.v1.TemperateService.Enable2FA:input_type -> temperate.v1.Enable2FARequest
-	69, // 81: temperate.v1.TemperateService.Disable2FA:input_type -> temperate.v1.Disable2FARequest
-	70, // 82: temperate.v1.TemperateService.AdminResetUser2FA:input_type -> temperate.v1.AdminResetUser2FARequest
-	71, // 83: temperate.v1.TemperateService.VerifyTOTPLogin:input_type -> temperate.v1.VerifyTOTPLoginRequest
-	0,  // 84: temperate.v1.TemperateService.Health:output_type -> temperate.v1.GetMessageResponse
-	2,  // 85: temperate.v1.TemperateService.Login:output_type -> temperate.v1.LoginReply
-	4,  // 86: temperate.v1.TemperateService.Logout:output_type -> temperate.v1.LogoutReply
-	5,  // 87: temperate.v1.TemperateService.GetInitialPassword:output_type -> temperate.v1.InitialPasswordReply
-	77, // 88: temperate.v1.TemperateService.ChangePassword:output_type -> google.protobuf.Empty
-	7,  // 89: temperate.v1.TemperateService.GetCurrentUser:output_type -> temperate.v1.User
-	7,  // 90: temperate.v1.TemperateService.UpdateCurrentUserTheme:output_type -> temperate.v1.User
-	7,  // 91: temperate.v1.TemperateService.CreateUser:output_type -> temperate.v1.User
-	12, // 92: temperate.v1.TemperateService.ListUsers:output_type -> temperate.v1.ListUsersReply
-	7,  // 93: temperate.v1.TemperateService.GetUser:output_type -> temperate.v1.User
-	7,  // 94: temperate.v1.TemperateService.UpdateUser:output_type -> temperate.v1.User
-	77, // 95: temperate.v1.TemperateService.DeleteUser:output_type -> google.protobuf.Empty
-	18, // 96: temperate.v1.TemperateService.ResetUserPassword:output_type -> temperate.v1.ResetUserPasswordReply
-	7,  // 97: temperate.v1.TemperateService.AssignUserRoles:output_type -> temperate.v1.User
-	7,  // 98: temperate.v1.TemperateService.DeleteUserAuthSource:output_type -> temperate.v1.User
-	8,  // 99: temperate.v1.TemperateService.CreateRole:output_type -> temperate.v1.Role
-	23, // 100: temperate.v1.TemperateService.ListRoles:output_type -> temperate.v1.ListRolesReply
-	8,  // 101: temperate.v1.TemperateService.GetRole:output_type -> temperate.v1.Role
-	8,  // 102: temperate.v1.TemperateService.UpdateRole:output_type -> temperate.v1.Role
-	77, // 103: temperate.v1.TemperateService.DeleteRole:output_type -> google.protobuf.Empty
-	8,  // 104: temperate.v1.TemperateService.AssignRolePermissions:output_type -> temperate.v1.Role
-	8,  // 105: temperate.v1.TemperateService.SetRoleInheritances:output_type -> temperate.v1.Role
-	9,  // 106: temperate.v1.TemperateService.CreatePermission:output_type -> temperate.v1.Permission
-	31, // 107: temperate.v1.TemperateService.ListPermissions:output_type -> temperate.v1.ListPermissionsReply
-	33, // 108: temperate.v1.TemperateService.ListPermissionActions:output_type -> temperate.v1.ListPermissionActionsReply
-	9,  // 109: temperate.v1.TemperateService.UpdatePermission:output_type -> temperate.v1.Permission
-	77, // 110: temperate.v1.TemperateService.DeletePermission:output_type -> google.protobuf.Empty
-	38, // 111: temperate.v1.TemperateService.ListSSOProvidersPublic:output_type -> temperate.v1.ListSSOProvidersPublicReply
-	40, // 112: temperate.v1.TemperateService.ListSSOProviders:output_type -> temperate.v1.ListSSOProvidersReply
-	36, // 113: temperate.v1.TemperateService.GetSSOProvider:output_type -> temperate.v1.SSOProvider
-	36, // 114: temperate.v1.TemperateService.CreateSSOProvider:output_type -> temperate.v1.SSOProvider
-	36, // 115: temperate.v1.TemperateService.UpdateSSOProvider:output_type -> temperate.v1.SSOProvider
-	42, // 116: temperate.v1.TemperateService.TestSSOProvider:output_type -> temperate.v1.TestSSOProviderReply
-	77, // 117: temperate.v1.TemperateService.DeleteSSOProvider:output_type -> google.protobuf.Empty
-	48, // 118: temperate.v1.TemperateService.GenerateSAMLKeyPair:output_type -> temperate.v1.GenerateSAMLKeyPairReply
-	51, // 119: temperate.v1.TemperateService.ListSessions:output_type -> temperate.v1.ListSessionsReply
-	77, // 120: temperate.v1.TemperateService.KickSession:output_type -> google.protobuf.Empty
-	55, // 121: temperate.v1.TemperateService.ListAuditLogs:output_type -> temperate.v1.ListAuditLogsReply
-	56, // 122: temperate.v1.TemperateService.GetSystemSettings:output_type -> temperate.v1.SystemSettingsReply
-	56, // 123: temperate.v1.TemperateService.UpdateSystemSettings:output_type -> temperate.v1.SystemSettingsReply
-	66, // 124: temperate.v1.TemperateService.CreateServiceAccount:output_type -> temperate.v1.ServiceAccountTokenReply
-	61, // 125: temperate.v1.TemperateService.ListServiceAccounts:output_type -> temperate.v1.ListServiceAccountsReply
-	58, // 126: temperate.v1.TemperateService.GetServiceAccount:output_type -> temperate.v1.ServiceAccount
-	58, // 127: temperate.v1.TemperateService.UpdateServiceAccount:output_type -> temperate.v1.ServiceAccount
-	77, // 128: temperate.v1.TemperateService.DeleteServiceAccount:output_type -> google.protobuf.Empty
-	66, // 129: temperate.v1.TemperateService.RegenerateServiceAccountToken:output_type -> temperate.v1.ServiceAccountTokenReply
-	67, // 130: temperate.v1.TemperateService.Setup2FA:output_type -> temperate.v1.Setup2FAReply
-	77, // 131: temperate.v1.TemperateService.Enable2FA:output_type -> google.protobuf.Empty
-	77, // 132: temperate.v1.TemperateService.Disable2FA:output_type -> google.protobuf.Empty
-	77, // 133: temperate.v1.TemperateService.AdminResetUser2FA:output_type -> google.protobuf.Empty
-	2,  // 134: temperate.v1.TemperateService.VerifyTOTPLogin:output_type -> temperate.v1.LoginReply
-	84, // [84:135] is the sub-list for method output_type
-	33, // [33:84] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	7,   // 0: temperate.v1.LoginReply.user:type_name -> temperate.v1.User
+	8,   // 1: temperate.v1.User.roles:type_name -> temperate.v1.Role
+	90,  // 2: temperate.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 3: temperate.v1.User.updated_at:type_name -> google.protobuf.Timestamp
+	53,  // 4: temperate.v1.User.organization_unit:type_name -> temperate.v1.OrganizationUnit
+	21,  // 5: temperate.v1.User.role_scopes:type_name -> temperate.v1.UserRoleScope
+	9,   // 6: temperate.v1.Role.permissions:type_name -> temperate.v1.Permission
+	8,   // 7: temperate.v1.Role.inherited_roles:type_name -> temperate.v1.Role
+	90,  // 8: temperate.v1.Role.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 9: temperate.v1.Role.updated_at:type_name -> google.protobuf.Timestamp
+	90,  // 10: temperate.v1.Permission.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 11: temperate.v1.Permission.updated_at:type_name -> google.protobuf.Timestamp
+	7,   // 12: temperate.v1.ListUsersReply.users:type_name -> temperate.v1.User
+	8,   // 13: temperate.v1.UserRoleScope.role:type_name -> temperate.v1.Role
+	53,  // 14: temperate.v1.UserRoleScope.organization_unit:type_name -> temperate.v1.OrganizationUnit
+	90,  // 15: temperate.v1.UserRoleScope.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 16: temperate.v1.UserRoleScope.updated_at:type_name -> google.protobuf.Timestamp
+	21,  // 17: temperate.v1.ListUserRoleScopesReply.role_scopes:type_name -> temperate.v1.UserRoleScope
+	22,  // 18: temperate.v1.SetUserRoleScopesRequest.role_scopes:type_name -> temperate.v1.UserRoleScopeInput
+	8,   // 19: temperate.v1.ListRolesReply.roles:type_name -> temperate.v1.Role
+	9,   // 20: temperate.v1.ListPermissionsReply.permissions:type_name -> temperate.v1.Permission
+	38,  // 21: temperate.v1.ListPermissionActionsReply.actions:type_name -> temperate.v1.PermissionAction
+	86,  // 22: temperate.v1.SSOProvider.config:type_name -> temperate.v1.SSOProvider.ConfigEntry
+	90,  // 23: temperate.v1.SSOProvider.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 24: temperate.v1.SSOProvider.updated_at:type_name -> google.protobuf.Timestamp
+	43,  // 25: temperate.v1.ListSSOProvidersPublicReply.providers:type_name -> temperate.v1.SSOProviderBrief
+	42,  // 26: temperate.v1.ListSSOProvidersReply.providers:type_name -> temperate.v1.SSOProvider
+	87,  // 27: temperate.v1.TestSSOProviderRequest.config:type_name -> temperate.v1.TestSSOProviderRequest.ConfigEntry
+	88,  // 28: temperate.v1.CreateSSOProviderRequest.config:type_name -> temperate.v1.CreateSSOProviderRequest.ConfigEntry
+	89,  // 29: temperate.v1.UpdateSSOProviderRequest.config:type_name -> temperate.v1.UpdateSSOProviderRequest.ConfigEntry
+	53,  // 30: temperate.v1.OrganizationUnit.children:type_name -> temperate.v1.OrganizationUnit
+	90,  // 31: temperate.v1.OrganizationUnit.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 32: temperate.v1.OrganizationUnit.updated_at:type_name -> google.protobuf.Timestamp
+	53,  // 33: temperate.v1.ListOrganizationUnitsReply.organizations:type_name -> temperate.v1.OrganizationUnit
+	53,  // 34: temperate.v1.ListOrganizationTreeReply.organizations:type_name -> temperate.v1.OrganizationUnit
+	90,  // 35: temperate.v1.UserSession.login_at:type_name -> google.protobuf.Timestamp
+	90,  // 36: temperate.v1.UserSession.last_access_at:type_name -> google.protobuf.Timestamp
+	63,  // 37: temperate.v1.ListSessionsReply.sessions:type_name -> temperate.v1.UserSession
+	90,  // 38: temperate.v1.AuditLog.created_at:type_name -> google.protobuf.Timestamp
+	67,  // 39: temperate.v1.ListAuditLogsReply.logs:type_name -> temperate.v1.AuditLog
+	8,   // 40: temperate.v1.ServiceAccount.roles:type_name -> temperate.v1.Role
+	90,  // 41: temperate.v1.ServiceAccount.expires_at:type_name -> google.protobuf.Timestamp
+	90,  // 42: temperate.v1.ServiceAccount.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 43: temperate.v1.ServiceAccount.updated_at:type_name -> google.protobuf.Timestamp
+	72,  // 44: temperate.v1.ListServiceAccountsReply.service_accounts:type_name -> temperate.v1.ServiceAccount
+	72,  // 45: temperate.v1.ServiceAccountTokenReply.service_account:type_name -> temperate.v1.ServiceAccount
+	91,  // 46: temperate.v1.TemperateService.Health:input_type -> google.protobuf.Empty
+	1,   // 47: temperate.v1.TemperateService.Login:input_type -> temperate.v1.LoginRequest
+	3,   // 48: temperate.v1.TemperateService.Logout:input_type -> temperate.v1.LogoutRequest
+	91,  // 49: temperate.v1.TemperateService.GetInitialPassword:input_type -> google.protobuf.Empty
+	6,   // 50: temperate.v1.TemperateService.ChangePassword:input_type -> temperate.v1.ChangePasswordRequest
+	91,  // 51: temperate.v1.TemperateService.GetCurrentUser:input_type -> google.protobuf.Empty
+	15,  // 52: temperate.v1.TemperateService.UpdateCurrentUserTheme:input_type -> temperate.v1.UpdateCurrentUserThemeRequest
+	10,  // 53: temperate.v1.TemperateService.CreateUser:input_type -> temperate.v1.CreateUserRequest
+	11,  // 54: temperate.v1.TemperateService.ListUsers:input_type -> temperate.v1.ListUsersRequest
+	13,  // 55: temperate.v1.TemperateService.GetUser:input_type -> temperate.v1.GetUserRequest
+	14,  // 56: temperate.v1.TemperateService.UpdateUser:input_type -> temperate.v1.UpdateUserRequest
+	16,  // 57: temperate.v1.TemperateService.DeleteUser:input_type -> temperate.v1.DeleteUserRequest
+	17,  // 58: temperate.v1.TemperateService.ResetUserPassword:input_type -> temperate.v1.ResetUserPasswordRequest
+	19,  // 59: temperate.v1.TemperateService.AssignUserRoles:input_type -> temperate.v1.AssignUserRolesRequest
+	20,  // 60: temperate.v1.TemperateService.AssignUserOrganization:input_type -> temperate.v1.AssignUserOrganizationRequest
+	23,  // 61: temperate.v1.TemperateService.ListUserRoleScopes:input_type -> temperate.v1.ListUserRoleScopesRequest
+	25,  // 62: temperate.v1.TemperateService.SetUserRoleScopes:input_type -> temperate.v1.SetUserRoleScopesRequest
+	26,  // 63: temperate.v1.TemperateService.DeleteUserAuthSource:input_type -> temperate.v1.DeleteUserAuthSourceRequest
+	27,  // 64: temperate.v1.TemperateService.CreateRole:input_type -> temperate.v1.CreateRoleRequest
+	28,  // 65: temperate.v1.TemperateService.ListRoles:input_type -> temperate.v1.ListRolesRequest
+	30,  // 66: temperate.v1.TemperateService.GetRole:input_type -> temperate.v1.GetRoleRequest
+	31,  // 67: temperate.v1.TemperateService.UpdateRole:input_type -> temperate.v1.UpdateRoleRequest
+	32,  // 68: temperate.v1.TemperateService.DeleteRole:input_type -> temperate.v1.DeleteRoleRequest
+	33,  // 69: temperate.v1.TemperateService.AssignRolePermissions:input_type -> temperate.v1.AssignRolePermissionsRequest
+	34,  // 70: temperate.v1.TemperateService.SetRoleInheritances:input_type -> temperate.v1.SetRoleInheritancesRequest
+	35,  // 71: temperate.v1.TemperateService.CreatePermission:input_type -> temperate.v1.CreatePermissionRequest
+	36,  // 72: temperate.v1.TemperateService.ListPermissions:input_type -> temperate.v1.ListPermissionsRequest
+	91,  // 73: temperate.v1.TemperateService.ListPermissionActions:input_type -> google.protobuf.Empty
+	40,  // 74: temperate.v1.TemperateService.UpdatePermission:input_type -> temperate.v1.UpdatePermissionRequest
+	41,  // 75: temperate.v1.TemperateService.DeletePermission:input_type -> temperate.v1.DeletePermissionRequest
+	91,  // 76: temperate.v1.TemperateService.ListSSOProvidersPublic:input_type -> google.protobuf.Empty
+	45,  // 77: temperate.v1.TemperateService.ListSSOProviders:input_type -> temperate.v1.ListSSOProvidersRequest
+	49,  // 78: temperate.v1.TemperateService.GetSSOProvider:input_type -> temperate.v1.GetSSOProviderRequest
+	50,  // 79: temperate.v1.TemperateService.CreateSSOProvider:input_type -> temperate.v1.CreateSSOProviderRequest
+	51,  // 80: temperate.v1.TemperateService.UpdateSSOProvider:input_type -> temperate.v1.UpdateSSOProviderRequest
+	47,  // 81: temperate.v1.TemperateService.TestSSOProvider:input_type -> temperate.v1.TestSSOProviderRequest
+	52,  // 82: temperate.v1.TemperateService.DeleteSSOProvider:input_type -> temperate.v1.DeleteSSOProviderRequest
+	54,  // 83: temperate.v1.TemperateService.CreateOrganizationUnit:input_type -> temperate.v1.CreateOrganizationUnitRequest
+	55,  // 84: temperate.v1.TemperateService.ListOrganizationUnits:input_type -> temperate.v1.ListOrganizationUnitsRequest
+	55,  // 85: temperate.v1.TemperateService.ListOrganizationTree:input_type -> temperate.v1.ListOrganizationUnitsRequest
+	58,  // 86: temperate.v1.TemperateService.GetOrganizationUnit:input_type -> temperate.v1.GetOrganizationUnitRequest
+	59,  // 87: temperate.v1.TemperateService.UpdateOrganizationUnit:input_type -> temperate.v1.UpdateOrganizationUnitRequest
+	60,  // 88: temperate.v1.TemperateService.DeleteOrganizationUnit:input_type -> temperate.v1.DeleteOrganizationUnitRequest
+	61,  // 89: temperate.v1.TemperateService.GenerateSAMLKeyPair:input_type -> temperate.v1.GenerateSAMLKeyPairRequest
+	64,  // 90: temperate.v1.TemperateService.ListSessions:input_type -> temperate.v1.ListSessionsRequest
+	66,  // 91: temperate.v1.TemperateService.KickSession:input_type -> temperate.v1.KickSessionRequest
+	68,  // 92: temperate.v1.TemperateService.ListAuditLogs:input_type -> temperate.v1.ListAuditLogsRequest
+	91,  // 93: temperate.v1.TemperateService.GetSystemSettings:input_type -> google.protobuf.Empty
+	71,  // 94: temperate.v1.TemperateService.UpdateSystemSettings:input_type -> temperate.v1.UpdateSystemSettingsRequest
+	73,  // 95: temperate.v1.TemperateService.CreateServiceAccount:input_type -> temperate.v1.CreateServiceAccountRequest
+	74,  // 96: temperate.v1.TemperateService.ListServiceAccounts:input_type -> temperate.v1.ListServiceAccountsRequest
+	76,  // 97: temperate.v1.TemperateService.GetServiceAccount:input_type -> temperate.v1.GetServiceAccountRequest
+	77,  // 98: temperate.v1.TemperateService.UpdateServiceAccount:input_type -> temperate.v1.UpdateServiceAccountRequest
+	78,  // 99: temperate.v1.TemperateService.DeleteServiceAccount:input_type -> temperate.v1.DeleteServiceAccountRequest
+	79,  // 100: temperate.v1.TemperateService.RegenerateServiceAccountToken:input_type -> temperate.v1.RegenerateServiceAccountTokenRequest
+	91,  // 101: temperate.v1.TemperateService.Setup2FA:input_type -> google.protobuf.Empty
+	82,  // 102: temperate.v1.TemperateService.Enable2FA:input_type -> temperate.v1.Enable2FARequest
+	83,  // 103: temperate.v1.TemperateService.Disable2FA:input_type -> temperate.v1.Disable2FARequest
+	84,  // 104: temperate.v1.TemperateService.AdminResetUser2FA:input_type -> temperate.v1.AdminResetUser2FARequest
+	85,  // 105: temperate.v1.TemperateService.VerifyTOTPLogin:input_type -> temperate.v1.VerifyTOTPLoginRequest
+	0,   // 106: temperate.v1.TemperateService.Health:output_type -> temperate.v1.GetMessageResponse
+	2,   // 107: temperate.v1.TemperateService.Login:output_type -> temperate.v1.LoginReply
+	4,   // 108: temperate.v1.TemperateService.Logout:output_type -> temperate.v1.LogoutReply
+	5,   // 109: temperate.v1.TemperateService.GetInitialPassword:output_type -> temperate.v1.InitialPasswordReply
+	91,  // 110: temperate.v1.TemperateService.ChangePassword:output_type -> google.protobuf.Empty
+	7,   // 111: temperate.v1.TemperateService.GetCurrentUser:output_type -> temperate.v1.User
+	7,   // 112: temperate.v1.TemperateService.UpdateCurrentUserTheme:output_type -> temperate.v1.User
+	7,   // 113: temperate.v1.TemperateService.CreateUser:output_type -> temperate.v1.User
+	12,  // 114: temperate.v1.TemperateService.ListUsers:output_type -> temperate.v1.ListUsersReply
+	7,   // 115: temperate.v1.TemperateService.GetUser:output_type -> temperate.v1.User
+	7,   // 116: temperate.v1.TemperateService.UpdateUser:output_type -> temperate.v1.User
+	91,  // 117: temperate.v1.TemperateService.DeleteUser:output_type -> google.protobuf.Empty
+	18,  // 118: temperate.v1.TemperateService.ResetUserPassword:output_type -> temperate.v1.ResetUserPasswordReply
+	7,   // 119: temperate.v1.TemperateService.AssignUserRoles:output_type -> temperate.v1.User
+	7,   // 120: temperate.v1.TemperateService.AssignUserOrganization:output_type -> temperate.v1.User
+	24,  // 121: temperate.v1.TemperateService.ListUserRoleScopes:output_type -> temperate.v1.ListUserRoleScopesReply
+	24,  // 122: temperate.v1.TemperateService.SetUserRoleScopes:output_type -> temperate.v1.ListUserRoleScopesReply
+	7,   // 123: temperate.v1.TemperateService.DeleteUserAuthSource:output_type -> temperate.v1.User
+	8,   // 124: temperate.v1.TemperateService.CreateRole:output_type -> temperate.v1.Role
+	29,  // 125: temperate.v1.TemperateService.ListRoles:output_type -> temperate.v1.ListRolesReply
+	8,   // 126: temperate.v1.TemperateService.GetRole:output_type -> temperate.v1.Role
+	8,   // 127: temperate.v1.TemperateService.UpdateRole:output_type -> temperate.v1.Role
+	91,  // 128: temperate.v1.TemperateService.DeleteRole:output_type -> google.protobuf.Empty
+	8,   // 129: temperate.v1.TemperateService.AssignRolePermissions:output_type -> temperate.v1.Role
+	8,   // 130: temperate.v1.TemperateService.SetRoleInheritances:output_type -> temperate.v1.Role
+	9,   // 131: temperate.v1.TemperateService.CreatePermission:output_type -> temperate.v1.Permission
+	37,  // 132: temperate.v1.TemperateService.ListPermissions:output_type -> temperate.v1.ListPermissionsReply
+	39,  // 133: temperate.v1.TemperateService.ListPermissionActions:output_type -> temperate.v1.ListPermissionActionsReply
+	9,   // 134: temperate.v1.TemperateService.UpdatePermission:output_type -> temperate.v1.Permission
+	91,  // 135: temperate.v1.TemperateService.DeletePermission:output_type -> google.protobuf.Empty
+	44,  // 136: temperate.v1.TemperateService.ListSSOProvidersPublic:output_type -> temperate.v1.ListSSOProvidersPublicReply
+	46,  // 137: temperate.v1.TemperateService.ListSSOProviders:output_type -> temperate.v1.ListSSOProvidersReply
+	42,  // 138: temperate.v1.TemperateService.GetSSOProvider:output_type -> temperate.v1.SSOProvider
+	42,  // 139: temperate.v1.TemperateService.CreateSSOProvider:output_type -> temperate.v1.SSOProvider
+	42,  // 140: temperate.v1.TemperateService.UpdateSSOProvider:output_type -> temperate.v1.SSOProvider
+	48,  // 141: temperate.v1.TemperateService.TestSSOProvider:output_type -> temperate.v1.TestSSOProviderReply
+	91,  // 142: temperate.v1.TemperateService.DeleteSSOProvider:output_type -> google.protobuf.Empty
+	53,  // 143: temperate.v1.TemperateService.CreateOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
+	56,  // 144: temperate.v1.TemperateService.ListOrganizationUnits:output_type -> temperate.v1.ListOrganizationUnitsReply
+	57,  // 145: temperate.v1.TemperateService.ListOrganizationTree:output_type -> temperate.v1.ListOrganizationTreeReply
+	53,  // 146: temperate.v1.TemperateService.GetOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
+	53,  // 147: temperate.v1.TemperateService.UpdateOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
+	91,  // 148: temperate.v1.TemperateService.DeleteOrganizationUnit:output_type -> google.protobuf.Empty
+	62,  // 149: temperate.v1.TemperateService.GenerateSAMLKeyPair:output_type -> temperate.v1.GenerateSAMLKeyPairReply
+	65,  // 150: temperate.v1.TemperateService.ListSessions:output_type -> temperate.v1.ListSessionsReply
+	91,  // 151: temperate.v1.TemperateService.KickSession:output_type -> google.protobuf.Empty
+	69,  // 152: temperate.v1.TemperateService.ListAuditLogs:output_type -> temperate.v1.ListAuditLogsReply
+	70,  // 153: temperate.v1.TemperateService.GetSystemSettings:output_type -> temperate.v1.SystemSettingsReply
+	70,  // 154: temperate.v1.TemperateService.UpdateSystemSettings:output_type -> temperate.v1.SystemSettingsReply
+	80,  // 155: temperate.v1.TemperateService.CreateServiceAccount:output_type -> temperate.v1.ServiceAccountTokenReply
+	75,  // 156: temperate.v1.TemperateService.ListServiceAccounts:output_type -> temperate.v1.ListServiceAccountsReply
+	72,  // 157: temperate.v1.TemperateService.GetServiceAccount:output_type -> temperate.v1.ServiceAccount
+	72,  // 158: temperate.v1.TemperateService.UpdateServiceAccount:output_type -> temperate.v1.ServiceAccount
+	91,  // 159: temperate.v1.TemperateService.DeleteServiceAccount:output_type -> google.protobuf.Empty
+	80,  // 160: temperate.v1.TemperateService.RegenerateServiceAccountToken:output_type -> temperate.v1.ServiceAccountTokenReply
+	81,  // 161: temperate.v1.TemperateService.Setup2FA:output_type -> temperate.v1.Setup2FAReply
+	91,  // 162: temperate.v1.TemperateService.Enable2FA:output_type -> google.protobuf.Empty
+	91,  // 163: temperate.v1.TemperateService.Disable2FA:output_type -> google.protobuf.Empty
+	91,  // 164: temperate.v1.TemperateService.AdminResetUser2FA:output_type -> google.protobuf.Empty
+	2,   // 165: temperate.v1.TemperateService.VerifyTOTPLogin:output_type -> temperate.v1.LoginReply
+	106, // [106:166] is the sub-list for method output_type
+	46,  // [46:106] is the sub-list for method input_type
+	46,  // [46:46] is the sub-list for extension type_name
+	46,  // [46:46] is the sub-list for extension extendee
+	0,   // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_api_temperate_v1_temperate_proto_init() }
@@ -5126,7 +6251,7 @@ func file_api_temperate_v1_temperate_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_temperate_v1_temperate_proto_rawDesc), len(file_api_temperate_v1_temperate_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   76,
+			NumMessages:   90,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

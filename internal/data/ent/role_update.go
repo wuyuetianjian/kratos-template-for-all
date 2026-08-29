@@ -16,6 +16,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/serviceaccount"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 )
 
 // RoleUpdate is the builder for updating Role entities.
@@ -115,6 +116,21 @@ func (_u *RoleUpdate) AddServiceAccounts(v ...*ServiceAccount) *RoleUpdate {
 	return _u.AddServiceAccountIDs(ids...)
 }
 
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (_u *RoleUpdate) AddRoleScopeIDs(ids ...int) *RoleUpdate {
+	_u.mutation.AddRoleScopeIDs(ids...)
+	return _u
+}
+
+// AddRoleScopes adds the "role_scopes" edges to the UserRoleScope entity.
+func (_u *RoleUpdate) AddRoleScopes(v ...*UserRoleScope) *RoleUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRoleScopeIDs(ids...)
+}
+
 // AddPermissionIDs adds the "permissions" edge to the Permission entity by IDs.
 func (_u *RoleUpdate) AddPermissionIDs(ids ...int) *RoleUpdate {
 	_u.mutation.AddPermissionIDs(ids...)
@@ -190,6 +206,27 @@ func (_u *RoleUpdate) RemoveServiceAccounts(v ...*ServiceAccount) *RoleUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveServiceAccountIDs(ids...)
+}
+
+// ClearRoleScopes clears all "role_scopes" edges to the UserRoleScope entity.
+func (_u *RoleUpdate) ClearRoleScopes() *RoleUpdate {
+	_u.mutation.ClearRoleScopes()
+	return _u
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to UserRoleScope entities by IDs.
+func (_u *RoleUpdate) RemoveRoleScopeIDs(ids ...int) *RoleUpdate {
+	_u.mutation.RemoveRoleScopeIDs(ids...)
+	return _u
+}
+
+// RemoveRoleScopes removes "role_scopes" edges to UserRoleScope entities.
+func (_u *RoleUpdate) RemoveRoleScopes(v ...*UserRoleScope) *RoleUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRoleScopeIDs(ids...)
 }
 
 // ClearPermissions clears all "permissions" edges to the Permission entity.
@@ -397,6 +434,51 @@ func (_u *RoleUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRoleScopesIDs(); len(nodes) > 0 && !_u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RoleScopesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.PermissionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -591,6 +673,21 @@ func (_u *RoleUpdateOne) AddServiceAccounts(v ...*ServiceAccount) *RoleUpdateOne
 	return _u.AddServiceAccountIDs(ids...)
 }
 
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (_u *RoleUpdateOne) AddRoleScopeIDs(ids ...int) *RoleUpdateOne {
+	_u.mutation.AddRoleScopeIDs(ids...)
+	return _u
+}
+
+// AddRoleScopes adds the "role_scopes" edges to the UserRoleScope entity.
+func (_u *RoleUpdateOne) AddRoleScopes(v ...*UserRoleScope) *RoleUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRoleScopeIDs(ids...)
+}
+
 // AddPermissionIDs adds the "permissions" edge to the Permission entity by IDs.
 func (_u *RoleUpdateOne) AddPermissionIDs(ids ...int) *RoleUpdateOne {
 	_u.mutation.AddPermissionIDs(ids...)
@@ -666,6 +763,27 @@ func (_u *RoleUpdateOne) RemoveServiceAccounts(v ...*ServiceAccount) *RoleUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveServiceAccountIDs(ids...)
+}
+
+// ClearRoleScopes clears all "role_scopes" edges to the UserRoleScope entity.
+func (_u *RoleUpdateOne) ClearRoleScopes() *RoleUpdateOne {
+	_u.mutation.ClearRoleScopes()
+	return _u
+}
+
+// RemoveRoleScopeIDs removes the "role_scopes" edge to UserRoleScope entities by IDs.
+func (_u *RoleUpdateOne) RemoveRoleScopeIDs(ids ...int) *RoleUpdateOne {
+	_u.mutation.RemoveRoleScopeIDs(ids...)
+	return _u
+}
+
+// RemoveRoleScopes removes "role_scopes" edges to UserRoleScope entities.
+func (_u *RoleUpdateOne) RemoveRoleScopes(v ...*UserRoleScope) *RoleUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRoleScopeIDs(ids...)
 }
 
 // ClearPermissions clears all "permissions" edges to the Permission entity.
@@ -896,6 +1014,51 @@ func (_u *RoleUpdateOne) sqlSave(ctx context.Context) (_node *Role, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(serviceaccount.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRoleScopesIDs(); len(nodes) > 0 && !_u.mutation.RoleScopesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RoleScopesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   role.RoleScopesTable,
+			Columns: []string{role.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

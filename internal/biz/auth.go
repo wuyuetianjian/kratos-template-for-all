@@ -15,26 +15,29 @@ import (
 )
 
 const (
-	adminUsername = "admin"
-	adminRoleName = "Admin"
+	adminUsername        = "admin"
+	adminRoleName        = "Admin"
+	rootOrganizationCode = "root"
 
 	PermissionActionAll   = "*"
 	PermissionActionRead  = "read"
 	PermissionActionWrite = "write"
 	PermissionActionGrant = "grant"
 
-	reasonUnauthorized     = "UNAUTHORIZED"
-	reasonForbidden        = "FORBIDDEN"
-	reasonUserDisabled     = "USER_DISABLED"
-	reasonInvalidArgument  = "INVALID_ARGUMENT"
-	reasonNotFound         = "NOT_FOUND"
-	reasonAlreadyExists    = "ALREADY_EXISTS"
-	reasonSystemProtected  = "SYSTEM_PROTECTED"
-	reasonInvalidHierarchy = "INVALID_ROLE_INHERITANCE"
+	reasonUnauthorized      = "UNAUTHORIZED"
+	reasonForbidden         = "FORBIDDEN"
+	reasonUserDisabled      = "USER_DISABLED"
+	reasonInvalidArgument   = "INVALID_ARGUMENT"
+	reasonNotFound          = "NOT_FOUND"
+	reasonAlreadyExists     = "ALREADY_EXISTS"
+	reasonSystemProtected   = "SYSTEM_PROTECTED"
+	reasonInvalidHierarchy  = "INVALID_ROLE_INHERITANCE"
+	reasonOrganizationInUse = "ORGANIZATION_IN_USE"
 )
 
 type AuthRepo interface {
 	BootstrapAdmin(context.Context, string) (*User, error)
+	BootstrapOrganization(context.Context) (*OrganizationUnit, error)
 	AdminInitialPasswordUsed(context.Context) (bool, error)
 	FindUserByUsername(context.Context, string) (*User, error)
 	FindUserByID(context.Context, int64) (*User, error)
@@ -52,11 +55,16 @@ type AuthRepo interface {
 	UpsertExternalUser(ctx context.Context, username, displayName, email, source string) (*User, error)
 	CreateUser(context.Context, *CreateUser) (*User, error)
 	ListUsers(context.Context, Page) ([]User, int, error)
+	ListUsersByOrganizations(context.Context, Page, []int64) ([]User, int, error)
 	UpdateUser(context.Context, *UpdateUser) (*User, error)
 	UpdateUserTheme(context.Context, *UpdateUserTheme) (*User, error)
 	ResetUserPassword(context.Context, int64, string) error
 	DeleteUser(context.Context, int64, int64) error
 	AssignUserRoles(context.Context, int64, []int64) (*User, error)
+	AssignUserOrganization(context.Context, int64, int64) (*User, error)
+	ListUserRoleScopes(context.Context, int64) ([]UserRoleScope, error)
+	SetUserRoleScopes(context.Context, int64, []SetUserRoleScope) ([]UserRoleScope, error)
+	AccessibleOrganizationIDs(context.Context, int64, string) ([]int64, bool, error)
 
 	CreateRole(context.Context, *CreateRole) (*Role, error)
 	ListRoles(context.Context, Page) ([]Role, int, error)
@@ -71,12 +79,21 @@ type AuthRepo interface {
 	GetPermission(context.Context, int64) (*Permission, error)
 	UpdatePermission(context.Context, *UpdatePermission) (*Permission, error)
 	DeletePermission(context.Context, int64) error
+
+	CreateOrganizationUnit(context.Context, *CreateOrganizationUnit) (*OrganizationUnit, error)
+	ListOrganizationUnits(context.Context, OrganizationUnitFilter, Page) ([]OrganizationUnit, int, error)
+	ListOrganizationTree(context.Context, OrganizationUnitFilter) ([]OrganizationUnit, error)
+	GetOrganizationUnit(context.Context, int64) (*OrganizationUnit, error)
+	UpdateOrganizationUnit(context.Context, *UpdateOrganizationUnit) (*OrganizationUnit, error)
+	DeleteOrganizationUnit(context.Context, int64) error
 }
 
 type Page struct {
-	Size   int
-	Token  int
-	Search string
+	Size               int
+	Token              int
+	Search             string
+	OrganizationUnitID int64
+	IncludeDescendants bool
 }
 
 type User struct {
@@ -95,6 +112,9 @@ type User struct {
 	ThemePreset         string
 	ThemeMode           string
 	ThemeConfig         string
+	OrganizationUnitID  int64
+	OrganizationUnit    *OrganizationUnit
+	RoleScopes          []UserRoleScope
 	Roles               []Role
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
@@ -128,19 +148,48 @@ type PermissionAction struct {
 	Description string
 }
 
-type CreateUser struct {
-	Username    string
-	Password    string
-	DisplayName string
+type OrganizationUnit struct {
+	ID          int64
+	ParentID    int64
+	Name        string
+	Code        string
+	Description string
+	SortOrder   int32
 	Disabled    bool
-	RoleIDs     []int64
+	System      bool
+	Children    []OrganizationUnit
+	UserCount   int32
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
+type UserRoleScope struct {
+	ID                 int64
+	UserID             int64
+	RoleID             int64
+	Role               *Role
+	OrganizationUnitID int64
+	OrganizationUnit   *OrganizationUnit
+	IncludeDescendants bool
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
+}
+
+type CreateUser struct {
+	Username           string
+	Password           string
+	DisplayName        string
+	Disabled           bool
+	RoleIDs            []int64
+	OrganizationUnitID int64
 }
 
 type UpdateUser struct {
-	ID          int64
-	DisplayName string
-	Disabled    bool
-	RoleIDs     []int64
+	ID                 int64
+	DisplayName        string
+	Disabled           bool
+	RoleIDs            []int64
+	OrganizationUnitID int64
 }
 
 type UpdateUserTheme struct {
@@ -173,6 +222,37 @@ type UpdatePermission struct {
 	ID          int64
 	Operation   string
 	Description string
+}
+
+type CreateOrganizationUnit struct {
+	ParentID    int64
+	Name        string
+	Code        string
+	Description string
+	SortOrder   int32
+	Disabled    bool
+}
+
+type UpdateOrganizationUnit struct {
+	ID          int64
+	ParentID    int64
+	Name        string
+	Code        string
+	Description string
+	SortOrder   int32
+	Disabled    bool
+}
+
+type OrganizationUnitFilter struct {
+	Search          string
+	ParentID        int64
+	IncludeDisabled bool
+}
+
+type SetUserRoleScope struct {
+	RoleID             int64
+	OrganizationUnitID int64
+	IncludeDescendants bool
 }
 
 type LoginResult struct {
@@ -250,6 +330,9 @@ func (uc *UseCase) BootstrapAdmin(ctx context.Context) error {
 	}
 	user, err := uc.authRepo.BootstrapAdmin(ctx, hash)
 	if err != nil {
+		return err
+	}
+	if _, err := uc.authRepo.BootstrapOrganization(ctx); err != nil {
 		return err
 	}
 	if !user.InitialPasswordUsed {
@@ -409,10 +492,23 @@ func (uc *UseCase) CreateUser(ctx context.Context, in *CreateUser) (*User, error
 }
 
 func (uc *UseCase) ListUsers(ctx context.Context, page Page) ([]User, int, error) {
+	auth, ok := AuthFromContext(ctx)
+	if ok {
+		orgIDs, global, err := uc.authRepo.AccessibleOrganizationIDs(ctx, auth.UserID, v1.OperationTemperateServiceListUsers)
+		if err != nil {
+			return nil, 0, err
+		}
+		if !global {
+			return uc.authRepo.ListUsersByOrganizations(ctx, page.normalize(), orgIDs)
+		}
+	}
 	return uc.authRepo.ListUsers(ctx, page.normalize())
 }
 
 func (uc *UseCase) UpdateUser(ctx context.Context, in *UpdateUser) (*User, error) {
+	if err := uc.ensureCanAccessUser(ctx, in.ID, v1.OperationTemperateServiceUpdateUser); err != nil {
+		return nil, err
+	}
 	return uc.authRepo.UpdateUser(ctx, in)
 }
 
@@ -430,6 +526,9 @@ func (uc *UseCase) DeleteUser(ctx context.Context, targetUserID int64) error {
 	if !ok {
 		return errors.Unauthorized(reasonUnauthorized, "auth context is missing")
 	}
+	if err := uc.ensureCanAccessUser(ctx, targetUserID, v1.OperationTemperateServiceDeleteUser); err != nil {
+		return err
+	}
 	return uc.authRepo.DeleteUser(ctx, targetUserID, auth.UserID)
 }
 
@@ -441,7 +540,44 @@ func (uc *UseCase) DeleteUserAuthSource(ctx context.Context, userID int64, sourc
 }
 
 func (uc *UseCase) AssignUserRoles(ctx context.Context, userID int64, roleIDs []int64) (*User, error) {
+	if err := uc.ensureCanAccessUser(ctx, userID, v1.OperationTemperateServiceAssignUserRoles); err != nil {
+		return nil, err
+	}
 	return uc.authRepo.AssignUserRoles(ctx, userID, roleIDs)
+}
+
+func (uc *UseCase) AssignUserOrganization(ctx context.Context, userID, organizationUnitID int64) (*User, error) {
+	if err := uc.ensureCanAccessUser(ctx, userID, v1.OperationTemperateServiceAssignUserOrganization); err != nil {
+		return nil, err
+	}
+	return uc.authRepo.AssignUserOrganization(ctx, userID, organizationUnitID)
+}
+
+func (uc *UseCase) ListUserRoleScopes(ctx context.Context, userID int64) ([]UserRoleScope, error) {
+	if err := uc.ensureCanAccessUser(ctx, userID, v1.OperationTemperateServiceListUserRoleScopes); err != nil {
+		return nil, err
+	}
+	return uc.authRepo.ListUserRoleScopes(ctx, userID)
+}
+
+func (uc *UseCase) SetUserRoleScopes(ctx context.Context, userID int64, scopes []SetUserRoleScope) ([]UserRoleScope, error) {
+	if err := uc.ensureCanAccessUser(ctx, userID, v1.OperationTemperateServiceSetUserRoleScopes); err != nil {
+		return nil, err
+	}
+	auth, ok := AuthFromContext(ctx)
+	if !ok {
+		return nil, errors.Unauthorized(reasonUnauthorized, "auth context is missing")
+	}
+	allowedOrgIDs, global, err := uc.authRepo.AccessibleOrganizationIDs(ctx, auth.UserID, v1.OperationTemperateServiceSetUserRoleScopes)
+	if err != nil {
+		return nil, err
+	}
+	for _, scope := range scopes {
+		if !global && !slices.Contains(allowedOrgIDs, scope.OrganizationUnitID) {
+			return nil, errors.Forbidden(reasonForbidden, "permission denied")
+		}
+	}
+	return uc.authRepo.SetUserRoleScopes(ctx, userID, scopes)
 }
 
 func (uc *UseCase) CreateRole(ctx context.Context, in *CreateRole) (*Role, error) {
@@ -490,6 +626,61 @@ func (uc *UseCase) UpdatePermission(ctx context.Context, in *UpdatePermission) (
 
 func (uc *UseCase) DeletePermission(ctx context.Context, permissionID int64) error {
 	return uc.authRepo.DeletePermission(ctx, permissionID)
+}
+
+func (uc *UseCase) CreateOrganizationUnit(ctx context.Context, in *CreateOrganizationUnit) (*OrganizationUnit, error) {
+	return uc.authRepo.CreateOrganizationUnit(ctx, in)
+}
+
+func (uc *UseCase) ListOrganizationUnits(ctx context.Context, filter OrganizationUnitFilter, page Page) ([]OrganizationUnit, int, error) {
+	if auth, ok := AuthFromContext(ctx); ok {
+		orgIDs, global, err := uc.authRepo.AccessibleOrganizationIDs(ctx, auth.UserID, v1.OperationTemperateServiceListOrganizationUnits)
+		if err != nil {
+			return nil, 0, err
+		}
+		if !global && len(orgIDs) == 0 {
+			return []OrganizationUnit{}, 0, nil
+		}
+	}
+	return uc.authRepo.ListOrganizationUnits(ctx, filter, page.normalize())
+}
+
+func (uc *UseCase) ListOrganizationTree(ctx context.Context, filter OrganizationUnitFilter) ([]OrganizationUnit, error) {
+	return uc.authRepo.ListOrganizationTree(ctx, filter)
+}
+
+func (uc *UseCase) GetOrganizationUnit(ctx context.Context, id int64) (*OrganizationUnit, error) {
+	return uc.authRepo.GetOrganizationUnit(ctx, id)
+}
+
+func (uc *UseCase) UpdateOrganizationUnit(ctx context.Context, in *UpdateOrganizationUnit) (*OrganizationUnit, error) {
+	return uc.authRepo.UpdateOrganizationUnit(ctx, in)
+}
+
+func (uc *UseCase) DeleteOrganizationUnit(ctx context.Context, id int64) error {
+	return uc.authRepo.DeleteOrganizationUnit(ctx, id)
+}
+
+func (uc *UseCase) ensureCanAccessUser(ctx context.Context, userID int64, operation string) error {
+	auth, ok := AuthFromContext(ctx)
+	if !ok {
+		return errors.Unauthorized(reasonUnauthorized, "auth context is missing")
+	}
+	target, err := uc.authRepo.FindUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if target.OrganizationUnitID == 0 {
+		return nil
+	}
+	allowed, global, err := uc.authRepo.AccessibleOrganizationIDs(ctx, auth.UserID, operation)
+	if err != nil {
+		return err
+	}
+	if global || slices.Contains(allowed, target.OrganizationUnitID) {
+		return nil
+	}
+	return errors.Forbidden(reasonForbidden, "permission denied")
 }
 
 func (p Page) normalize() Page {
@@ -553,8 +744,16 @@ func (uc *UseCase) signToken(user *User) (string, error) {
 		"user_id":  user.ID,
 		"username": user.Username,
 		"iat":      time.Now().Unix(),
+		"exp":      time.Now().Add(uc.jwtTTL()).Unix(),
 	})
 	return token.SignedString([]byte(key))
+}
+
+func (uc *UseCase) jwtTTL() time.Duration {
+	if ttl := uc.confData.GetApi().GetJwtTtl(); ttl != nil && ttl.AsDuration() > 0 {
+		return ttl.AsDuration()
+	}
+	return time.Hour
 }
 
 func (uc *UseCase) signPreAuthToken(user *User, loginSource string) (string, error) {

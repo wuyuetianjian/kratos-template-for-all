@@ -10,8 +10,10 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 )
 
@@ -194,6 +196,20 @@ func (_c *UserCreate) SetNillableThemeConfig(v *string) *UserCreate {
 	return _c
 }
 
+// SetOrganizationUnitID sets the "organization_unit_id" field.
+func (_c *UserCreate) SetOrganizationUnitID(v int) *UserCreate {
+	_c.mutation.SetOrganizationUnitID(v)
+	return _c
+}
+
+// SetNillableOrganizationUnitID sets the "organization_unit_id" field if the given value is not nil.
+func (_c *UserCreate) SetNillableOrganizationUnitID(v *int) *UserCreate {
+	if v != nil {
+		_c.SetOrganizationUnitID(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *UserCreate) SetCreatedAt(v time.Time) *UserCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -250,6 +266,26 @@ func (_c *UserCreate) AddSessions(v ...*UserSession) *UserCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddSessionIDs(ids...)
+}
+
+// AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
+func (_c *UserCreate) AddRoleScopeIDs(ids ...int) *UserCreate {
+	_c.mutation.AddRoleScopeIDs(ids...)
+	return _c
+}
+
+// AddRoleScopes adds the "role_scopes" edges to the UserRoleScope entity.
+func (_c *UserCreate) AddRoleScopes(v ...*UserRoleScope) *UserCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRoleScopeIDs(ids...)
+}
+
+// SetOrganizationUnit sets the "organization_unit" edge to the OrganizationUnit entity.
+func (_c *UserCreate) SetOrganizationUnit(v *OrganizationUnit) *UserCreate {
+	return _c.SetOrganizationUnitID(v.ID)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -489,6 +525,39 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RoleScopesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   user.RoleScopesTable,
+			Columns: []string{user.RoleScopesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(userrolescope.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OrganizationUnitIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.OrganizationUnitTable,
+			Columns: []string{user.OrganizationUnitColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.OrganizationUnitID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

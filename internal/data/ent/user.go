@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
 )
 
@@ -46,6 +47,8 @@ type User struct {
 	ThemeMode string `json:"theme_mode,omitempty"`
 	// ThemeConfig holds the value of the "theme_config" field.
 	ThemeConfig string `json:"theme_config,omitempty"`
+	// OrganizationUnitID holds the value of the "organization_unit_id" field.
+	OrganizationUnitID *int `json:"organization_unit_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -62,9 +65,13 @@ type UserEdges struct {
 	Roles []*Role `json:"roles,omitempty"`
 	// Sessions holds the value of the sessions edge.
 	Sessions []*UserSession `json:"sessions,omitempty"`
+	// RoleScopes holds the value of the role_scopes edge.
+	RoleScopes []*UserRoleScope `json:"role_scopes,omitempty"`
+	// OrganizationUnit holds the value of the organization_unit edge.
+	OrganizationUnit *OrganizationUnit `json:"organization_unit,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [4]bool
 }
 
 // RolesOrErr returns the Roles value or an error if the edge
@@ -85,6 +92,26 @@ func (e UserEdges) SessionsOrErr() ([]*UserSession, error) {
 	return nil, &NotLoadedError{edge: "sessions"}
 }
 
+// RoleScopesOrErr returns the RoleScopes value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) RoleScopesOrErr() ([]*UserRoleScope, error) {
+	if e.loadedTypes[2] {
+		return e.RoleScopes, nil
+	}
+	return nil, &NotLoadedError{edge: "role_scopes"}
+}
+
+// OrganizationUnitOrErr returns the OrganizationUnit value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UserEdges) OrganizationUnitOrErr() (*OrganizationUnit, error) {
+	if e.OrganizationUnit != nil {
+		return e.OrganizationUnit, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: organizationunit.Label}
+	}
+	return nil, &NotLoadedError{edge: "organization_unit"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -94,7 +121,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case user.FieldDisabled, user.FieldSystem, user.FieldInitialPasswordUsed, user.FieldTotpEnabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldID:
+		case user.FieldID, user.FieldOrganizationUnitID:
 			values[i] = new(sql.NullInt64)
 		case user.FieldUsername, user.FieldPasswordHash, user.FieldDisplayName, user.FieldEmail, user.FieldTotpSecret, user.FieldSource, user.FieldThemePreset, user.FieldThemeMode, user.FieldThemeConfig:
 			values[i] = new(sql.NullString)
@@ -207,6 +234,13 @@ func (_m *User) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ThemeConfig = value.String
 			}
+		case user.FieldOrganizationUnitID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field organization_unit_id", values[i])
+			} else if value.Valid {
+				_m.OrganizationUnitID = new(int)
+				*_m.OrganizationUnitID = int(value.Int64)
+			}
 		case user.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -240,6 +274,16 @@ func (_m *User) QueryRoles() *RoleQuery {
 // QuerySessions queries the "sessions" edge of the User entity.
 func (_m *User) QuerySessions() *UserSessionQuery {
 	return NewUserClient(_m.config).QuerySessions(_m)
+}
+
+// QueryRoleScopes queries the "role_scopes" edge of the User entity.
+func (_m *User) QueryRoleScopes() *UserRoleScopeQuery {
+	return NewUserClient(_m.config).QueryRoleScopes(_m)
+}
+
+// QueryOrganizationUnit queries the "organization_unit" edge of the User entity.
+func (_m *User) QueryOrganizationUnit() *OrganizationUnitQuery {
+	return NewUserClient(_m.config).QueryOrganizationUnit(_m)
 }
 
 // Update returns a builder for updating this User.
@@ -304,6 +348,11 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("theme_config=")
 	builder.WriteString(_m.ThemeConfig)
+	builder.WriteString(", ")
+	if v := _m.OrganizationUnitID; v != nil {
+		builder.WriteString("organization_unit_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

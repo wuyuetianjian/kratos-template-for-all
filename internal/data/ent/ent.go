@@ -14,12 +14,14 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/serviceaccount"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/ssoprovider"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/systemsetting"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 )
 
@@ -81,15 +83,17 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			auditlog.Table:       auditlog.ValidColumn,
-			module.Table:         module.ValidColumn,
-			permission.Table:     permission.ValidColumn,
-			role.Table:           role.ValidColumn,
-			ssoprovider.Table:    ssoprovider.ValidColumn,
-			serviceaccount.Table: serviceaccount.ValidColumn,
-			systemsetting.Table:  systemsetting.ValidColumn,
-			user.Table:           user.ValidColumn,
-			usersession.Table:    usersession.ValidColumn,
+			auditlog.Table:         auditlog.ValidColumn,
+			module.Table:           module.ValidColumn,
+			organizationunit.Table: organizationunit.ValidColumn,
+			permission.Table:       permission.ValidColumn,
+			role.Table:             role.ValidColumn,
+			ssoprovider.Table:      ssoprovider.ValidColumn,
+			serviceaccount.Table:   serviceaccount.ValidColumn,
+			systemsetting.Table:    systemsetting.ValidColumn,
+			user.Table:             user.ValidColumn,
+			userrolescope.Table:    userrolescope.ValidColumn,
+			usersession.Table:      usersession.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

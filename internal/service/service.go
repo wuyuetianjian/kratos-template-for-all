@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
-	"net/url"
 	"reflect"
 	"strings"
 	"time"
@@ -14,6 +13,7 @@ import (
 	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/weborigin"
 
 	"github.com/go-kratos/kratos/v3/errors"
 	"github.com/go-kratos/kratos/v3/log"
@@ -30,19 +30,21 @@ var ProviderSet = wire.NewSet(NewIncidentService)
 type IncidentService struct {
 	v1.UnimplementedTemperateServiceServer
 
-	cnf *conf.Data
+	cnf     *conf.Data
+	origins *weborigin.Policy
 
 	useCase *biz.UseCase
 	log     *slog.Logger
 }
 
 // NewIncidentService new a IncidentService.
-func NewIncidentService(cnf *conf.Data, useCase *biz.UseCase, logger *slog.Logger) *IncidentService {
+func NewIncidentService(cnf *conf.Data, useCase *biz.UseCase, origins *weborigin.Policy, logger *slog.Logger) *IncidentService {
 	if logger == nil {
 		logger = log.Default()
 	}
 	return &IncidentService{
 		cnf:     cnf,
+		origins: origins,
 		useCase: useCase,
 		log:     logger.With("module", "service/incident"),
 	}
@@ -184,7 +186,16 @@ func (s *IncidentService) Logout(ctx context.Context, req *v1.LogoutRequest) (*v
 	// can also terminate the Keycloak session.
 	if session, err := s.useCase.FindSessionByToken(ctx, token); err == nil && session != nil && session.SSOProviderID > 0 {
 		redirect := req.GetRedirectUri()
-		if url, err := s.useCase.SSOLogoutURL(ctx, session.SSOProviderID, session.NameID, originOf(redirect), redirect); err == nil {
+		requestOrigin := ""
+		backendOrigin := ""
+		if httpReq, ok := khttp.RequestFromServerContext(ctx); ok && httpReq != nil {
+			requestOrigin = weborigin.RequestOrigin(httpReq)
+			backendOrigin = s.origins.PublicOrigin(httpReq)
+		}
+		if redirect != "" && !s.origins.AllowsRedirect(redirect, requestOrigin) {
+			return nil, errors.BadRequest("INVALID_ARGUMENT", "redirect_uri origin is not allowed")
+		}
+		if url, err := s.useCase.SSOLogoutURL(ctx, session.SSOProviderID, session.NameID, backendOrigin, redirect); err == nil {
 			reply.SsoLogoutUrl = url
 		}
 	}
@@ -198,15 +209,6 @@ func (s *IncidentService) Logout(ctx context.Context, req *v1.LogoutRequest) (*v
 	}
 	s.useCase.LogAuditEvent(ctx, "logout", "session", "", ip, detail)
 	return reply, nil
-}
-
-// originOf returns scheme://host of an absolute URL, or "" if not absolute.
-func originOf(raw string) string {
-	u, err := url.Parse(raw)
-	if err != nil || !u.IsAbs() {
-		return ""
-	}
-	return u.Scheme + "://" + u.Host
 }
 
 func (s *IncidentService) GetInitialPassword(ctx context.Context, _ *emptypb.Empty) (*v1.InitialPasswordReply, error) {
@@ -263,11 +265,12 @@ func (s *IncidentService) UpdateCurrentUserTheme(ctx context.Context, req *v1.Up
 
 func (s *IncidentService) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.User, error) {
 	user, err := s.useCase.CreateUser(ctx, &biz.CreateUser{
-		Username:    req.GetUsername(),
-		Password:    req.GetPassword(),
-		DisplayName: req.GetDisplayName(),
-		Disabled:    req.GetDisabled(),
-		RoleIDs:     req.GetRoleIds(),
+		Username:           req.GetUsername(),
+		Password:           req.GetPassword(),
+		DisplayName:        req.GetDisplayName(),
+		Disabled:           req.GetDisabled(),
+		RoleIDs:            req.GetRoleIds(),
+		OrganizationUnitID: req.GetOrganizationUnitId(),
 	})
 	if err != nil {
 		return nil, err
@@ -278,7 +281,13 @@ func (s *IncidentService) CreateUser(ctx context.Context, req *v1.CreateUserRequ
 }
 
 func (s *IncidentService) ListUsers(ctx context.Context, req *v1.ListUsersRequest) (*v1.ListUsersReply, error) {
-	users, total, err := s.useCase.ListUsers(ctx, biz.Page{Size: int(req.GetPageSize()), Token: int(req.GetPageToken()), Search: req.GetSearch()})
+	users, total, err := s.useCase.ListUsers(ctx, biz.Page{
+		Size:               int(req.GetPageSize()),
+		Token:              int(req.GetPageToken()),
+		Search:             req.GetSearch(),
+		OrganizationUnitID: req.GetOrganizationUnitId(),
+		IncludeDescendants: req.GetIncludeDescendants(),
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -296,10 +305,11 @@ func (s *IncidentService) GetUser(ctx context.Context, req *v1.GetUserRequest) (
 func (s *IncidentService) UpdateUser(ctx context.Context, req *v1.UpdateUserRequest) (*v1.User, error) {
 	before, _ := s.useCase.CurrentUser(ctx, req.GetId())
 	user, err := s.useCase.UpdateUser(ctx, &biz.UpdateUser{
-		ID:          req.GetId(),
-		DisplayName: req.GetDisplayName(),
-		Disabled:    req.GetDisabled(),
-		RoleIDs:     req.GetRoleIds(),
+		ID:                 req.GetId(),
+		DisplayName:        req.GetDisplayName(),
+		Disabled:           req.GetDisabled(),
+		RoleIDs:            req.RoleIds,
+		OrganizationUnitID: req.GetOrganizationUnitId(),
 	})
 	if err != nil {
 		return nil, err
@@ -360,6 +370,44 @@ func (s *IncidentService) AssignUserRoles(ctx context.Context, req *v1.AssignUse
 	ip, _ := requestMeta(ctx)
 	s.useCase.LogAuditEvent(ctx, "update", "user", userLabel(user), ip, auditDiffDetail("更新用户角色 "+userLabel(user), userAuditMap(before), userAuditMap(user)))
 	return convertUser(user), nil
+}
+
+func (s *IncidentService) AssignUserOrganization(ctx context.Context, req *v1.AssignUserOrganizationRequest) (*v1.User, error) {
+	before, _ := s.useCase.CurrentUser(ctx, req.GetUserId())
+	user, err := s.useCase.AssignUserOrganization(ctx, req.GetUserId(), req.GetOrganizationUnitId())
+	if err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	s.useCase.LogAuditEvent(ctx, "assign-user", "organization", userLabel(user), ip,
+		auditDiffDetail("更新用户组织 "+userLabel(user), userAuditMap(before), userAuditMap(user)))
+	return convertUser(user), nil
+}
+
+func (s *IncidentService) ListUserRoleScopes(ctx context.Context, req *v1.ListUserRoleScopesRequest) (*v1.ListUserRoleScopesReply, error) {
+	scopes, err := s.useCase.ListUserRoleScopes(ctx, req.GetUserId())
+	if err != nil {
+		return nil, err
+	}
+	return &v1.ListUserRoleScopesReply{RoleScopes: convertUserRoleScopes(scopes)}, nil
+}
+
+func (s *IncidentService) SetUserRoleScopes(ctx context.Context, req *v1.SetUserRoleScopesRequest) (*v1.ListUserRoleScopesReply, error) {
+	inputs := make([]biz.SetUserRoleScope, 0, len(req.GetRoleScopes()))
+	for _, scope := range req.GetRoleScopes() {
+		inputs = append(inputs, biz.SetUserRoleScope{
+			RoleID:             scope.GetRoleId(),
+			OrganizationUnitID: scope.GetOrganizationUnitId(),
+			IncludeDescendants: scope.GetIncludeDescendants(),
+		})
+	}
+	scopes, err := s.useCase.SetUserRoleScopes(ctx, req.GetUserId(), inputs)
+	if err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	s.useCase.LogAuditEvent(ctx, "assign-role-scope", "organization", resourceID(req.GetUserId()), ip, "")
+	return &v1.ListUserRoleScopesReply{RoleScopes: convertUserRoleScopes(scopes)}, nil
 }
 
 func (s *IncidentService) CreateRole(ctx context.Context, req *v1.CreateRoleRequest) (*v1.Role, error) {
@@ -619,6 +667,91 @@ func (s *IncidentService) DeleteSSOProvider(ctx context.Context, req *v1.DeleteS
 		label = resourceID(req.GetId())
 	}
 	s.useCase.LogAuditEvent(ctx, "delete", "sso_provider", label, ip, auditFieldsDetail("删除单点登录配置 "+label, ssoProviderAuditMap(provider)))
+	return &emptypb.Empty{}, nil
+}
+
+// ── Organization structure ──────────────────────────────────────────────────
+
+func (s *IncidentService) CreateOrganizationUnit(ctx context.Context, req *v1.CreateOrganizationUnitRequest) (*v1.OrganizationUnit, error) {
+	org, err := s.useCase.CreateOrganizationUnit(ctx, &biz.CreateOrganizationUnit{
+		ParentID:    req.GetParentId(),
+		Name:        req.GetName(),
+		Code:        req.GetCode(),
+		Description: req.GetDescription(),
+		SortOrder:   req.GetSortOrder(),
+		Disabled:    req.GetDisabled(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	s.useCase.LogAuditEvent(ctx, "create", "organization", organizationLabel(org), ip, auditFieldsDetail("创建组织 "+organizationLabel(org), organizationAuditMap(org)))
+	return convertOrganizationUnit(org), nil
+}
+
+func (s *IncidentService) ListOrganizationUnits(ctx context.Context, req *v1.ListOrganizationUnitsRequest) (*v1.ListOrganizationUnitsReply, error) {
+	orgs, total, err := s.useCase.ListOrganizationUnits(ctx, biz.OrganizationUnitFilter{
+		Search:          req.GetSearch(),
+		ParentID:        req.GetParentId(),
+		IncludeDisabled: req.GetIncludeDisabled(),
+	}, biz.Page{Size: int(req.GetPageSize()), Token: int(req.GetPageToken())})
+	if err != nil {
+		return nil, err
+	}
+	return &v1.ListOrganizationUnitsReply{Organizations: convertOrganizationUnits(orgs), Total: int32(total)}, nil
+}
+
+func (s *IncidentService) ListOrganizationTree(ctx context.Context, req *v1.ListOrganizationUnitsRequest) (*v1.ListOrganizationTreeReply, error) {
+	orgs, err := s.useCase.ListOrganizationTree(ctx, biz.OrganizationUnitFilter{
+		Search:          req.GetSearch(),
+		ParentID:        req.GetParentId(),
+		IncludeDisabled: req.GetIncludeDisabled(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &v1.ListOrganizationTreeReply{Organizations: convertOrganizationUnits(orgs)}, nil
+}
+
+func (s *IncidentService) GetOrganizationUnit(ctx context.Context, req *v1.GetOrganizationUnitRequest) (*v1.OrganizationUnit, error) {
+	org, err := s.useCase.GetOrganizationUnit(ctx, req.GetId())
+	if err != nil {
+		return nil, err
+	}
+	return convertOrganizationUnit(org), nil
+}
+
+func (s *IncidentService) UpdateOrganizationUnit(ctx context.Context, req *v1.UpdateOrganizationUnitRequest) (*v1.OrganizationUnit, error) {
+	before, _ := s.useCase.GetOrganizationUnit(ctx, req.GetId())
+	org, err := s.useCase.UpdateOrganizationUnit(ctx, &biz.UpdateOrganizationUnit{
+		ID:          req.GetId(),
+		ParentID:    req.GetParentId(),
+		Name:        req.GetName(),
+		Code:        req.GetCode(),
+		Description: req.GetDescription(),
+		SortOrder:   req.GetSortOrder(),
+		Disabled:    req.GetDisabled(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	s.useCase.LogAuditEvent(ctx, "update", "organization", organizationLabel(org), ip,
+		auditDiffDetail("更新组织 "+organizationLabel(org), organizationAuditMap(before), organizationAuditMap(org)))
+	return convertOrganizationUnit(org), nil
+}
+
+func (s *IncidentService) DeleteOrganizationUnit(ctx context.Context, req *v1.DeleteOrganizationUnitRequest) (*emptypb.Empty, error) {
+	org, _ := s.useCase.GetOrganizationUnit(ctx, req.GetId())
+	if err := s.useCase.DeleteOrganizationUnit(ctx, req.GetId()); err != nil {
+		return nil, err
+	}
+	ip, _ := requestMeta(ctx)
+	label := organizationLabel(org)
+	if label == "" {
+		label = resourceID(req.GetId())
+	}
+	s.useCase.LogAuditEvent(ctx, "delete", "organization", label, ip, auditFieldsDetail("删除组织 "+label, organizationAuditMap(org)))
 	return &emptypb.Empty{}, nil
 }
 
@@ -980,10 +1113,42 @@ func userAuditMap(user *biz.User) map[string]any {
 		return map[string]any{}
 	}
 	return map[string]any{
-		"username":     user.Username,
-		"display_name": user.DisplayName,
-		"disabled":     user.Disabled,
-		"roles":        roleNames(user.Roles),
+		"username":             user.Username,
+		"display_name":         user.DisplayName,
+		"disabled":             user.Disabled,
+		"organization_unit_id": user.OrganizationUnitID,
+		"organization":         organizationLabel(user.OrganizationUnit),
+		"roles":                roleNames(user.Roles),
+	}
+}
+
+func organizationLabel(org *biz.OrganizationUnit) string {
+	if org == nil {
+		return ""
+	}
+	if org.Code != "" {
+		return fmt.Sprintf("%s (%s)", org.Name, org.Code)
+	}
+	if org.Name != "" {
+		return org.Name
+	}
+	return resourceID(org.ID)
+}
+
+func organizationAuditMap(org *biz.OrganizationUnit) map[string]any {
+	if org == nil {
+		return map[string]any{}
+	}
+	return map[string]any{
+		"id":          org.ID,
+		"parent_id":   org.ParentID,
+		"name":        org.Name,
+		"code":        org.Code,
+		"description": org.Description,
+		"sort_order":  org.SortOrder,
+		"disabled":    org.Disabled,
+		"system":      org.System,
+		"user_count":  org.UserCount,
 	}
 }
 
@@ -1191,21 +1356,24 @@ func convertUser(user *biz.User) *v1.User {
 		return nil
 	}
 	return &v1.User{
-		Id:          user.ID,
-		Username:    user.Username,
-		DisplayName: user.DisplayName,
-		Email:       user.Email,
-		Disabled:    user.Disabled,
-		System:      user.System,
-		Source:      user.Source,
-		TotpEnabled: user.TOTPEnabled,
-		ThemePreset: user.ThemePreset,
-		ThemeMode:   user.ThemeMode,
-		ThemeConfig: user.ThemeConfig,
-		AuthSources: user.AuthSources,
-		Roles:       convertRoles(user.Roles),
-		CreatedAt:   timestamppb.New(user.CreatedAt),
-		UpdatedAt:   timestamppb.New(user.UpdatedAt),
+		Id:                 user.ID,
+		Username:           user.Username,
+		DisplayName:        user.DisplayName,
+		Email:              user.Email,
+		Disabled:           user.Disabled,
+		System:             user.System,
+		Source:             user.Source,
+		TotpEnabled:        user.TOTPEnabled,
+		ThemePreset:        user.ThemePreset,
+		ThemeMode:          user.ThemeMode,
+		ThemeConfig:        user.ThemeConfig,
+		AuthSources:        user.AuthSources,
+		Roles:              convertRoles(user.Roles),
+		OrganizationUnitId: user.OrganizationUnitID,
+		OrganizationUnit:   convertOrganizationUnit(user.OrganizationUnit),
+		RoleScopes:         convertUserRoleScopes(user.RoleScopes),
+		CreatedAt:          timestamppb.New(user.CreatedAt),
+		UpdatedAt:          timestamppb.New(user.UpdatedAt),
 	}
 }
 
@@ -1272,6 +1440,59 @@ func convertPermission(permission *biz.Permission) *v1.Permission {
 		System:      permission.System,
 		CreatedAt:   timestamppb.New(permission.CreatedAt),
 		UpdatedAt:   timestamppb.New(permission.UpdatedAt),
+	}
+}
+
+func convertOrganizationUnits(orgs []biz.OrganizationUnit) []*v1.OrganizationUnit {
+	result := make([]*v1.OrganizationUnit, 0, len(orgs))
+	for i := range orgs {
+		result = append(result, convertOrganizationUnit(&orgs[i]))
+	}
+	return result
+}
+
+func convertOrganizationUnit(org *biz.OrganizationUnit) *v1.OrganizationUnit {
+	if org == nil {
+		return nil
+	}
+	return &v1.OrganizationUnit{
+		Id:          org.ID,
+		ParentId:    org.ParentID,
+		Name:        org.Name,
+		Code:        org.Code,
+		Description: org.Description,
+		SortOrder:   org.SortOrder,
+		Disabled:    org.Disabled,
+		System:      org.System,
+		Children:    convertOrganizationUnits(org.Children),
+		UserCount:   org.UserCount,
+		CreatedAt:   timestamppb.New(org.CreatedAt),
+		UpdatedAt:   timestamppb.New(org.UpdatedAt),
+	}
+}
+
+func convertUserRoleScopes(scopes []biz.UserRoleScope) []*v1.UserRoleScope {
+	result := make([]*v1.UserRoleScope, 0, len(scopes))
+	for i := range scopes {
+		result = append(result, convertUserRoleScope(&scopes[i]))
+	}
+	return result
+}
+
+func convertUserRoleScope(scope *biz.UserRoleScope) *v1.UserRoleScope {
+	if scope == nil {
+		return nil
+	}
+	return &v1.UserRoleScope{
+		Id:                 scope.ID,
+		UserId:             scope.UserID,
+		RoleId:             scope.RoleID,
+		Role:               convertRole(scope.Role),
+		OrganizationUnitId: scope.OrganizationUnitID,
+		OrganizationUnit:   convertOrganizationUnit(scope.OrganizationUnit),
+		IncludeDescendants: scope.IncludeDescendants,
+		CreatedAt:          timestamppb.New(scope.CreatedAt),
+		UpdatedAt:          timestamppb.New(scope.UpdatedAt),
 	}
 }
 

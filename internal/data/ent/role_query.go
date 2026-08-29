@@ -17,6 +17,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/serviceaccount"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 )
 
 // RoleQuery is the builder for querying Role entities.
@@ -28,6 +29,7 @@ type RoleQuery struct {
 	predicates          []predicate.Role
 	withUsers           *UserQuery
 	withServiceAccounts *ServiceAccountQuery
+	withRoleScopes      *UserRoleScopeQuery
 	withPermissions     *PermissionQuery
 	withParents         *RoleQuery
 	// intermediate query (i.e. traversal path).
@@ -103,6 +105,28 @@ func (_q *RoleQuery) QueryServiceAccounts() *ServiceAccountQuery {
 			sqlgraph.From(role.Table, role.FieldID, selector),
 			sqlgraph.To(serviceaccount.Table, serviceaccount.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, true, role.ServiceAccountsTable, role.ServiceAccountsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRoleScopes chains the current query on the "role_scopes" edge.
+func (_q *RoleQuery) QueryRoleScopes() *UserRoleScopeQuery {
+	query := (&UserRoleScopeClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(role.Table, role.FieldID, selector),
+			sqlgraph.To(userrolescope.Table, userrolescope.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, role.RoleScopesTable, role.RoleScopesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -348,6 +372,7 @@ func (_q *RoleQuery) Clone() *RoleQuery {
 		predicates:          append([]predicate.Role{}, _q.predicates...),
 		withUsers:           _q.withUsers.Clone(),
 		withServiceAccounts: _q.withServiceAccounts.Clone(),
+		withRoleScopes:      _q.withRoleScopes.Clone(),
 		withPermissions:     _q.withPermissions.Clone(),
 		withParents:         _q.withParents.Clone(),
 		// clone intermediate query.
@@ -375,6 +400,17 @@ func (_q *RoleQuery) WithServiceAccounts(opts ...func(*ServiceAccountQuery)) *Ro
 		opt(query)
 	}
 	_q.withServiceAccounts = query
+	return _q
+}
+
+// WithRoleScopes tells the query-builder to eager-load the nodes that are connected to
+// the "role_scopes" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *RoleQuery) WithRoleScopes(opts ...func(*UserRoleScopeQuery)) *RoleQuery {
+	query := (&UserRoleScopeClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRoleScopes = query
 	return _q
 }
 
@@ -478,9 +514,10 @@ func (_q *RoleQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Role, e
 	var (
 		nodes       = []*Role{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withUsers != nil,
 			_q.withServiceAccounts != nil,
+			_q.withRoleScopes != nil,
 			_q.withPermissions != nil,
 			_q.withParents != nil,
 		}
@@ -514,6 +551,13 @@ func (_q *RoleQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Role, e
 		if err := _q.loadServiceAccounts(ctx, query, nodes,
 			func(n *Role) { n.Edges.ServiceAccounts = []*ServiceAccount{} },
 			func(n *Role, e *ServiceAccount) { n.Edges.ServiceAccounts = append(n.Edges.ServiceAccounts, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRoleScopes; query != nil {
+		if err := _q.loadRoleScopes(ctx, query, nodes,
+			func(n *Role) { n.Edges.RoleScopes = []*UserRoleScope{} },
+			func(n *Role, e *UserRoleScope) { n.Edges.RoleScopes = append(n.Edges.RoleScopes, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -653,6 +697,36 @@ func (_q *RoleQuery) loadServiceAccounts(ctx context.Context, query *ServiceAcco
 		for kn := range nodes {
 			assign(kn, n)
 		}
+	}
+	return nil
+}
+func (_q *RoleQuery) loadRoleScopes(ctx context.Context, query *UserRoleScopeQuery, nodes []*Role, init func(*Role), assign func(*Role, *UserRoleScope)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Role)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(userrolescope.FieldRoleID)
+	}
+	query.Where(predicate.UserRoleScope(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(role.RoleScopesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.RoleID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "role_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

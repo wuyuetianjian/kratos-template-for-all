@@ -42,6 +42,45 @@ var (
 		Columns:    AuthModulesColumns,
 		PrimaryKey: []*schema.Column{AuthModulesColumns[0]},
 	}
+	// AuthOrganizationUnitsColumns holds the columns for the "auth_organization_units" table.
+	AuthOrganizationUnitsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "code", Type: field.TypeString, Nullable: true},
+		{Name: "description", Type: field.TypeString, Nullable: true},
+		{Name: "sort_order", Type: field.TypeInt, Default: 0},
+		{Name: "disabled", Type: field.TypeBool, Default: false},
+		{Name: "system", Type: field.TypeBool, Default: false},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "parent_id", Type: field.TypeInt, Nullable: true},
+	}
+	// AuthOrganizationUnitsTable holds the schema information for the "auth_organization_units" table.
+	AuthOrganizationUnitsTable = &schema.Table{
+		Name:       "auth_organization_units",
+		Columns:    AuthOrganizationUnitsColumns,
+		PrimaryKey: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "auth_organization_units_auth_organization_units_children",
+				Columns:    []*schema.Column{AuthOrganizationUnitsColumns[9]},
+				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "organizationunit_code",
+				Unique:  true,
+				Columns: []*schema.Column{AuthOrganizationUnitsColumns[2]},
+			},
+			{
+				Name:    "organizationunit_parent_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{AuthOrganizationUnitsColumns[9], AuthOrganizationUnitsColumns[1]},
+			},
+		},
+	}
 	// AuthPermissionsColumns holds the columns for the "auth_permissions" table.
 	AuthPermissionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -156,12 +195,64 @@ var (
 		{Name: "theme_config", Type: field.TypeString, Nullable: true, Size: 2147483647, Default: ""},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "organization_unit_id", Type: field.TypeInt, Nullable: true},
 	}
 	// AuthUsersTable holds the schema information for the "auth_users" table.
 	AuthUsersTable = &schema.Table{
 		Name:       "auth_users",
 		Columns:    AuthUsersColumns,
 		PrimaryKey: []*schema.Column{AuthUsersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "auth_users_auth_organization_units_organization_unit",
+				Columns:    []*schema.Column{AuthUsersColumns[17]},
+				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
+	// AuthUserRoleScopesColumns holds the columns for the "auth_user_role_scopes" table.
+	AuthUserRoleScopesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "include_descendants", Type: field.TypeBool, Default: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "organization_unit_id", Type: field.TypeInt},
+		{Name: "role_id", Type: field.TypeInt},
+		{Name: "user_id", Type: field.TypeInt},
+	}
+	// AuthUserRoleScopesTable holds the schema information for the "auth_user_role_scopes" table.
+	AuthUserRoleScopesTable = &schema.Table{
+		Name:       "auth_user_role_scopes",
+		Columns:    AuthUserRoleScopesColumns,
+		PrimaryKey: []*schema.Column{AuthUserRoleScopesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "auth_user_role_scopes_auth_organization_units_role_scopes",
+				Columns:    []*schema.Column{AuthUserRoleScopesColumns[4]},
+				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "auth_user_role_scopes_auth_roles_role_scopes",
+				Columns:    []*schema.Column{AuthUserRoleScopesColumns[5]},
+				RefColumns: []*schema.Column{AuthRolesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "auth_user_role_scopes_auth_users_role_scopes",
+				Columns:    []*schema.Column{AuthUserRoleScopesColumns[6]},
+				RefColumns: []*schema.Column{AuthUsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "userrolescope_user_id_role_id_organization_unit_id",
+				Unique:  true,
+				Columns: []*schema.Column{AuthUserRoleScopesColumns[6], AuthUserRoleScopesColumns[5], AuthUserRoleScopesColumns[4]},
+			},
+		},
 	}
 	// AuthUserSessionsColumns holds the columns for the "auth_user_sessions" table.
 	AuthUserSessionsColumns = []*schema.Column{
@@ -297,12 +388,14 @@ var (
 	Tables = []*schema.Table{
 		AuditLogsTable,
 		AuthModulesTable,
+		AuthOrganizationUnitsTable,
 		AuthPermissionsTable,
 		AuthRolesTable,
 		AuthSSOProvidersTable,
 		AuthServiceAccountsTable,
 		SystemSettingsTable,
 		AuthUsersTable,
+		AuthUserRoleScopesTable,
 		AuthUserSessionsTable,
 		AuthRolePermissionsTable,
 		AuthRoleParentsTable,
@@ -317,6 +410,10 @@ func init() {
 	}
 	AuthModulesTable.Annotation = &entsql.Annotation{
 		Table: "auth_modules",
+	}
+	AuthOrganizationUnitsTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
+	AuthOrganizationUnitsTable.Annotation = &entsql.Annotation{
+		Table: "auth_organization_units",
 	}
 	AuthPermissionsTable.ForeignKeys[0].RefTable = AuthModulesTable
 	AuthPermissionsTable.Annotation = &entsql.Annotation{
@@ -334,8 +431,15 @@ func init() {
 	SystemSettingsTable.Annotation = &entsql.Annotation{
 		Table: "system_settings",
 	}
+	AuthUsersTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
 	AuthUsersTable.Annotation = &entsql.Annotation{
 		Table: "auth_users",
+	}
+	AuthUserRoleScopesTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
+	AuthUserRoleScopesTable.ForeignKeys[1].RefTable = AuthRolesTable
+	AuthUserRoleScopesTable.ForeignKeys[2].RefTable = AuthUsersTable
+	AuthUserRoleScopesTable.Annotation = &entsql.Annotation{
+		Table: "auth_user_role_scopes",
 	}
 	AuthUserSessionsTable.ForeignKeys[0].RefTable = AuthUsersTable
 	AuthUserSessionsTable.Annotation = &entsql.Annotation{

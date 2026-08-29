@@ -17,12 +17,14 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/serviceaccount"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/ssoprovider"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/systemsetting"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 )
 
@@ -35,6 +37,8 @@ type Client struct {
 	AuditLog *AuditLogClient
 	// Module is the client for interacting with the Module builders.
 	Module *ModuleClient
+	// OrganizationUnit is the client for interacting with the OrganizationUnit builders.
+	OrganizationUnit *OrganizationUnitClient
 	// Permission is the client for interacting with the Permission builders.
 	Permission *PermissionClient
 	// Role is the client for interacting with the Role builders.
@@ -47,6 +51,8 @@ type Client struct {
 	SystemSetting *SystemSettingClient
 	// User is the client for interacting with the User builders.
 	User *UserClient
+	// UserRoleScope is the client for interacting with the UserRoleScope builders.
+	UserRoleScope *UserRoleScopeClient
 	// UserSession is the client for interacting with the UserSession builders.
 	UserSession *UserSessionClient
 }
@@ -62,12 +68,14 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AuditLog = NewAuditLogClient(c.config)
 	c.Module = NewModuleClient(c.config)
+	c.OrganizationUnit = NewOrganizationUnitClient(c.config)
 	c.Permission = NewPermissionClient(c.config)
 	c.Role = NewRoleClient(c.config)
 	c.SSOProvider = NewSSOProviderClient(c.config)
 	c.ServiceAccount = NewServiceAccountClient(c.config)
 	c.SystemSetting = NewSystemSettingClient(c.config)
 	c.User = NewUserClient(c.config)
+	c.UserRoleScope = NewUserRoleScopeClient(c.config)
 	c.UserSession = NewUserSessionClient(c.config)
 }
 
@@ -159,17 +167,19 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:            ctx,
-		config:         cfg,
-		AuditLog:       NewAuditLogClient(cfg),
-		Module:         NewModuleClient(cfg),
-		Permission:     NewPermissionClient(cfg),
-		Role:           NewRoleClient(cfg),
-		SSOProvider:    NewSSOProviderClient(cfg),
-		ServiceAccount: NewServiceAccountClient(cfg),
-		SystemSetting:  NewSystemSettingClient(cfg),
-		User:           NewUserClient(cfg),
-		UserSession:    NewUserSessionClient(cfg),
+		ctx:              ctx,
+		config:           cfg,
+		AuditLog:         NewAuditLogClient(cfg),
+		Module:           NewModuleClient(cfg),
+		OrganizationUnit: NewOrganizationUnitClient(cfg),
+		Permission:       NewPermissionClient(cfg),
+		Role:             NewRoleClient(cfg),
+		SSOProvider:      NewSSOProviderClient(cfg),
+		ServiceAccount:   NewServiceAccountClient(cfg),
+		SystemSetting:    NewSystemSettingClient(cfg),
+		User:             NewUserClient(cfg),
+		UserRoleScope:    NewUserRoleScopeClient(cfg),
+		UserSession:      NewUserSessionClient(cfg),
 	}, nil
 }
 
@@ -187,17 +197,19 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:            ctx,
-		config:         cfg,
-		AuditLog:       NewAuditLogClient(cfg),
-		Module:         NewModuleClient(cfg),
-		Permission:     NewPermissionClient(cfg),
-		Role:           NewRoleClient(cfg),
-		SSOProvider:    NewSSOProviderClient(cfg),
-		ServiceAccount: NewServiceAccountClient(cfg),
-		SystemSetting:  NewSystemSettingClient(cfg),
-		User:           NewUserClient(cfg),
-		UserSession:    NewUserSessionClient(cfg),
+		ctx:              ctx,
+		config:           cfg,
+		AuditLog:         NewAuditLogClient(cfg),
+		Module:           NewModuleClient(cfg),
+		OrganizationUnit: NewOrganizationUnitClient(cfg),
+		Permission:       NewPermissionClient(cfg),
+		Role:             NewRoleClient(cfg),
+		SSOProvider:      NewSSOProviderClient(cfg),
+		ServiceAccount:   NewServiceAccountClient(cfg),
+		SystemSetting:    NewSystemSettingClient(cfg),
+		User:             NewUserClient(cfg),
+		UserRoleScope:    NewUserRoleScopeClient(cfg),
+		UserSession:      NewUserSessionClient(cfg),
 	}, nil
 }
 
@@ -227,8 +239,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AuditLog, c.Module, c.Permission, c.Role, c.SSOProvider, c.ServiceAccount,
-		c.SystemSetting, c.User, c.UserSession,
+		c.AuditLog, c.Module, c.OrganizationUnit, c.Permission, c.Role, c.SSOProvider,
+		c.ServiceAccount, c.SystemSetting, c.User, c.UserRoleScope, c.UserSession,
 	} {
 		n.Use(hooks...)
 	}
@@ -238,8 +250,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AuditLog, c.Module, c.Permission, c.Role, c.SSOProvider, c.ServiceAccount,
-		c.SystemSetting, c.User, c.UserSession,
+		c.AuditLog, c.Module, c.OrganizationUnit, c.Permission, c.Role, c.SSOProvider,
+		c.ServiceAccount, c.SystemSetting, c.User, c.UserRoleScope, c.UserSession,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -252,6 +264,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AuditLog.mutate(ctx, m)
 	case *ModuleMutation:
 		return c.Module.mutate(ctx, m)
+	case *OrganizationUnitMutation:
+		return c.OrganizationUnit.mutate(ctx, m)
 	case *PermissionMutation:
 		return c.Permission.mutate(ctx, m)
 	case *RoleMutation:
@@ -264,6 +278,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SystemSetting.mutate(ctx, m)
 	case *UserMutation:
 		return c.User.mutate(ctx, m)
+	case *UserRoleScopeMutation:
+		return c.UserRoleScope.mutate(ctx, m)
 	case *UserSessionMutation:
 		return c.UserSession.mutate(ctx, m)
 	default:
@@ -550,6 +566,203 @@ func (c *ModuleClient) mutate(ctx context.Context, m *ModuleMutation) (Value, er
 		return (&ModuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Module mutation op: %q", m.Op())
+	}
+}
+
+// OrganizationUnitClient is a client for the OrganizationUnit schema.
+type OrganizationUnitClient struct {
+	config
+}
+
+// NewOrganizationUnitClient returns a client for the OrganizationUnit from the given config.
+func NewOrganizationUnitClient(c config) *OrganizationUnitClient {
+	return &OrganizationUnitClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `organizationunit.Hooks(f(g(h())))`.
+func (c *OrganizationUnitClient) Use(hooks ...Hook) {
+	c.hooks.OrganizationUnit = append(c.hooks.OrganizationUnit, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `organizationunit.Intercept(f(g(h())))`.
+func (c *OrganizationUnitClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OrganizationUnit = append(c.inters.OrganizationUnit, interceptors...)
+}
+
+// Create returns a builder for creating a OrganizationUnit entity.
+func (c *OrganizationUnitClient) Create() *OrganizationUnitCreate {
+	mutation := newOrganizationUnitMutation(c.config, OpCreate)
+	return &OrganizationUnitCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OrganizationUnit entities.
+func (c *OrganizationUnitClient) CreateBulk(builders ...*OrganizationUnitCreate) *OrganizationUnitCreateBulk {
+	return &OrganizationUnitCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OrganizationUnitClient) MapCreateBulk(slice any, setFunc func(*OrganizationUnitCreate, int)) *OrganizationUnitCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OrganizationUnitCreateBulk{err: fmt.Errorf("calling to OrganizationUnitClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OrganizationUnitCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OrganizationUnitCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OrganizationUnit.
+func (c *OrganizationUnitClient) Update() *OrganizationUnitUpdate {
+	mutation := newOrganizationUnitMutation(c.config, OpUpdate)
+	return &OrganizationUnitUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OrganizationUnitClient) UpdateOne(_m *OrganizationUnit) *OrganizationUnitUpdateOne {
+	mutation := newOrganizationUnitMutation(c.config, OpUpdateOne, withOrganizationUnit(_m))
+	return &OrganizationUnitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OrganizationUnitClient) UpdateOneID(id int) *OrganizationUnitUpdateOne {
+	mutation := newOrganizationUnitMutation(c.config, OpUpdateOne, withOrganizationUnitID(id))
+	return &OrganizationUnitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OrganizationUnit.
+func (c *OrganizationUnitClient) Delete() *OrganizationUnitDelete {
+	mutation := newOrganizationUnitMutation(c.config, OpDelete)
+	return &OrganizationUnitDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OrganizationUnitClient) DeleteOne(_m *OrganizationUnit) *OrganizationUnitDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OrganizationUnitClient) DeleteOneID(id int) *OrganizationUnitDeleteOne {
+	builder := c.Delete().Where(organizationunit.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OrganizationUnitDeleteOne{builder}
+}
+
+// Query returns a query builder for OrganizationUnit.
+func (c *OrganizationUnitClient) Query() *OrganizationUnitQuery {
+	return &OrganizationUnitQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOrganizationUnit},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OrganizationUnit entity by its id.
+func (c *OrganizationUnitClient) Get(ctx context.Context, id int) (*OrganizationUnit, error) {
+	return c.Query().Where(organizationunit.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OrganizationUnitClient) GetX(ctx context.Context, id int) *OrganizationUnit {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryParent queries the parent edge of a OrganizationUnit.
+func (c *OrganizationUnitClient) QueryParent(_m *OrganizationUnit) *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, id),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, organizationunit.ParentTable, organizationunit.ParentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryChildren queries the children edge of a OrganizationUnit.
+func (c *OrganizationUnitClient) QueryChildren(_m *OrganizationUnit) *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, id),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organizationunit.ChildrenTable, organizationunit.ChildrenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUsers queries the users edge of a OrganizationUnit.
+func (c *OrganizationUnitClient) QueryUsers(_m *OrganizationUnit) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, organizationunit.UsersTable, organizationunit.UsersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRoleScopes queries the role_scopes edge of a OrganizationUnit.
+func (c *OrganizationUnitClient) QueryRoleScopes(_m *OrganizationUnit) *UserRoleScopeQuery {
+	query := (&UserRoleScopeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, id),
+			sqlgraph.To(userrolescope.Table, userrolescope.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organizationunit.RoleScopesTable, organizationunit.RoleScopesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OrganizationUnitClient) Hooks() []Hook {
+	return c.hooks.OrganizationUnit
+}
+
+// Interceptors returns the client interceptors.
+func (c *OrganizationUnitClient) Interceptors() []Interceptor {
+	return c.inters.OrganizationUnit
+}
+
+func (c *OrganizationUnitClient) mutate(ctx context.Context, m *OrganizationUnitMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OrganizationUnitCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OrganizationUnitUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OrganizationUnitUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OrganizationUnitDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown OrganizationUnit mutation op: %q", m.Op())
 	}
 }
 
@@ -851,6 +1064,22 @@ func (c *RoleClient) QueryServiceAccounts(_m *Role) *ServiceAccountQuery {
 			sqlgraph.From(role.Table, role.FieldID, id),
 			sqlgraph.To(serviceaccount.Table, serviceaccount.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, true, role.ServiceAccountsTable, role.ServiceAccountsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRoleScopes queries the role_scopes edge of a Role.
+func (c *RoleClient) QueryRoleScopes(_m *Role) *UserRoleScopeQuery {
+	query := (&UserRoleScopeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(role.Table, role.FieldID, id),
+			sqlgraph.To(userrolescope.Table, userrolescope.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, role.RoleScopesTable, role.RoleScopesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1470,6 +1699,38 @@ func (c *UserClient) QuerySessions(_m *User) *UserSessionQuery {
 	return query
 }
 
+// QueryRoleScopes queries the role_scopes edge of a User.
+func (c *UserClient) QueryRoleScopes(_m *User) *UserRoleScopeQuery {
+	query := (&UserRoleScopeClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(userrolescope.Table, userrolescope.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, user.RoleScopesTable, user.RoleScopesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrganizationUnit queries the organization_unit edge of a User.
+func (c *UserClient) QueryOrganizationUnit(_m *User) *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, user.OrganizationUnitTable, user.OrganizationUnitColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *UserClient) Hooks() []Hook {
 	return c.hooks.User
@@ -1492,6 +1753,187 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 		return (&UserDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown User mutation op: %q", m.Op())
+	}
+}
+
+// UserRoleScopeClient is a client for the UserRoleScope schema.
+type UserRoleScopeClient struct {
+	config
+}
+
+// NewUserRoleScopeClient returns a client for the UserRoleScope from the given config.
+func NewUserRoleScopeClient(c config) *UserRoleScopeClient {
+	return &UserRoleScopeClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `userrolescope.Hooks(f(g(h())))`.
+func (c *UserRoleScopeClient) Use(hooks ...Hook) {
+	c.hooks.UserRoleScope = append(c.hooks.UserRoleScope, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `userrolescope.Intercept(f(g(h())))`.
+func (c *UserRoleScopeClient) Intercept(interceptors ...Interceptor) {
+	c.inters.UserRoleScope = append(c.inters.UserRoleScope, interceptors...)
+}
+
+// Create returns a builder for creating a UserRoleScope entity.
+func (c *UserRoleScopeClient) Create() *UserRoleScopeCreate {
+	mutation := newUserRoleScopeMutation(c.config, OpCreate)
+	return &UserRoleScopeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of UserRoleScope entities.
+func (c *UserRoleScopeClient) CreateBulk(builders ...*UserRoleScopeCreate) *UserRoleScopeCreateBulk {
+	return &UserRoleScopeCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *UserRoleScopeClient) MapCreateBulk(slice any, setFunc func(*UserRoleScopeCreate, int)) *UserRoleScopeCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &UserRoleScopeCreateBulk{err: fmt.Errorf("calling to UserRoleScopeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*UserRoleScopeCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &UserRoleScopeCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for UserRoleScope.
+func (c *UserRoleScopeClient) Update() *UserRoleScopeUpdate {
+	mutation := newUserRoleScopeMutation(c.config, OpUpdate)
+	return &UserRoleScopeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *UserRoleScopeClient) UpdateOne(_m *UserRoleScope) *UserRoleScopeUpdateOne {
+	mutation := newUserRoleScopeMutation(c.config, OpUpdateOne, withUserRoleScope(_m))
+	return &UserRoleScopeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *UserRoleScopeClient) UpdateOneID(id int) *UserRoleScopeUpdateOne {
+	mutation := newUserRoleScopeMutation(c.config, OpUpdateOne, withUserRoleScopeID(id))
+	return &UserRoleScopeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for UserRoleScope.
+func (c *UserRoleScopeClient) Delete() *UserRoleScopeDelete {
+	mutation := newUserRoleScopeMutation(c.config, OpDelete)
+	return &UserRoleScopeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *UserRoleScopeClient) DeleteOne(_m *UserRoleScope) *UserRoleScopeDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *UserRoleScopeClient) DeleteOneID(id int) *UserRoleScopeDeleteOne {
+	builder := c.Delete().Where(userrolescope.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &UserRoleScopeDeleteOne{builder}
+}
+
+// Query returns a query builder for UserRoleScope.
+func (c *UserRoleScopeClient) Query() *UserRoleScopeQuery {
+	return &UserRoleScopeQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeUserRoleScope},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a UserRoleScope entity by its id.
+func (c *UserRoleScopeClient) Get(ctx context.Context, id int) (*UserRoleScope, error) {
+	return c.Query().Where(userrolescope.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *UserRoleScopeClient) GetX(ctx context.Context, id int) *UserRoleScope {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryUser queries the user edge of a UserRoleScope.
+func (c *UserRoleScopeClient) QueryUser(_m *UserRoleScope) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userrolescope.Table, userrolescope.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, userrolescope.UserTable, userrolescope.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRole queries the role edge of a UserRoleScope.
+func (c *UserRoleScopeClient) QueryRole(_m *UserRoleScope) *RoleQuery {
+	query := (&RoleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userrolescope.Table, userrolescope.FieldID, id),
+			sqlgraph.To(role.Table, role.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, userrolescope.RoleTable, userrolescope.RoleColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOrganizationUnit queries the organization_unit edge of a UserRoleScope.
+func (c *UserRoleScopeClient) QueryOrganizationUnit(_m *UserRoleScope) *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(userrolescope.Table, userrolescope.FieldID, id),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, userrolescope.OrganizationUnitTable, userrolescope.OrganizationUnitColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *UserRoleScopeClient) Hooks() []Hook {
+	return c.hooks.UserRoleScope
+}
+
+// Interceptors returns the client interceptors.
+func (c *UserRoleScopeClient) Interceptors() []Interceptor {
+	return c.inters.UserRoleScope
+}
+
+func (c *UserRoleScopeClient) mutate(ctx context.Context, m *UserRoleScopeMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&UserRoleScopeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&UserRoleScopeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&UserRoleScopeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&UserRoleScopeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown UserRoleScope mutation op: %q", m.Op())
 	}
 }
 
@@ -1647,11 +2089,12 @@ func (c *UserSessionClient) mutate(ctx context.Context, m *UserSessionMutation) 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AuditLog, Module, Permission, Role, SSOProvider, ServiceAccount, SystemSetting,
-		User, UserSession []ent.Hook
+		AuditLog, Module, OrganizationUnit, Permission, Role, SSOProvider,
+		ServiceAccount, SystemSetting, User, UserRoleScope, UserSession []ent.Hook
 	}
 	inters struct {
-		AuditLog, Module, Permission, Role, SSOProvider, ServiceAccount, SystemSetting,
-		User, UserSession []ent.Interceptor
+		AuditLog, Module, OrganizationUnit, Permission, Role, SSOProvider,
+		ServiceAccount, SystemSetting, User, UserRoleScope,
+		UserSession []ent.Interceptor
 	}
 )

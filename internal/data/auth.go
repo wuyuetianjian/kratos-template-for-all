@@ -4,13 +4,16 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent"
 	entmodule "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
+	entorganizationunit "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	entpermission "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
 	entrole "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/role"
 	entuser "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
+	entuserrolescope "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	entusersession "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 
 	"entgo.io/ent/dialect/sql"
@@ -19,6 +22,39 @@ import (
 
 type authRepo struct {
 	data *Data
+}
+
+const rootOrganizationCode = "root"
+
+func (r *authRepo) BootstrapOrganization(ctx context.Context) (*biz.OrganizationUnit, error) {
+	module, err := r.ensureModule(ctx, "organizations", "Organization structure", true)
+	if err != nil {
+		return nil, err
+	}
+	for _, action := range []struct {
+		name        string
+		operation   string
+		description string
+	}{
+		{biz.PermissionActionRead, "/temperate.v1.TemperateService/ListOrganization*", "Read organization structure"},
+		{biz.PermissionActionWrite, "/temperate.v1.TemperateService/*Organization*", "Manage organization structure"},
+		{biz.PermissionActionGrant, "/temperate.v1.TemperateService/*RoleScope*", "Grant organization-scoped roles"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, action.name, action.operation, action.description, true); err != nil {
+			return nil, err
+		}
+	}
+	root, err := r.ensureRootOrganization(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := r.data.WriteEnt.User.Update().
+		Where(entuser.OrganizationUnitIDIsNil()).
+		SetOrganizationUnitID(root.ID).
+		Save(ctx); err != nil {
+		return nil, err
+	}
+	return toBizOrganizationUnit(root), nil
 }
 
 func NewAuthRepo(data *Data) biz.AuthRepo {
@@ -61,8 +97,13 @@ func (r *authRepo) BootstrapAdmin(ctx context.Context, passwordHash string) (*bi
 	u, err := r.data.WriteEnt.User.Query().
 		Where(entuser.Username("admin")).
 		WithRoles(withRoleEdges).
+		WithOrganizationUnit().
 		Only(ctx)
 	if ent.IsNotFound(err) {
+		root, rootErr := r.ensureRootOrganization(ctx)
+		if rootErr != nil {
+			return nil, rootErr
+		}
 		u, err = r.data.WriteEnt.User.Create().
 			SetUsername("admin").
 			SetDisplayName("System Administrator").
@@ -70,6 +111,7 @@ func (r *authRepo) BootstrapAdmin(ctx context.Context, passwordHash string) (*bi
 			SetSystem(true).
 			SetInitialPasswordUsed(false).
 			SetAuthSources([]string{"local"}).
+			SetOrganizationUnitID(root.ID).
 			AddRoleIDs(role.ID).
 			Save(ctx)
 		if err != nil {
@@ -100,6 +142,8 @@ func (r *authRepo) FindUserByUsername(ctx context.Context, username string) (*bi
 	u, err := r.data.ReadEnt.User.Query().
 		Where(entuser.Username(username)).
 		WithRoles(withRoleEdges).
+		WithOrganizationUnit().
+		WithRoleScopes(withUserRoleScopeEdges).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errors.NotFound(bizReasonNotFound, "user not found")
@@ -131,6 +175,8 @@ func (r *authRepo) findUserByID(ctx context.Context, client *ent.Client, id int6
 	u, err := client.User.Query().
 		Where(entuser.ID(int(id))).
 		WithRoles(withRoleEdges).
+		WithOrganizationUnit().
+		WithRoleScopes(withUserRoleScopeEdges).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errors.NotFound(bizReasonNotFound, "user not found")
@@ -199,6 +245,20 @@ func (r *authRepo) EffectivePermissions(ctx context.Context, userID int64) ([]bi
 			return nil, nil, err
 		}
 	}
+	scopeRoles, err := r.data.ReadEnt.UserRoleScope.Query().
+		Where(entuserrolescope.UserID(int(userID))).
+		QueryRole().
+		WithPermissions(withPermissionEdges).
+		WithParents(withRoleEdges).
+		All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, role := range scopeRoles {
+		if err := r.collectRolePermissions(ctx, role, visitedRoles, permissionMap, &resultRoles); err != nil {
+			return nil, nil, err
+		}
+	}
 	permissions := make([]biz.Permission, 0, len(permissionMap))
 	for _, permission := range permissionMap {
 		permissions = append(permissions, permission)
@@ -246,6 +306,7 @@ func (r *authRepo) UpsertExternalUser(ctx context.Context, username, displayName
 	existing, err := r.data.ReadEnt.User.Query().
 		Where(entuser.Username(username)).
 		WithRoles(withRoleEdges).
+		WithOrganizationUnit().
 		Only(ctx)
 	if err == nil {
 		update := r.data.WriteEnt.User.UpdateOneID(existing.ID)
@@ -277,6 +338,10 @@ func (r *authRepo) UpsertExternalUser(ctx context.Context, username, displayName
 	if !ent.IsNotFound(err) {
 		return nil, err
 	}
+	root, err := r.ensureRootOrganization(ctx)
+	if err != nil {
+		return nil, err
+	}
 	u, err := r.data.WriteEnt.User.Create().
 		SetUsername(username).
 		SetPasswordHash("").
@@ -285,6 +350,7 @@ func (r *authRepo) UpsertExternalUser(ctx context.Context, username, displayName
 		SetSource(source).
 		SetAuthSources([]string{source}).
 		SetInitialPasswordUsed(true).
+		SetOrganizationUnitID(root.ID).
 		Save(ctx)
 	if err != nil {
 		return nil, err
@@ -293,12 +359,17 @@ func (r *authRepo) UpsertExternalUser(ctx context.Context, username, displayName
 }
 
 func (r *authRepo) CreateUser(ctx context.Context, in *biz.CreateUser) (*biz.User, error) {
+	orgID, err := r.validOrganizationForAssignment(ctx, in.OrganizationUnitID)
+	if err != nil {
+		return nil, err
+	}
 	u, err := r.data.WriteEnt.User.Create().
 		SetUsername(in.Username).
 		SetPasswordHash(in.Password).
 		SetDisplayName(in.DisplayName).
 		SetDisabled(in.Disabled).
 		SetAuthSources([]string{"local"}).
+		SetOrganizationUnitID(int(orgID)).
 		AddRoleIDs(intIDs(in.RoleIDs)...).
 		Save(ctx)
 	if ent.IsConstraintError(err) {
@@ -312,6 +383,17 @@ func (r *authRepo) CreateUser(ctx context.Context, in *biz.CreateUser) (*biz.Use
 
 func (r *authRepo) ListUsers(ctx context.Context, page biz.Page) ([]biz.User, int, error) {
 	query := r.data.ReadEnt.User.Query()
+	if page.OrganizationUnitID > 0 {
+		if page.IncludeDescendants {
+			ids, err := r.organizationSubtreeIDs(ctx, page.OrganizationUnitID)
+			if err != nil {
+				return nil, 0, err
+			}
+			query = query.Where(entuser.OrganizationUnitIDIn(intIDs(ids)...))
+		} else {
+			query = query.Where(entuser.OrganizationUnitID(int(page.OrganizationUnitID)))
+		}
+	}
 	if page.Search != "" {
 		query = query.Where(entuser.Or(
 			entuser.UsernameContainsFold(page.Search),
@@ -324,6 +406,37 @@ func (r *authRepo) ListUsers(ctx context.Context, page biz.Page) ([]biz.User, in
 	}
 	users, err := query.
 		WithRoles(withRoleEdges).
+		WithOrganizationUnit().
+		WithRoleScopes(withUserRoleScopeEdges).
+		Order(entuser.ByID(sql.OrderAsc())).
+		Limit(page.Size).
+		Offset(page.Token).
+		All(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	return toBizUsers(users), total, nil
+}
+
+func (r *authRepo) ListUsersByOrganizations(ctx context.Context, page biz.Page, organizationIDs []int64) ([]biz.User, int, error) {
+	if len(organizationIDs) == 0 {
+		return []biz.User{}, 0, nil
+	}
+	query := r.data.ReadEnt.User.Query().Where(entuser.OrganizationUnitIDIn(intIDs(organizationIDs)...))
+	if page.Search != "" {
+		query = query.Where(entuser.Or(
+			entuser.UsernameContainsFold(page.Search),
+			entuser.DisplayNameContainsFold(page.Search),
+		))
+	}
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	users, err := query.
+		WithRoles(withRoleEdges).
+		WithOrganizationUnit().
+		WithRoleScopes(withUserRoleScopeEdges).
 		Order(entuser.ByID(sql.OrderAsc())).
 		Limit(page.Size).
 		Offset(page.Token).
@@ -338,13 +451,107 @@ func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.Use
 	updater := r.data.WriteEnt.User.UpdateOneID(int(in.ID)).
 		SetDisplayName(in.DisplayName).
 		SetDisabled(in.Disabled)
-	if len(in.RoleIDs) > 0 {
+	if in.OrganizationUnitID > 0 {
+		orgID, err := r.validOrganizationForAssignment(ctx, in.OrganizationUnitID)
+		if err != nil {
+			return nil, err
+		}
+		updater.SetOrganizationUnitID(int(orgID))
+	}
+	if in.RoleIDs != nil {
 		updater.ClearRoles().AddRoleIDs(intIDs(in.RoleIDs)...)
 	}
 	if err := updater.Exec(ctx); err != nil {
 		return nil, err
 	}
 	return r.FindUserByID(ctx, in.ID)
+}
+
+func (r *authRepo) AssignUserOrganization(ctx context.Context, userID, organizationUnitID int64) (*biz.User, error) {
+	orgID, err := r.validOrganizationForAssignment(ctx, organizationUnitID)
+	if err != nil {
+		return nil, err
+	}
+	if err := r.data.WriteEnt.User.UpdateOneID(int(userID)).SetOrganizationUnitID(int(orgID)).Exec(ctx); err != nil {
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound(bizReasonNotFound, "user not found")
+		}
+		return nil, err
+	}
+	return r.FindUserByID(ctx, userID)
+}
+
+func (r *authRepo) ListUserRoleScopes(ctx context.Context, userID int64) ([]biz.UserRoleScope, error) {
+	if _, err := r.data.ReadEnt.User.Get(ctx, int(userID)); ent.IsNotFound(err) {
+		return nil, errors.NotFound(bizReasonNotFound, "user not found")
+	} else if err != nil {
+		return nil, err
+	}
+	scopes, err := r.data.ReadEnt.UserRoleScope.Query().
+		Where(entuserrolescope.UserID(int(userID))).
+		WithRole(withRoleEdges).
+		WithOrganizationUnit().
+		Order(entuserrolescope.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return toBizUserRoleScopes(scopes), nil
+}
+
+func (r *authRepo) SetUserRoleScopes(ctx context.Context, userID int64, scopes []biz.SetUserRoleScope) ([]biz.UserRoleScope, error) {
+	if _, err := r.data.ReadEnt.User.Get(ctx, int(userID)); ent.IsNotFound(err) {
+		return nil, errors.NotFound(bizReasonNotFound, "user not found")
+	} else if err != nil {
+		return nil, err
+	}
+	tx, err := r.data.WriteEnt.Tx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := tx.UserRoleScope.Delete().Where(entuserrolescope.UserID(int(userID))).Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		return nil, err
+	}
+	for _, scope := range scopes {
+		if scope.RoleID <= 0 || scope.OrganizationUnitID <= 0 {
+			_ = tx.Rollback()
+			return nil, errors.BadRequest(bizReasonInvalidHierarchy, "role and organization are required")
+		}
+		org, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(scope.OrganizationUnitID))
+		if ent.IsNotFound(err) {
+			_ = tx.Rollback()
+			return nil, errors.NotFound(bizReasonNotFound, "organization not found")
+		}
+		if err != nil {
+			_ = tx.Rollback()
+			return nil, err
+		}
+		if org.Disabled {
+			_ = tx.Rollback()
+			return nil, errors.BadRequest(bizReasonInvalidHierarchy, "disabled organization cannot be used for authorization")
+		}
+		if _, err := r.data.ReadEnt.Role.Get(ctx, int(scope.RoleID)); ent.IsNotFound(err) {
+			_ = tx.Rollback()
+			return nil, errors.NotFound(bizReasonNotFound, "role not found")
+		} else if err != nil {
+			_ = tx.Rollback()
+			return nil, err
+		}
+		if err := tx.UserRoleScope.Create().
+			SetUserID(int(userID)).
+			SetRoleID(int(scope.RoleID)).
+			SetOrganizationUnitID(int(scope.OrganizationUnitID)).
+			SetIncludeDescendants(scope.IncludeDescendants).
+			Exec(ctx); err != nil {
+			_ = tx.Rollback()
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return r.ListUserRoleScopes(ctx, userID)
 }
 
 func (r *authRepo) UpdateUserTheme(ctx context.Context, in *biz.UpdateUserTheme) (*biz.User, error) {
@@ -415,6 +622,260 @@ func (r *authRepo) AssignUserRoles(ctx context.Context, userID int64, roleIDs []
 		return nil, err
 	}
 	return r.FindUserByID(ctx, userID)
+}
+
+func (r *authRepo) CreateOrganizationUnit(ctx context.Context, in *biz.CreateOrganizationUnit) (*biz.OrganizationUnit, error) {
+	if strings.TrimSpace(in.Name) == "" {
+		return nil, errors.BadRequest(bizReasonInvalidHierarchy, "organization name is required")
+	}
+	if in.ParentID <= 0 {
+		root, err := r.ensureRootOrganization(ctx)
+		if err != nil {
+			return nil, err
+		}
+		in.ParentID = int64(root.ID)
+	}
+	parent, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(in.ParentID))
+	if ent.IsNotFound(err) {
+		return nil, errors.NotFound(bizReasonNotFound, "parent organization not found")
+	}
+	if err != nil {
+		return nil, err
+	}
+	if parent.Disabled {
+		return nil, errors.BadRequest(bizReasonInvalidHierarchy, "disabled parent organization cannot be used")
+	}
+	create := r.data.WriteEnt.OrganizationUnit.Create().
+		SetParentID(int(in.ParentID)).
+		SetName(strings.TrimSpace(in.Name)).
+		SetDescription(in.Description).
+		SetSortOrder(int(in.SortOrder)).
+		SetDisabled(in.Disabled)
+	if strings.TrimSpace(in.Code) != "" {
+		create.SetCode(strings.TrimSpace(in.Code))
+	}
+	org, err := create.Save(ctx)
+	if ent.IsConstraintError(err) {
+		return nil, errors.Conflict(bizReasonAlreadyExists, "organization already exists")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return r.GetOrganizationUnit(ctx, int64(org.ID))
+}
+
+func (r *authRepo) ListOrganizationUnits(ctx context.Context, filter biz.OrganizationUnitFilter, page biz.Page) ([]biz.OrganizationUnit, int, error) {
+	query := r.data.ReadEnt.OrganizationUnit.Query()
+	if !filter.IncludeDisabled {
+		query = query.Where(entorganizationunit.Disabled(false))
+	}
+	if filter.ParentID > 0 {
+		query = query.Where(entorganizationunit.ParentID(int(filter.ParentID)))
+	}
+	if filter.Search != "" {
+		query = query.Where(entorganizationunit.Or(
+			entorganizationunit.NameContainsFold(filter.Search),
+			entorganizationunit.CodeContainsFold(filter.Search),
+		))
+	}
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	orgs, err := query.
+		WithChildren().
+		WithUsers().
+		Order(entorganizationunit.BySortOrder(sql.OrderAsc()), entorganizationunit.ByID(sql.OrderAsc())).
+		Limit(page.Size).
+		Offset(page.Token).
+		All(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	return toBizOrganizationUnits(orgs), total, nil
+}
+
+func (r *authRepo) ListOrganizationTree(ctx context.Context, filter biz.OrganizationUnitFilter) ([]biz.OrganizationUnit, error) {
+	query := r.data.ReadEnt.OrganizationUnit.Query()
+	if !filter.IncludeDisabled {
+		query = query.Where(entorganizationunit.Disabled(false))
+	}
+	if filter.Search != "" {
+		query = query.Where(entorganizationunit.Or(
+			entorganizationunit.NameContainsFold(filter.Search),
+			entorganizationunit.CodeContainsFold(filter.Search),
+		))
+	}
+	orgs, err := query.
+		WithUsers().
+		Order(entorganizationunit.BySortOrder(sql.OrderAsc()), entorganizationunit.ByID(sql.OrderAsc())).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return buildOrganizationTree(toBizOrganizationUnits(orgs)), nil
+}
+
+func (r *authRepo) GetOrganizationUnit(ctx context.Context, id int64) (*biz.OrganizationUnit, error) {
+	org, err := r.data.ReadEnt.OrganizationUnit.Query().
+		Where(entorganizationunit.ID(int(id))).
+		WithChildren().
+		WithUsers().
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, errors.NotFound(bizReasonNotFound, "organization not found")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return toBizOrganizationUnit(org), nil
+}
+
+func (r *authRepo) UpdateOrganizationUnit(ctx context.Context, in *biz.UpdateOrganizationUnit) (*biz.OrganizationUnit, error) {
+	current, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(in.ID))
+	if ent.IsNotFound(err) {
+		return nil, errors.NotFound(bizReasonNotFound, "organization not found")
+	}
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(in.Name)
+	if name == "" {
+		name = current.Name
+	}
+	updater := r.data.WriteEnt.OrganizationUnit.UpdateOneID(int(in.ID)).
+		SetName(name).
+		SetDescription(in.Description).
+		SetSortOrder(int(in.SortOrder)).
+		SetDisabled(in.Disabled)
+	if strings.TrimSpace(in.Code) != "" {
+		updater.SetCode(strings.TrimSpace(in.Code))
+	}
+	currentParentID := intPtrValue(current.ParentID)
+	if in.ParentID > 0 && int(in.ParentID) != currentParentID {
+		if current.System || currentParentID == 0 {
+			return nil, errors.Forbidden(bizReasonSystemProtected, "root organization cannot be moved")
+		}
+		if in.ParentID == in.ID {
+			return nil, errors.BadRequest(bizReasonInvalidHierarchy, "organization cannot be its own parent")
+		}
+		descendants, err := r.organizationSubtreeIDs(ctx, in.ID)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Contains(descendants, in.ParentID) {
+			return nil, errors.BadRequest(bizReasonInvalidHierarchy, "organization hierarchy cycle detected")
+		}
+		parent, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(in.ParentID))
+		if ent.IsNotFound(err) {
+			return nil, errors.NotFound(bizReasonNotFound, "parent organization not found")
+		}
+		if err != nil {
+			return nil, err
+		}
+		if parent.Disabled {
+			return nil, errors.BadRequest(bizReasonInvalidHierarchy, "disabled parent organization cannot be used")
+		}
+		updater.SetParentID(int(in.ParentID))
+	}
+	org, err := updater.Save(ctx)
+	if ent.IsConstraintError(err) {
+		return nil, errors.Conflict(bizReasonAlreadyExists, "organization already exists")
+	}
+	if err != nil {
+		return nil, err
+	}
+	return r.GetOrganizationUnit(ctx, int64(org.ID))
+}
+
+func (r *authRepo) DeleteOrganizationUnit(ctx context.Context, id int64) error {
+	org, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(id))
+	if ent.IsNotFound(err) {
+		return errors.NotFound(bizReasonNotFound, "organization not found")
+	}
+	if err != nil {
+		return err
+	}
+	if org.System || intPtrValue(org.ParentID) == 0 {
+		return errors.Forbidden(bizReasonSystemProtected, "root organization cannot be deleted")
+	}
+	childCount, err := r.data.ReadEnt.OrganizationUnit.Query().Where(entorganizationunit.ParentID(int(id))).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if childCount > 0 {
+		return errors.BadRequest(bizReasonOrganizationInUse, "organization has child units")
+	}
+	subtreeIDs, err := r.organizationSubtreeIDs(ctx, id)
+	if err != nil {
+		return err
+	}
+	userCount, err := r.data.ReadEnt.User.Query().Where(entuser.OrganizationUnitIDIn(intIDs(subtreeIDs)...)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if userCount > 0 {
+		return errors.BadRequest(bizReasonOrganizationInUse, "organization has users")
+	}
+	scopeCount, err := r.data.ReadEnt.UserRoleScope.Query().Where(entuserrolescope.OrganizationUnitIDIn(intIDs(subtreeIDs)...)).Count(ctx)
+	if err != nil {
+		return err
+	}
+	if scopeCount > 0 {
+		return errors.BadRequest(bizReasonOrganizationInUse, "organization has role scopes")
+	}
+	return r.data.WriteEnt.OrganizationUnit.DeleteOneID(int(id)).Exec(ctx)
+}
+
+func (r *authRepo) AccessibleOrganizationIDs(ctx context.Context, userID int64, operation string) ([]int64, bool, error) {
+	permissions, roles, err := r.globalPermissions(ctx, userID)
+	if err != nil {
+		return nil, false, err
+	}
+	if hasBizPermission(roles, permissions, operation) {
+		return nil, true, nil
+	}
+	scopes, err := r.data.ReadEnt.UserRoleScope.Query().
+		Where(entuserrolescope.UserID(int(userID))).
+		WithRole(withRoleEdges).
+		All(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	ids := map[int64]struct{}{}
+	for _, scope := range scopes {
+		if scope.Edges.Role == nil {
+			continue
+		}
+		scopePermissions := map[int]biz.Permission{}
+		scopeRoles := []biz.Role{}
+		if err := r.collectRolePermissions(ctx, scope.Edges.Role, map[int]struct{}{}, scopePermissions, &scopeRoles); err != nil {
+			return nil, false, err
+		}
+		perms := make([]biz.Permission, 0, len(scopePermissions))
+		for _, permission := range scopePermissions {
+			perms = append(perms, permission)
+		}
+		if !hasBizPermission(scopeRoles, perms, operation) {
+			continue
+		}
+		if scope.IncludeDescendants {
+			subtree, err := r.organizationSubtreeIDs(ctx, int64(scope.OrganizationUnitID))
+			if err != nil {
+				return nil, false, err
+			}
+			for _, id := range subtree {
+				ids[id] = struct{}{}
+			}
+			continue
+		}
+		ids[int64(scope.OrganizationUnitID)] = struct{}{}
+	}
+	result := make([]int64, 0, len(ids))
+	for id := range ids {
+		result = append(result, id)
+	}
+	return result, false, nil
 }
 
 func (r *authRepo) CreateRole(ctx context.Context, in *biz.CreateRole) (*biz.Role, error) {
@@ -596,6 +1057,87 @@ func (r *authRepo) ensureModule(ctx context.Context, name, description string, s
 	return module, err
 }
 
+func (r *authRepo) ensureRootOrganization(ctx context.Context) (*ent.OrganizationUnit, error) {
+	root, err := r.data.WriteEnt.OrganizationUnit.Query().
+		Where(entorganizationunit.Code(rootOrganizationCode)).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return r.data.WriteEnt.OrganizationUnit.Create().
+			SetName("root").
+			SetCode(rootOrganizationCode).
+			SetDescription("Root organization").
+			SetSystem(true).
+			Save(ctx)
+	}
+	return root, err
+}
+
+func (r *authRepo) validOrganizationForAssignment(ctx context.Context, organizationUnitID int64) (int64, error) {
+	if organizationUnitID <= 0 {
+		root, err := r.ensureRootOrganization(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return int64(root.ID), nil
+	}
+	org, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(organizationUnitID))
+	if ent.IsNotFound(err) {
+		return 0, errors.NotFound(bizReasonNotFound, "organization not found")
+	}
+	if err != nil {
+		return 0, err
+	}
+	if org.Disabled {
+		return 0, errors.BadRequest(bizReasonInvalidHierarchy, "disabled organization cannot be assigned")
+	}
+	return int64(org.ID), nil
+}
+
+func (r *authRepo) organizationSubtreeIDs(ctx context.Context, rootID int64) ([]int64, error) {
+	result := []int64{rootID}
+	queue := []int{int(rootID)}
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+		children, err := r.data.ReadEnt.OrganizationUnit.Query().
+			Where(entorganizationunit.ParentID(current)).
+			All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, child := range children {
+			result = append(result, int64(child.ID))
+			queue = append(queue, child.ID)
+		}
+	}
+	return result, nil
+}
+
+func (r *authRepo) globalPermissions(ctx context.Context, userID int64) ([]biz.Permission, []biz.Role, error) {
+	roles, err := r.data.ReadEnt.User.Query().
+		Where(entuser.ID(int(userID))).
+		QueryRoles().
+		WithPermissions(withPermissionEdges).
+		WithParents(withRoleEdges).
+		All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	visitedRoles := map[int]struct{}{}
+	permissionMap := map[int]biz.Permission{}
+	resultRoles := make([]biz.Role, 0, len(roles))
+	for _, role := range roles {
+		if err := r.collectRolePermissions(ctx, role, visitedRoles, permissionMap, &resultRoles); err != nil {
+			return nil, nil, err
+		}
+	}
+	permissions := make([]biz.Permission, 0, len(permissionMap))
+	for _, permission := range permissionMap {
+		permissions = append(permissions, permission)
+	}
+	return permissions, resultRoles, nil
+}
+
 func (r *authRepo) ensurePermission(ctx context.Context, module *ent.Module, action, operation, description string, system bool) (*ent.Permission, error) {
 	permission, err := r.data.WriteEnt.Permission.Query().
 		Where(entpermission.Action(action), entpermission.HasModuleWith(entmodule.ID(module.ID))).
@@ -716,12 +1258,23 @@ func withPermissionEdges(query *ent.PermissionQuery) {
 	query.WithModule()
 }
 
+func withUserRoleScopeEdges(query *ent.UserRoleScopeQuery) {
+	query.WithRole(withRoleEdges).WithOrganizationUnit()
+}
+
 func intIDs(ids []int64) []int {
 	result := make([]int, 0, len(ids))
 	for _, id := range ids {
 		result = append(result, int(id))
 	}
 	return result
+}
+
+func intPtrValue(value *int) int {
+	if value == nil {
+		return 0
+	}
+	return *value
 }
 
 func toBizUsers(users []*ent.User) []biz.User {
@@ -753,9 +1306,93 @@ func toBizUser(user *ent.User) *biz.User {
 		ThemePreset:         user.ThemePreset,
 		ThemeMode:           user.ThemeMode,
 		ThemeConfig:         user.ThemeConfig,
+		OrganizationUnitID:  int64(intPtrValue(user.OrganizationUnitID)),
+		OrganizationUnit:    toBizOrganizationUnit(user.Edges.OrganizationUnit),
+		RoleScopes:          toBizUserRoleScopes(user.Edges.RoleScopes),
 		Roles:               toBizRoles(user.Edges.Roles),
 		CreatedAt:           user.CreatedAt,
 		UpdatedAt:           user.UpdatedAt,
+	}
+}
+
+func toBizOrganizationUnits(orgs []*ent.OrganizationUnit) []biz.OrganizationUnit {
+	result := make([]biz.OrganizationUnit, 0, len(orgs))
+	for _, org := range orgs {
+		if converted := toBizOrganizationUnit(org); converted != nil {
+			result = append(result, *converted)
+		}
+	}
+	return result
+}
+
+func toBizOrganizationUnit(org *ent.OrganizationUnit) *biz.OrganizationUnit {
+	if org == nil {
+		return nil
+	}
+	children := make([]biz.OrganizationUnit, 0, len(org.Edges.Children))
+	for _, child := range org.Edges.Children {
+		if converted := toBizOrganizationUnit(child); converted != nil {
+			children = append(children, *converted)
+		}
+	}
+	return &biz.OrganizationUnit{
+		ID:          int64(org.ID),
+		ParentID:    int64(intPtrValue(org.ParentID)),
+		Name:        org.Name,
+		Code:        org.Code,
+		Description: org.Description,
+		SortOrder:   int32(org.SortOrder),
+		Disabled:    org.Disabled,
+		System:      org.System,
+		Children:    children,
+		UserCount:   int32(len(org.Edges.Users)),
+		CreatedAt:   org.CreatedAt,
+		UpdatedAt:   org.UpdatedAt,
+	}
+}
+
+func buildOrganizationTree(flat []biz.OrganizationUnit) []biz.OrganizationUnit {
+	byID := map[int64]*biz.OrganizationUnit{}
+	for i := range flat {
+		unit := flat[i]
+		unit.Children = nil
+		byID[unit.ID] = &unit
+	}
+	roots := []biz.OrganizationUnit{}
+	for _, unit := range byID {
+		if unit.ParentID > 0 {
+			if parent, ok := byID[unit.ParentID]; ok {
+				parent.Children = append(parent.Children, *unit)
+				continue
+			}
+		}
+		roots = append(roots, *unit)
+	}
+	return roots
+}
+
+func toBizUserRoleScopes(scopes []*ent.UserRoleScope) []biz.UserRoleScope {
+	result := make([]biz.UserRoleScope, 0, len(scopes))
+	for _, scope := range scopes {
+		result = append(result, *toBizUserRoleScope(scope))
+	}
+	return result
+}
+
+func toBizUserRoleScope(scope *ent.UserRoleScope) *biz.UserRoleScope {
+	if scope == nil {
+		return nil
+	}
+	return &biz.UserRoleScope{
+		ID:                 int64(scope.ID),
+		UserID:             int64(scope.UserID),
+		RoleID:             int64(scope.RoleID),
+		Role:               toBizRole(scope.Edges.Role),
+		OrganizationUnitID: int64(scope.OrganizationUnitID),
+		OrganizationUnit:   toBizOrganizationUnit(scope.Edges.OrganizationUnit),
+		IncludeDescendants: scope.IncludeDescendants,
+		CreatedAt:          scope.CreatedAt,
+		UpdatedAt:          scope.UpdatedAt,
 	}
 }
 
@@ -768,6 +1405,9 @@ func toBizRoles(roles []*ent.Role) []biz.Role {
 }
 
 func toBizRole(role *ent.Role) *biz.Role {
+	if role == nil {
+		return nil
+	}
 	return &biz.Role{
 		ID:             int64(role.ID),
 		Name:           role.Name,
@@ -805,12 +1445,32 @@ func toBizPermission(permission *ent.Permission) *biz.Permission {
 	}
 }
 
+func hasBizPermission(roles []biz.Role, permissions []biz.Permission, operation string) bool {
+	if slices.ContainsFunc(roles, func(role biz.Role) bool { return role.Name == "Admin" }) {
+		return true
+	}
+	for _, permission := range permissions {
+		if permission.Module == "system" && permission.Action == "*" {
+			return true
+		}
+		if permission.Operation != "" && permission.Operation == operation {
+			return true
+		}
+		if permission.Operation != "" && strings.HasSuffix(permission.Operation, "*") &&
+			strings.HasPrefix(operation, strings.TrimSuffix(permission.Operation, "*")) {
+			return true
+		}
+	}
+	return false
+}
+
 const (
-	bizReasonNotFound         = "NOT_FOUND"
-	bizReasonAlreadyExists    = "ALREADY_EXISTS"
-	bizReasonSystemProtected  = "SYSTEM_PROTECTED"
-	bizReasonInvalidHierarchy = "INVALID_ROLE_INHERITANCE"
-	bizReasonUnauthorized     = "UNAUTHORIZED"
+	bizReasonNotFound          = "NOT_FOUND"
+	bizReasonAlreadyExists     = "ALREADY_EXISTS"
+	bizReasonSystemProtected   = "SYSTEM_PROTECTED"
+	bizReasonInvalidHierarchy  = "INVALID_ROLE_INHERITANCE"
+	bizReasonUnauthorized      = "UNAUTHORIZED"
+	bizReasonOrganizationInUse = "ORGANIZATION_IN_USE"
 )
 
 func unsupported(msg string) error {

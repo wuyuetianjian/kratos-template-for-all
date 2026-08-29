@@ -34,6 +34,9 @@ const (
 	TemperateService_DeleteUser_FullMethodName                    = "/temperate.v1.TemperateService/DeleteUser"
 	TemperateService_ResetUserPassword_FullMethodName             = "/temperate.v1.TemperateService/ResetUserPassword"
 	TemperateService_AssignUserRoles_FullMethodName               = "/temperate.v1.TemperateService/AssignUserRoles"
+	TemperateService_AssignUserOrganization_FullMethodName        = "/temperate.v1.TemperateService/AssignUserOrganization"
+	TemperateService_ListUserRoleScopes_FullMethodName            = "/temperate.v1.TemperateService/ListUserRoleScopes"
+	TemperateService_SetUserRoleScopes_FullMethodName             = "/temperate.v1.TemperateService/SetUserRoleScopes"
 	TemperateService_DeleteUserAuthSource_FullMethodName          = "/temperate.v1.TemperateService/DeleteUserAuthSource"
 	TemperateService_CreateRole_FullMethodName                    = "/temperate.v1.TemperateService/CreateRole"
 	TemperateService_ListRoles_FullMethodName                     = "/temperate.v1.TemperateService/ListRoles"
@@ -54,6 +57,12 @@ const (
 	TemperateService_UpdateSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/UpdateSSOProvider"
 	TemperateService_TestSSOProvider_FullMethodName               = "/temperate.v1.TemperateService/TestSSOProvider"
 	TemperateService_DeleteSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/DeleteSSOProvider"
+	TemperateService_CreateOrganizationUnit_FullMethodName        = "/temperate.v1.TemperateService/CreateOrganizationUnit"
+	TemperateService_ListOrganizationUnits_FullMethodName         = "/temperate.v1.TemperateService/ListOrganizationUnits"
+	TemperateService_ListOrganizationTree_FullMethodName          = "/temperate.v1.TemperateService/ListOrganizationTree"
+	TemperateService_GetOrganizationUnit_FullMethodName           = "/temperate.v1.TemperateService/GetOrganizationUnit"
+	TemperateService_UpdateOrganizationUnit_FullMethodName        = "/temperate.v1.TemperateService/UpdateOrganizationUnit"
+	TemperateService_DeleteOrganizationUnit_FullMethodName        = "/temperate.v1.TemperateService/DeleteOrganizationUnit"
 	TemperateService_GenerateSAMLKeyPair_FullMethodName           = "/temperate.v1.TemperateService/GenerateSAMLKeyPair"
 	TemperateService_ListSessions_FullMethodName                  = "/temperate.v1.TemperateService/ListSessions"
 	TemperateService_KickSession_FullMethodName                   = "/temperate.v1.TemperateService/KickSession"
@@ -91,6 +100,9 @@ type TemperateServiceClient interface {
 	DeleteUser(ctx context.Context, in *DeleteUserRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ResetUserPassword(ctx context.Context, in *ResetUserPasswordRequest, opts ...grpc.CallOption) (*ResetUserPasswordReply, error)
 	AssignUserRoles(ctx context.Context, in *AssignUserRolesRequest, opts ...grpc.CallOption) (*User, error)
+	AssignUserOrganization(ctx context.Context, in *AssignUserOrganizationRequest, opts ...grpc.CallOption) (*User, error)
+	ListUserRoleScopes(ctx context.Context, in *ListUserRoleScopesRequest, opts ...grpc.CallOption) (*ListUserRoleScopesReply, error)
+	SetUserRoleScopes(ctx context.Context, in *SetUserRoleScopesRequest, opts ...grpc.CallOption) (*ListUserRoleScopesReply, error)
 	DeleteUserAuthSource(ctx context.Context, in *DeleteUserAuthSourceRequest, opts ...grpc.CallOption) (*User, error)
 	CreateRole(ctx context.Context, in *CreateRoleRequest, opts ...grpc.CallOption) (*Role, error)
 	ListRoles(ctx context.Context, in *ListRolesRequest, opts ...grpc.CallOption) (*ListRolesReply, error)
@@ -113,6 +125,12 @@ type TemperateServiceClient interface {
 	UpdateSSOProvider(ctx context.Context, in *UpdateSSOProviderRequest, opts ...grpc.CallOption) (*SSOProvider, error)
 	TestSSOProvider(ctx context.Context, in *TestSSOProviderRequest, opts ...grpc.CallOption) (*TestSSOProviderReply, error)
 	DeleteSSOProvider(ctx context.Context, in *DeleteSSOProviderRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	CreateOrganizationUnit(ctx context.Context, in *CreateOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error)
+	ListOrganizationUnits(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...grpc.CallOption) (*ListOrganizationUnitsReply, error)
+	ListOrganizationTree(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...grpc.CallOption) (*ListOrganizationTreeReply, error)
+	GetOrganizationUnit(ctx context.Context, in *GetOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error)
+	UpdateOrganizationUnit(ctx context.Context, in *UpdateOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error)
+	DeleteOrganizationUnit(ctx context.Context, in *DeleteOrganizationUnitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Generate a self-signed SP key pair for SAML request signing.
 	GenerateSAMLKeyPair(ctx context.Context, in *GenerateSAMLKeyPairRequest, opts ...grpc.CallOption) (*GenerateSAMLKeyPairReply, error)
 	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*ListSessionsReply, error)
@@ -275,6 +293,36 @@ func (c *temperateServiceClient) AssignUserRoles(ctx context.Context, in *Assign
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(User)
 	err := c.cc.Invoke(ctx, TemperateService_AssignUserRoles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) AssignUserOrganization(ctx context.Context, in *AssignUserOrganizationRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, TemperateService_AssignUserOrganization_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) ListUserRoleScopes(ctx context.Context, in *ListUserRoleScopesRequest, opts ...grpc.CallOption) (*ListUserRoleScopesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUserRoleScopesReply)
+	err := c.cc.Invoke(ctx, TemperateService_ListUserRoleScopes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) SetUserRoleScopes(ctx context.Context, in *SetUserRoleScopesRequest, opts ...grpc.CallOption) (*ListUserRoleScopesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListUserRoleScopesReply)
+	err := c.cc.Invoke(ctx, TemperateService_SetUserRoleScopes_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -481,6 +529,66 @@ func (c *temperateServiceClient) DeleteSSOProvider(ctx context.Context, in *Dele
 	return out, nil
 }
 
+func (c *temperateServiceClient) CreateOrganizationUnit(ctx context.Context, in *CreateOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrganizationUnit)
+	err := c.cc.Invoke(ctx, TemperateService_CreateOrganizationUnit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) ListOrganizationUnits(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...grpc.CallOption) (*ListOrganizationUnitsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOrganizationUnitsReply)
+	err := c.cc.Invoke(ctx, TemperateService_ListOrganizationUnits_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) ListOrganizationTree(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...grpc.CallOption) (*ListOrganizationTreeReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOrganizationTreeReply)
+	err := c.cc.Invoke(ctx, TemperateService_ListOrganizationTree_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) GetOrganizationUnit(ctx context.Context, in *GetOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrganizationUnit)
+	err := c.cc.Invoke(ctx, TemperateService_GetOrganizationUnit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) UpdateOrganizationUnit(ctx context.Context, in *UpdateOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrganizationUnit)
+	err := c.cc.Invoke(ctx, TemperateService_UpdateOrganizationUnit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) DeleteOrganizationUnit(ctx context.Context, in *DeleteOrganizationUnitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, TemperateService_DeleteOrganizationUnit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *temperateServiceClient) GenerateSAMLKeyPair(ctx context.Context, in *GenerateSAMLKeyPairRequest, opts ...grpc.CallOption) (*GenerateSAMLKeyPairReply, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GenerateSAMLKeyPairReply)
@@ -669,6 +777,9 @@ type TemperateServiceServer interface {
 	DeleteUser(context.Context, *DeleteUserRequest) (*emptypb.Empty, error)
 	ResetUserPassword(context.Context, *ResetUserPasswordRequest) (*ResetUserPasswordReply, error)
 	AssignUserRoles(context.Context, *AssignUserRolesRequest) (*User, error)
+	AssignUserOrganization(context.Context, *AssignUserOrganizationRequest) (*User, error)
+	ListUserRoleScopes(context.Context, *ListUserRoleScopesRequest) (*ListUserRoleScopesReply, error)
+	SetUserRoleScopes(context.Context, *SetUserRoleScopesRequest) (*ListUserRoleScopesReply, error)
 	DeleteUserAuthSource(context.Context, *DeleteUserAuthSourceRequest) (*User, error)
 	CreateRole(context.Context, *CreateRoleRequest) (*Role, error)
 	ListRoles(context.Context, *ListRolesRequest) (*ListRolesReply, error)
@@ -691,6 +802,12 @@ type TemperateServiceServer interface {
 	UpdateSSOProvider(context.Context, *UpdateSSOProviderRequest) (*SSOProvider, error)
 	TestSSOProvider(context.Context, *TestSSOProviderRequest) (*TestSSOProviderReply, error)
 	DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error)
+	CreateOrganizationUnit(context.Context, *CreateOrganizationUnitRequest) (*OrganizationUnit, error)
+	ListOrganizationUnits(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationUnitsReply, error)
+	ListOrganizationTree(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationTreeReply, error)
+	GetOrganizationUnit(context.Context, *GetOrganizationUnitRequest) (*OrganizationUnit, error)
+	UpdateOrganizationUnit(context.Context, *UpdateOrganizationUnitRequest) (*OrganizationUnit, error)
+	DeleteOrganizationUnit(context.Context, *DeleteOrganizationUnitRequest) (*emptypb.Empty, error)
 	// Generate a self-signed SP key pair for SAML request signing.
 	GenerateSAMLKeyPair(context.Context, *GenerateSAMLKeyPairRequest) (*GenerateSAMLKeyPairReply, error)
 	ListSessions(context.Context, *ListSessionsRequest) (*ListSessionsReply, error)
@@ -761,6 +878,15 @@ func (UnimplementedTemperateServiceServer) ResetUserPassword(context.Context, *R
 func (UnimplementedTemperateServiceServer) AssignUserRoles(context.Context, *AssignUserRolesRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method AssignUserRoles not implemented")
 }
+func (UnimplementedTemperateServiceServer) AssignUserOrganization(context.Context, *AssignUserOrganizationRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method AssignUserOrganization not implemented")
+}
+func (UnimplementedTemperateServiceServer) ListUserRoleScopes(context.Context, *ListUserRoleScopesRequest) (*ListUserRoleScopesReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUserRoleScopes not implemented")
+}
+func (UnimplementedTemperateServiceServer) SetUserRoleScopes(context.Context, *SetUserRoleScopesRequest) (*ListUserRoleScopesReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetUserRoleScopes not implemented")
+}
 func (UnimplementedTemperateServiceServer) DeleteUserAuthSource(context.Context, *DeleteUserAuthSourceRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteUserAuthSource not implemented")
 }
@@ -820,6 +946,24 @@ func (UnimplementedTemperateServiceServer) TestSSOProvider(context.Context, *Tes
 }
 func (UnimplementedTemperateServiceServer) DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteSSOProvider not implemented")
+}
+func (UnimplementedTemperateServiceServer) CreateOrganizationUnit(context.Context, *CreateOrganizationUnitRequest) (*OrganizationUnit, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateOrganizationUnit not implemented")
+}
+func (UnimplementedTemperateServiceServer) ListOrganizationUnits(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationUnitsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOrganizationUnits not implemented")
+}
+func (UnimplementedTemperateServiceServer) ListOrganizationTree(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationTreeReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOrganizationTree not implemented")
+}
+func (UnimplementedTemperateServiceServer) GetOrganizationUnit(context.Context, *GetOrganizationUnitRequest) (*OrganizationUnit, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOrganizationUnit not implemented")
+}
+func (UnimplementedTemperateServiceServer) UpdateOrganizationUnit(context.Context, *UpdateOrganizationUnitRequest) (*OrganizationUnit, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateOrganizationUnit not implemented")
+}
+func (UnimplementedTemperateServiceServer) DeleteOrganizationUnit(context.Context, *DeleteOrganizationUnitRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteOrganizationUnit not implemented")
 }
 func (UnimplementedTemperateServiceServer) GenerateSAMLKeyPair(context.Context, *GenerateSAMLKeyPairRequest) (*GenerateSAMLKeyPairReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method GenerateSAMLKeyPair not implemented")
@@ -1141,6 +1285,60 @@ func _TemperateService_AssignUserRoles_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TemperateServiceServer).AssignUserRoles(ctx, req.(*AssignUserRolesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_AssignUserOrganization_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AssignUserOrganizationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).AssignUserOrganization(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_AssignUserOrganization_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).AssignUserOrganization(ctx, req.(*AssignUserOrganizationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_ListUserRoleScopes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUserRoleScopesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).ListUserRoleScopes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_ListUserRoleScopes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).ListUserRoleScopes(ctx, req.(*ListUserRoleScopesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_SetUserRoleScopes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetUserRoleScopesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).SetUserRoleScopes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_SetUserRoleScopes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).SetUserRoleScopes(ctx, req.(*SetUserRoleScopesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1501,6 +1699,114 @@ func _TemperateService_DeleteSSOProvider_Handler(srv interface{}, ctx context.Co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(TemperateServiceServer).DeleteSSOProvider(ctx, req.(*DeleteSSOProviderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_CreateOrganizationUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateOrganizationUnitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).CreateOrganizationUnit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_CreateOrganizationUnit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).CreateOrganizationUnit(ctx, req.(*CreateOrganizationUnitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_ListOrganizationUnits_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOrganizationUnitsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).ListOrganizationUnits(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_ListOrganizationUnits_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).ListOrganizationUnits(ctx, req.(*ListOrganizationUnitsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_ListOrganizationTree_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOrganizationUnitsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).ListOrganizationTree(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_ListOrganizationTree_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).ListOrganizationTree(ctx, req.(*ListOrganizationUnitsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_GetOrganizationUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOrganizationUnitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).GetOrganizationUnit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_GetOrganizationUnit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).GetOrganizationUnit(ctx, req.(*GetOrganizationUnitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_UpdateOrganizationUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateOrganizationUnitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).UpdateOrganizationUnit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_UpdateOrganizationUnit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).UpdateOrganizationUnit(ctx, req.(*UpdateOrganizationUnitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_DeleteOrganizationUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteOrganizationUnitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).DeleteOrganizationUnit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_DeleteOrganizationUnit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).DeleteOrganizationUnit(ctx, req.(*DeleteOrganizationUnitRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1875,6 +2181,18 @@ var TemperateService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TemperateService_AssignUserRoles_Handler,
 		},
 		{
+			MethodName: "AssignUserOrganization",
+			Handler:    _TemperateService_AssignUserOrganization_Handler,
+		},
+		{
+			MethodName: "ListUserRoleScopes",
+			Handler:    _TemperateService_ListUserRoleScopes_Handler,
+		},
+		{
+			MethodName: "SetUserRoleScopes",
+			Handler:    _TemperateService_SetUserRoleScopes_Handler,
+		},
+		{
 			MethodName: "DeleteUserAuthSource",
 			Handler:    _TemperateService_DeleteUserAuthSource_Handler,
 		},
@@ -1953,6 +2271,30 @@ var TemperateService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteSSOProvider",
 			Handler:    _TemperateService_DeleteSSOProvider_Handler,
+		},
+		{
+			MethodName: "CreateOrganizationUnit",
+			Handler:    _TemperateService_CreateOrganizationUnit_Handler,
+		},
+		{
+			MethodName: "ListOrganizationUnits",
+			Handler:    _TemperateService_ListOrganizationUnits_Handler,
+		},
+		{
+			MethodName: "ListOrganizationTree",
+			Handler:    _TemperateService_ListOrganizationTree_Handler,
+		},
+		{
+			MethodName: "GetOrganizationUnit",
+			Handler:    _TemperateService_GetOrganizationUnit_Handler,
+		},
+		{
+			MethodName: "UpdateOrganizationUnit",
+			Handler:    _TemperateService_UpdateOrganizationUnit_Handler,
+		},
+		{
+			MethodName: "DeleteOrganizationUnit",
+			Handler:    _TemperateService_DeleteOrganizationUnit_Handler,
 		},
 		{
 			MethodName: "GenerateSAMLKeyPair",
