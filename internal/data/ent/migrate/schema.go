@@ -54,6 +54,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "parent_id", Type: field.TypeInt, Nullable: true},
+		{Name: "leader_user_id", Type: field.TypeInt, Nullable: true},
 	}
 	// AuthOrganizationUnitsTable holds the schema information for the "auth_organization_units" table.
 	AuthOrganizationUnitsTable = &schema.Table{
@@ -65,6 +66,12 @@ var (
 				Symbol:     "auth_organization_units_auth_organization_units_children",
 				Columns:    []*schema.Column{AuthOrganizationUnitsColumns[9]},
 				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "auth_organization_units_auth_users_leader_user",
+				Columns:    []*schema.Column{AuthOrganizationUnitsColumns[10]},
+				RefColumns: []*schema.Column{AuthUsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -196,6 +203,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "organization_unit_id", Type: field.TypeInt, Nullable: true},
+		{Name: "manager_user_id", Type: field.TypeInt, Nullable: true},
 	}
 	// AuthUsersTable holds the schema information for the "auth_users" table.
 	AuthUsersTable = &schema.Table{
@@ -207,6 +215,12 @@ var (
 				Symbol:     "auth_users_auth_organization_units_organization_unit",
 				Columns:    []*schema.Column{AuthUsersColumns[17]},
 				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "auth_users_auth_users_manager",
+				Columns:    []*schema.Column{AuthUsersColumns[18]},
+				RefColumns: []*schema.Column{AuthUsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -412,6 +426,7 @@ func init() {
 		Table: "auth_modules",
 	}
 	AuthOrganizationUnitsTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
+	AuthOrganizationUnitsTable.ForeignKeys[1].RefTable = AuthUsersTable
 	AuthOrganizationUnitsTable.Annotation = &entsql.Annotation{
 		Table: "auth_organization_units",
 	}
@@ -432,6 +447,7 @@ func init() {
 		Table: "system_settings",
 	}
 	AuthUsersTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
+	AuthUsersTable.ForeignKeys[1].RefTable = AuthUsersTable
 	AuthUsersTable.Annotation = &entsql.Annotation{
 		Table: "auth_users",
 	}

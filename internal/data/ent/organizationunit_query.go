@@ -28,6 +28,7 @@ type OrganizationUnitQuery struct {
 	withParent     *OrganizationUnitQuery
 	withChildren   *OrganizationUnitQuery
 	withUsers      *UserQuery
+	withLeaderUser *UserQuery
 	withRoleScopes *UserRoleScopeQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -124,6 +125,28 @@ func (_q *OrganizationUnitQuery) QueryUsers() *UserQuery {
 			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, selector),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, true, organizationunit.UsersTable, organizationunit.UsersColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryLeaderUser chains the current query on the "leader_user" edge.
+func (_q *OrganizationUnitQuery) QueryLeaderUser() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, organizationunit.LeaderUserTable, organizationunit.LeaderUserColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -348,6 +371,7 @@ func (_q *OrganizationUnitQuery) Clone() *OrganizationUnitQuery {
 		withParent:     _q.withParent.Clone(),
 		withChildren:   _q.withChildren.Clone(),
 		withUsers:      _q.withUsers.Clone(),
+		withLeaderUser: _q.withLeaderUser.Clone(),
 		withRoleScopes: _q.withRoleScopes.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
@@ -385,6 +409,17 @@ func (_q *OrganizationUnitQuery) WithUsers(opts ...func(*UserQuery)) *Organizati
 		opt(query)
 	}
 	_q.withUsers = query
+	return _q
+}
+
+// WithLeaderUser tells the query-builder to eager-load the nodes that are connected to
+// the "leader_user" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationUnitQuery) WithLeaderUser(opts ...func(*UserQuery)) *OrganizationUnitQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withLeaderUser = query
 	return _q
 }
 
@@ -477,10 +512,11 @@ func (_q *OrganizationUnitQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	var (
 		nodes       = []*OrganizationUnit{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withParent != nil,
 			_q.withChildren != nil,
 			_q.withUsers != nil,
+			_q.withLeaderUser != nil,
 			_q.withRoleScopes != nil,
 		}
 	)
@@ -519,6 +555,12 @@ func (_q *OrganizationUnitQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 		if err := _q.loadUsers(ctx, query, nodes,
 			func(n *OrganizationUnit) { n.Edges.Users = []*User{} },
 			func(n *OrganizationUnit, e *User) { n.Edges.Users = append(n.Edges.Users, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withLeaderUser; query != nil {
+		if err := _q.loadLeaderUser(ctx, query, nodes, nil,
+			func(n *OrganizationUnit, e *User) { n.Edges.LeaderUser = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -630,6 +672,38 @@ func (_q *OrganizationUnitQuery) loadUsers(ctx context.Context, query *UserQuery
 	}
 	return nil
 }
+func (_q *OrganizationUnitQuery) loadLeaderUser(ctx context.Context, query *UserQuery, nodes []*OrganizationUnit, init func(*OrganizationUnit), assign func(*OrganizationUnit, *User)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*OrganizationUnit)
+	for i := range nodes {
+		if nodes[i].LeaderUserID == nil {
+			continue
+		}
+		fk := *nodes[i].LeaderUserID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "leader_user_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *OrganizationUnitQuery) loadRoleScopes(ctx context.Context, query *UserRoleScopeQuery, nodes []*OrganizationUnit, init func(*OrganizationUnit), assign func(*OrganizationUnit, *UserRoleScope)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int]*OrganizationUnit)
@@ -688,6 +762,9 @@ func (_q *OrganizationUnitQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withParent != nil {
 			_spec.Node.AddColumnOnce(organizationunit.FieldParentID)
+		}
+		if _q.withLeaderUser != nil {
+			_spec.Node.AddColumnOnce(organizationunit.FieldLeaderUserID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

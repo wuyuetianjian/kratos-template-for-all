@@ -33,6 +33,7 @@ func (User) Fields() []ent.Field {
 		field.String("theme_mode").Default("light"),
 		field.Text("theme_config").Optional().Default(""),
 		field.Int("organization_unit_id").Optional().Nillable(),
+		field.Int("manager_user_id").Optional().Nillable(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
@@ -47,6 +48,11 @@ func (User) Edges() []ent.Edge {
 		edge.To("organization_unit", OrganizationUnit.Type).
 			Unique().
 			Field("organization_unit_id"),
+		edge.To("manager", User.Type).
+			Unique().
+			Field("manager_user_id"),
+		edge.From("direct_reports", User.Type).Ref("manager"),
+		edge.From("leading_organizations", OrganizationUnit.Type).Ref("leader_user"),
 	}
 }
 

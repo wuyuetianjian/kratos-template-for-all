@@ -155,7 +155,7 @@ const sessionIdleTimeout = time.Hour
 func (uc *UseCase) CheckSession(ctx context.Context, tokenHash string) error {
 	session, err := uc.sessionRepo.FindSessionByTokenHash(ctx, tokenHash)
 	if err != nil {
-		return nil
+		return ErrUnauthorized()
 	}
 	if session.Status != SessionStatusActive {
 		return ErrUnauthorized()

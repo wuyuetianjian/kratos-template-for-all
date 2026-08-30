@@ -26,6 +26,7 @@ func (OrganizationUnit) Fields() []ent.Field {
 		field.Int("sort_order").Default(0),
 		field.Bool("disabled").Default(false),
 		field.Bool("system").Default(false),
+		field.Int("leader_user_id").Optional().Nillable(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
@@ -39,6 +40,9 @@ func (OrganizationUnit) Edges() []ent.Edge {
 			Unique().
 			Field("parent_id"),
 		edge.From("users", User.Type).Ref("organization_unit"),
+		edge.To("leader_user", User.Type).
+			Unique().
+			Field("leader_user_id"),
 		edge.To("role_scopes", UserRoleScope.Type),
 	}
 }

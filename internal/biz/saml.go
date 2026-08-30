@@ -179,7 +179,7 @@ func (uc *UseCase) CompleteSAMLLogin(ctx context.Context, providerID int64, acsU
 
 // SSOLogoutURL builds the IdP logout URL for a session's provider. Returns "" if
 // the provider does not support/require a browser logout redirect.
-func (uc *UseCase) SSOLogoutURL(ctx context.Context, providerID int64, nameID, appOrigin, redirectURI string) (string, error) {
+func (uc *UseCase) SSOLogoutURL(ctx context.Context, providerID int64, nameID, backendOrigin, redirectURI string) (string, error) {
 	provider, err := uc.ssoRepo.GetSSOProvider(ctx, providerID)
 	if err != nil {
 		if errors.IsNotFound(err) {
@@ -189,7 +189,7 @@ func (uc *UseCase) SSOLogoutURL(ctx context.Context, providerID int64, nameID, a
 	}
 	switch provider.Type {
 	case string(SSOTypeSAML2), string(SSOTypeSAML1):
-		sloCallback := appOrigin + fmt.Sprintf("/v1/sso/slo/%d", providerID)
+		sloCallback := backendOrigin + fmt.Sprintf("/v1/sso/slo/%d", providerID)
 		sp, err := newSAMLServiceProvider(provider, sloCallback)
 		if err != nil {
 			return "", err

@@ -2,6 +2,9 @@ server:
   http:
     addr: 0.0.0.0:8000
     timeout: 1s
+    public_url: http://localhost:8000
+    allowed_origins:
+      - http://localhost:5173
   grpc:
     addr: 0.0.0.0:9000
     timeout: 1s
@@ -10,6 +13,7 @@ data:
     auth: true
     signing_method: HS512
     jwt_key: testKey
+    jwt_ttl: 3600s
     metrics: true
     metrics_path: /metrics
     ratelimit: true
@@ -22,7 +26,7 @@ data:
   #     - root:postgres123@tcp(127.0.0.1:5432)/testdb?parseTime=True&loc=Local
   #   max_idle_conns: 10
   #   max_open_conns: 100
-  #   conn_max_lifetime: 1h
+  #   conn_max_lifetime: 3600s
   #   debug: false
   #   auto_migrate: true
   database:

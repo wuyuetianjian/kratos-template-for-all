@@ -11,11 +11,12 @@ import (
 	"time"
 
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/weborigin"
 
 	kerrors "github.com/go-kratos/kratos/v3/errors"
 )
 
-func newSSOLoginHandler(uc *biz.UseCase) http.HandlerFunc {
+func newSSOLoginHandler(uc *biz.UseCase, origins *weborigin.Policy) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		providerID, ok := ssoProviderID(r.URL.Path, "/v1/sso/login/")
 		if !ok {
@@ -24,14 +25,13 @@ func newSSOLoginHandler(uc *biz.UseCase) http.HandlerFunc {
 		}
 		redirectURI := r.URL.Query().Get("redirect_uri")
 		if redirectURI == "" {
-			redirectURI = browserOrigin(r) + "/admin"
+			redirectURI = origins.DefaultFrontendURL("/admin", r)
 		}
-		callbackOrigin := ssoCallbackOrigin(r, redirectURI)
-		if !validRedirectURI(redirectURI, browserOrigin(r)) && !validRedirectURI(redirectURI, callbackOrigin) {
+		if !origins.AllowsRedirect(redirectURI, browserOrigin(r)) {
 			http.Error(w, "invalid redirect_uri", http.StatusBadRequest)
 			return
 		}
-		callbackURL := callbackOrigin + fmt.Sprintf("/v1/sso/callback/%d", providerID)
+		callbackURL := origins.PublicOrigin(r) + fmt.Sprintf("/v1/sso/callback/%d", providerID)
 		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 		defer cancel()
 
@@ -56,7 +56,7 @@ func newSSOLoginHandler(uc *biz.UseCase) http.HandlerFunc {
 	}
 }
 
-func newSSOCallbackHandler(uc *biz.UseCase) http.HandlerFunc {
+func newSSOCallbackHandler(uc *biz.UseCase, origins *weborigin.Policy) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		providerID, ok := ssoProviderID(r.URL.Path, "/v1/sso/callback/")
 		if !ok {
@@ -66,7 +66,7 @@ func newSSOCallbackHandler(uc *biz.UseCase) http.HandlerFunc {
 
 		// SAML uses HTTP-POST binding; OIDC uses GET with code+state.
 		if r.Method == http.MethodPost {
-			handleSAMLCallback(w, r, uc, providerID)
+			handleSAMLCallback(w, r, uc, origins, providerID)
 			return
 		}
 
@@ -81,16 +81,24 @@ func newSSOCallbackHandler(uc *biz.UseCase) http.HandlerFunc {
 			http.Error(w, "missing oidc code or state", http.StatusBadRequest)
 			return
 		}
-		callbackURL := browserOrigin(r) + fmt.Sprintf("/v1/sso/callback/%d", providerID)
+		callbackURL := origins.PublicOrigin(r) + fmt.Sprintf("/v1/sso/callback/%d", providerID)
 		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 		defer cancel()
 		result, redirectURI, err := uc.CompleteOIDCLogin(ctx, providerID, callbackURL, code, state)
 		if err != nil {
 			if kerrors.IsForbidden(err) {
+				if !origins.AllowsRedirect(redirectURI, browserOrigin(r)) {
+					http.Error(w, "invalid redirect_uri", http.StatusBadRequest)
+					return
+				}
 				http.Redirect(w, r, forbiddenURL(redirectURI, browserOrigin(r), "disabled"), http.StatusFound)
 				return
 			}
 			http.Error(w, err.Error(), http.StatusUnauthorized)
+			return
+		}
+		if !origins.AllowsRedirect(redirectURI, browserOrigin(r)) {
+			http.Error(w, "invalid redirect_uri", http.StatusBadRequest)
 			return
 		}
 		ip, _, _ := net.SplitHostPort(r.RemoteAddr)
@@ -104,7 +112,7 @@ func newSSOCallbackHandler(uc *biz.UseCase) http.HandlerFunc {
 	}
 }
 
-func handleSAMLCallback(w http.ResponseWriter, r *http.Request, uc *biz.UseCase, providerID int64) {
+func handleSAMLCallback(w http.ResponseWriter, r *http.Request, uc *biz.UseCase, origins *weborigin.Policy, providerID int64) {
 	if err := r.ParseForm(); err != nil {
 		http.Error(w, "invalid form data", http.StatusBadRequest)
 		return
@@ -119,18 +127,15 @@ func handleSAMLCallback(w http.ResponseWriter, r *http.Request, uc *biz.UseCase,
 	// so the redirect binding signature verifies; decode it back to the URL here.
 	redirectURI := biz.DecodeSAMLRelayState(relayState)
 	if redirectURI == "" {
-		redirectURI = browserOrigin(r) + "/admin"
+		redirectURI = origins.DefaultFrontendURL("/admin", r)
 	}
-	// The ACS URL must byte-for-byte match the one sent in the AuthnRequest at
-	// login time (crewjam validates SubjectConfirmation Recipient strictly).
-	// The redirect_uri origin equals that ACS origin, so recover it from there
-	// instead of trusting the possibly proxy-rewritten request Host (e.g. Vite
-	// changeOrigin turns 5173 into 8000).
-	acsOrigin := originFromURL(redirectURI)
-	if acsOrigin == "" {
-		acsOrigin = browserOrigin(r)
+	if !origins.AllowsRedirect(redirectURI, browserOrigin(r)) {
+		http.Error(w, "invalid redirect_uri", http.StatusBadRequest)
+		return
 	}
-	acsURL := acsOrigin + fmt.Sprintf("/v1/sso/callback/%d", providerID)
+	// The ACS URL must byte-for-byte match the backend callback URL sent in the
+	// AuthnRequest; it is independent from the frontend RelayState redirect.
+	acsURL := origins.PublicOrigin(r) + fmt.Sprintf("/v1/sso/callback/%d", providerID)
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
 	defer cancel()
 	result, redirectURI, err := uc.CompleteSAMLLogin(ctx, providerID, acsURL, samlResponse, redirectURI)
@@ -155,36 +160,19 @@ func handleSAMLCallback(w http.ResponseWriter, r *http.Request, uc *biz.UseCase,
 // newSSOLogoutCallbackHandler receives the IdP's SAML LogoutResponse after a
 // single logout and redirects the browser back to the app. The local session is
 // already invalidated at this point, so the response is not validated strictly.
-func newSSOLogoutCallbackHandler(uc *biz.UseCase) http.HandlerFunc {
+func newSSOLogoutCallbackHandler(uc *biz.UseCase, origins *weborigin.Policy) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		_ = uc
 		_ = r.ParseForm()
-		// RelayState carries the app login URL we encoded at logout time. Trust it
-		// (an absolute http(s) or root-relative URL) instead of the request Host,
-		// which a dev proxy (Vite changeOrigin) rewrites to the backend origin and
-		// would otherwise send the browser to a non-existent <backend>/login.
+		// RelayState carries the app login URL encoded at logout time. Validate it
+		// again because the browser-facing callback must never become an open
+		// redirect.
 		redirectURI := biz.DecodeSAMLRelayState(r.FormValue("RelayState"))
-		if !safeLogoutRedirect(redirectURI) {
-			redirectURI = browserOrigin(r) + "/login"
+		if !origins.AllowsRedirect(redirectURI, browserOrigin(r)) {
+			redirectURI = origins.DefaultFrontendURL("/login", r)
 		}
 		http.Redirect(w, r, redirectURI, http.StatusFound)
 	}
-}
-
-// safeLogoutRedirect allows an absolute http(s) URL or a root-relative path,
-// rejecting scheme-based open-redirect payloads (javascript:, data:, //host).
-func safeLogoutRedirect(raw string) bool {
-	if raw == "" {
-		return false
-	}
-	u, err := url.Parse(raw)
-	if err != nil {
-		return false
-	}
-	if u.IsAbs() {
-		return u.Scheme == "http" || u.Scheme == "https"
-	}
-	return strings.HasPrefix(u.Path, "/") && !strings.HasPrefix(raw, "//")
 }
 
 func ssoProviderID(path, prefix string) (int64, bool) {
@@ -197,19 +185,7 @@ func ssoProviderID(path, prefix string) (int64, bool) {
 }
 
 func browserOrigin(r *http.Request) string {
-	scheme := r.Header.Get("X-Forwarded-Proto")
-	if scheme == "" {
-		if r.TLS != nil {
-			scheme = "https"
-		} else {
-			scheme = "http"
-		}
-	}
-	host := r.Header.Get("X-Forwarded-Host")
-	if host == "" {
-		host = r.Host
-	}
-	return scheme + "://" + host
+	return weborigin.RequestOrigin(r)
 }
 
 func appendQuery(rawURL, key, value string) string {
@@ -221,42 +197,6 @@ func appendQuery(rawURL, key, value string) string {
 	query.Set(key, value)
 	parsed.RawQuery = query.Encode()
 	return parsed.String()
-}
-
-func validRedirectURI(rawURL, origin string) bool {
-	parsed, err := url.Parse(rawURL)
-	if err != nil {
-		return false
-	}
-	if !parsed.IsAbs() {
-		return strings.HasPrefix(parsed.Path, "/")
-	}
-	base, err := url.Parse(origin)
-	if err != nil {
-		return false
-	}
-	return strings.EqualFold(parsed.Scheme, base.Scheme) && strings.EqualFold(parsed.Host, base.Host)
-}
-
-func ssoCallbackOrigin(r *http.Request, redirectURI string) string {
-	origin := browserOrigin(r)
-	rawOrigin := r.URL.Query().Get("callback_origin")
-	if rawOrigin == "" {
-		return origin
-	}
-	parsedOrigin, err := url.Parse(rawOrigin)
-	if err != nil || parsedOrigin.Scheme == "" || parsedOrigin.Host == "" {
-		return origin
-	}
-	parsedRedirect, err := url.Parse(redirectURI)
-	if err != nil || !parsedRedirect.IsAbs() {
-		return origin
-	}
-	if !strings.EqualFold(parsedOrigin.Scheme, parsedRedirect.Scheme) ||
-		!strings.EqualFold(parsedOrigin.Host, parsedRedirect.Host) {
-		return origin
-	}
-	return parsedOrigin.Scheme + "://" + parsedOrigin.Host
 }
 
 // originFromURL returns the scheme://host of an absolute URL, or "" if the

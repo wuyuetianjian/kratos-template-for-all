@@ -81,6 +81,24 @@ Authenticated users can persist their admin UI theme preference with
 `PUT /v1/auth/me/theme`. The selected `theme_preset`, `theme_mode`, and optional
 `theme_config` are stored on the user and returned by `GET /v1/auth/me`.
 
+## Organization Structure API
+
+Organization units are managed under `/v1/organizations`. Startup bootstraps a
+protected root organization and assigns existing or newly created users to root
+when no organization is provided.
+
+Users have one primary organization. Administrators can grant roles within an
+organization scope through `/v1/users/{user_id}/role-scopes`; scoped grants can
+include child organizations. An organization cannot be deleted when it is root,
+has child organizations, has users in itself or descendants, or still has scoped
+role grants.
+
+Organization units can assign a department leader with `leader_user_id`. Users
+can set an optional direct manager with `manager_user_id`. API responses include
+the explicit manager and the effective leader: an explicit manager wins first,
+otherwise normal members report their department leader, while department
+leaders report the nearest ancestor department leader.
+
 ## Development Commands
 
 Install generators:
@@ -294,7 +312,7 @@ data:
       - root:root@tcp(127.0.0.1:3306)/test?parseTime=True&loc=Local
     max_idle_conns: 10
     max_open_conns: 100
-    conn_max_lifetime: 1h
+    conn_max_lifetime: 3600s
     debug: false
     auto_migrate: false
 ```
@@ -337,11 +355,14 @@ data:
     auth: true
     signing_method: HS512
     jwt_key: testKey
+    jwt_ttl: 3600s
 ```
 
 Supported signing methods are `HS256`, `HS384`, and `HS512`. An empty
 `signing_method` defaults to `HS512`. Replace the sample `jwt_key` outside of
-template/local development and do not commit real credentials.
+template/local development and do not commit real credentials. Duration fields
+use protobuf JSON duration syntax, such as `3600s` for one hour. `jwt_ttl`
+controls the signed user token lifetime and defaults to one hour when omitted.
 The `Health` RPC exposed as `GET /health` is excluded from authentication so
 readiness and liveness checks can run without a token. Authentication
 allowlisting is intentionally code-level, not configuration-level; update
@@ -369,11 +390,27 @@ OIDC browser login is exposed through:
 - `GET /v1/sso/login/{id}?redirect_uri=http://localhost:5173/admin`
 - `GET /v1/sso/callback/{id}`
 
+For separate frontend/backend domains, configure the backend HTTP public origin
+and trusted frontend origins:
+
+```yaml
+server:
+  http:
+    public_url: http://localhost:8000
+    allowed_origins:
+      - http://localhost:5173
+```
+
+`public_url` is the externally reachable backend origin used for OIDC/SAML
+callbacks and SLO URLs. `allowed_origins` is the exact frontend origin allowlist
+used for CORS and SSO redirect validation. The frontend should call the backend
+directly with `API_BASE_URL`/`VITE_API_BASE_URL` set to `public_url`.
+
 For a local Keycloak realm named `test` at `http://127.0.0.1:8080/`, configure
 the provider with `issuer=http://127.0.0.1:8080/realms/test`,
 `scopes=openid profile email`, and `user_attr_username=preferred_username`.
-When the frontend uses the Vite proxy on `http://localhost:5173`, Keycloak's
-Valid redirect URIs should include `http://localhost:5173/v1/sso/callback/*`.
+Keycloak's Valid redirect URIs should include the backend callback, for example
+`http://localhost:8000/v1/sso/callback/*`.
 Valid post logout redirect URIs should point to frontend pages, for example
 `http://localhost:5173/*`.
 

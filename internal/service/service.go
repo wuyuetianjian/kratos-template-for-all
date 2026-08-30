@@ -271,6 +271,7 @@ func (s *IncidentService) CreateUser(ctx context.Context, req *v1.CreateUserRequ
 		Disabled:           req.GetDisabled(),
 		RoleIDs:            req.GetRoleIds(),
 		OrganizationUnitID: req.GetOrganizationUnitId(),
+		ManagerUserID:      req.GetManagerUserId(),
 	})
 	if err != nil {
 		return nil, err
@@ -310,6 +311,7 @@ func (s *IncidentService) UpdateUser(ctx context.Context, req *v1.UpdateUserRequ
 		Disabled:           req.GetDisabled(),
 		RoleIDs:            req.RoleIds,
 		OrganizationUnitID: req.GetOrganizationUnitId(),
+		ManagerUserID:      req.GetManagerUserId(),
 	})
 	if err != nil {
 		return nil, err
@@ -674,12 +676,13 @@ func (s *IncidentService) DeleteSSOProvider(ctx context.Context, req *v1.DeleteS
 
 func (s *IncidentService) CreateOrganizationUnit(ctx context.Context, req *v1.CreateOrganizationUnitRequest) (*v1.OrganizationUnit, error) {
 	org, err := s.useCase.CreateOrganizationUnit(ctx, &biz.CreateOrganizationUnit{
-		ParentID:    req.GetParentId(),
-		Name:        req.GetName(),
-		Code:        req.GetCode(),
-		Description: req.GetDescription(),
-		SortOrder:   req.GetSortOrder(),
-		Disabled:    req.GetDisabled(),
+		ParentID:     req.GetParentId(),
+		Name:         req.GetName(),
+		Code:         req.GetCode(),
+		Description:  req.GetDescription(),
+		SortOrder:    req.GetSortOrder(),
+		Disabled:     req.GetDisabled(),
+		LeaderUserID: req.GetLeaderUserId(),
 	})
 	if err != nil {
 		return nil, err
@@ -724,13 +727,14 @@ func (s *IncidentService) GetOrganizationUnit(ctx context.Context, req *v1.GetOr
 func (s *IncidentService) UpdateOrganizationUnit(ctx context.Context, req *v1.UpdateOrganizationUnitRequest) (*v1.OrganizationUnit, error) {
 	before, _ := s.useCase.GetOrganizationUnit(ctx, req.GetId())
 	org, err := s.useCase.UpdateOrganizationUnit(ctx, &biz.UpdateOrganizationUnit{
-		ID:          req.GetId(),
-		ParentID:    req.GetParentId(),
-		Name:        req.GetName(),
-		Code:        req.GetCode(),
-		Description: req.GetDescription(),
-		SortOrder:   req.GetSortOrder(),
-		Disabled:    req.GetDisabled(),
+		ID:           req.GetId(),
+		ParentID:     req.GetParentId(),
+		Name:         req.GetName(),
+		Code:         req.GetCode(),
+		Description:  req.GetDescription(),
+		SortOrder:    req.GetSortOrder(),
+		Disabled:     req.GetDisabled(),
+		LeaderUserID: req.GetLeaderUserId(),
 	})
 	if err != nil {
 		return nil, err
@@ -1118,6 +1122,8 @@ func userAuditMap(user *biz.User) map[string]any {
 		"disabled":             user.Disabled,
 		"organization_unit_id": user.OrganizationUnitID,
 		"organization":         organizationLabel(user.OrganizationUnit),
+		"manager_user_id":      user.ManagerUserID,
+		"effective_leader_id":  user.EffectiveLeaderID,
 		"roles":                roleNames(user.Roles),
 	}
 }
@@ -1140,15 +1146,16 @@ func organizationAuditMap(org *biz.OrganizationUnit) map[string]any {
 		return map[string]any{}
 	}
 	return map[string]any{
-		"id":          org.ID,
-		"parent_id":   org.ParentID,
-		"name":        org.Name,
-		"code":        org.Code,
-		"description": org.Description,
-		"sort_order":  org.SortOrder,
-		"disabled":    org.Disabled,
-		"system":      org.System,
-		"user_count":  org.UserCount,
+		"id":             org.ID,
+		"parent_id":      org.ParentID,
+		"name":           org.Name,
+		"code":           org.Code,
+		"description":    org.Description,
+		"sort_order":     org.SortOrder,
+		"disabled":       org.Disabled,
+		"system":         org.System,
+		"leader_user_id": org.LeaderUserID,
+		"user_count":     org.UserCount,
 	}
 }
 
@@ -1356,6 +1363,36 @@ func convertUser(user *biz.User) *v1.User {
 		return nil
 	}
 	return &v1.User{
+		Id:                    user.ID,
+		Username:              user.Username,
+		DisplayName:           user.DisplayName,
+		Email:                 user.Email,
+		Disabled:              user.Disabled,
+		System:                user.System,
+		Source:                user.Source,
+		TotpEnabled:           user.TOTPEnabled,
+		ThemePreset:           user.ThemePreset,
+		ThemeMode:             user.ThemeMode,
+		ThemeConfig:           user.ThemeConfig,
+		AuthSources:           user.AuthSources,
+		Roles:                 convertRoles(user.Roles),
+		OrganizationUnitId:    user.OrganizationUnitID,
+		OrganizationUnit:      convertOrganizationUnit(user.OrganizationUnit),
+		ManagerUserId:         user.ManagerUserID,
+		ManagerUser:           convertUserSummary(user.ManagerUser),
+		EffectiveLeaderUserId: user.EffectiveLeaderID,
+		EffectiveLeaderUser:   convertUserSummary(user.EffectiveLeader),
+		RoleScopes:            convertUserRoleScopes(user.RoleScopes),
+		CreatedAt:             timestamppb.New(user.CreatedAt),
+		UpdatedAt:             timestamppb.New(user.UpdatedAt),
+	}
+}
+
+func convertUserSummary(user *biz.User) *v1.User {
+	if user == nil {
+		return nil
+	}
+	return &v1.User{
 		Id:                 user.ID,
 		Username:           user.Username,
 		DisplayName:        user.DisplayName,
@@ -1368,10 +1405,8 @@ func convertUser(user *biz.User) *v1.User {
 		ThemeMode:          user.ThemeMode,
 		ThemeConfig:        user.ThemeConfig,
 		AuthSources:        user.AuthSources,
-		Roles:              convertRoles(user.Roles),
 		OrganizationUnitId: user.OrganizationUnitID,
-		OrganizationUnit:   convertOrganizationUnit(user.OrganizationUnit),
-		RoleScopes:         convertUserRoleScopes(user.RoleScopes),
+		ManagerUserId:      user.ManagerUserID,
 		CreatedAt:          timestamppb.New(user.CreatedAt),
 		UpdatedAt:          timestamppb.New(user.UpdatedAt),
 	}
@@ -1456,18 +1491,20 @@ func convertOrganizationUnit(org *biz.OrganizationUnit) *v1.OrganizationUnit {
 		return nil
 	}
 	return &v1.OrganizationUnit{
-		Id:          org.ID,
-		ParentId:    org.ParentID,
-		Name:        org.Name,
-		Code:        org.Code,
-		Description: org.Description,
-		SortOrder:   org.SortOrder,
-		Disabled:    org.Disabled,
-		System:      org.System,
-		Children:    convertOrganizationUnits(org.Children),
-		UserCount:   org.UserCount,
-		CreatedAt:   timestamppb.New(org.CreatedAt),
-		UpdatedAt:   timestamppb.New(org.UpdatedAt),
+		Id:           org.ID,
+		ParentId:     org.ParentID,
+		Name:         org.Name,
+		Code:         org.Code,
+		Description:  org.Description,
+		SortOrder:    org.SortOrder,
+		Disabled:     org.Disabled,
+		System:       org.System,
+		Children:     convertOrganizationUnits(org.Children),
+		UserCount:    org.UserCount,
+		CreatedAt:    timestamppb.New(org.CreatedAt),
+		UpdatedAt:    timestamppb.New(org.UpdatedAt),
+		LeaderUserId: org.LeaderUserID,
+		LeaderUser:   convertUserSummary(org.LeaderUser),
 	}
 }
 

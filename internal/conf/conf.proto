@@ -17,6 +17,8 @@ message Server {
     string network = 1;
     string addr = 2;
     google.protobuf.Duration timeout = 3;
+    string public_url = 4;
+    repeated string allowed_origins = 5;
   }
   message GRPC {
     string network = 1;
@@ -55,6 +57,7 @@ message Data {
     bool ratelimit = 6;
     bool tracing = 7;
     string tracing_endpoint = 8;
+    google.protobuf.Duration jwt_ttl = 9;
   }
   Database database = 2;
   Redis redis = 3;

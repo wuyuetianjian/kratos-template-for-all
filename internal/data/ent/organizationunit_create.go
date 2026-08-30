@@ -112,6 +112,20 @@ func (_c *OrganizationUnitCreate) SetNillableSystem(v *bool) *OrganizationUnitCr
 	return _c
 }
 
+// SetLeaderUserID sets the "leader_user_id" field.
+func (_c *OrganizationUnitCreate) SetLeaderUserID(v int) *OrganizationUnitCreate {
+	_c.mutation.SetLeaderUserID(v)
+	return _c
+}
+
+// SetNillableLeaderUserID sets the "leader_user_id" field if the given value is not nil.
+func (_c *OrganizationUnitCreate) SetNillableLeaderUserID(v *int) *OrganizationUnitCreate {
+	if v != nil {
+		_c.SetLeaderUserID(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *OrganizationUnitCreate) SetCreatedAt(v time.Time) *OrganizationUnitCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -173,6 +187,11 @@ func (_c *OrganizationUnitCreate) AddUsers(v ...*User) *OrganizationUnitCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddUserIDs(ids...)
+}
+
+// SetLeaderUser sets the "leader_user" edge to the User entity.
+func (_c *OrganizationUnitCreate) SetLeaderUser(v *User) *OrganizationUnitCreate {
+	return _c.SetLeaderUserID(v.ID)
 }
 
 // AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
@@ -377,6 +396,23 @@ func (_c *OrganizationUnitCreate) createSpec() (*OrganizationUnit, *sqlgraph.Cre
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.LeaderUserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   organizationunit.LeaderUserTable,
+			Columns: []string{organizationunit.LeaderUserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.LeaderUserID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.RoleScopesIDs(); len(nodes) > 0 {

@@ -725,6 +725,22 @@ func (c *OrganizationUnitClient) QueryUsers(_m *OrganizationUnit) *UserQuery {
 	return query
 }
 
+// QueryLeaderUser queries the leader_user edge of a OrganizationUnit.
+func (c *OrganizationUnitClient) QueryLeaderUser(_m *OrganizationUnit) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organizationunit.Table, organizationunit.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, organizationunit.LeaderUserTable, organizationunit.LeaderUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryRoleScopes queries the role_scopes edge of a OrganizationUnit.
 func (c *OrganizationUnitClient) QueryRoleScopes(_m *OrganizationUnit) *UserRoleScopeQuery {
 	query := (&UserRoleScopeClient{config: c.config}).Query()
@@ -1724,6 +1740,54 @@ func (c *UserClient) QueryOrganizationUnit(_m *User) *OrganizationUnitQuery {
 			sqlgraph.From(user.Table, user.FieldID, id),
 			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, user.OrganizationUnitTable, user.OrganizationUnitColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryManager queries the manager edge of a User.
+func (c *UserClient) QueryManager(_m *User) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, user.ManagerTable, user.ManagerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDirectReports queries the direct_reports edge of a User.
+func (c *UserClient) QueryDirectReports(_m *User) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, user.DirectReportsTable, user.DirectReportsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryLeadingOrganizations queries the leading_organizations edge of a User.
+func (c *UserClient) QueryLeadingOrganizations(_m *User) *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, id),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, user.LeadingOrganizationsTable, user.LeadingOrganizationsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

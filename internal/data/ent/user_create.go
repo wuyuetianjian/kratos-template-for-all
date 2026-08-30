@@ -210,6 +210,20 @@ func (_c *UserCreate) SetNillableOrganizationUnitID(v *int) *UserCreate {
 	return _c
 }
 
+// SetManagerUserID sets the "manager_user_id" field.
+func (_c *UserCreate) SetManagerUserID(v int) *UserCreate {
+	_c.mutation.SetManagerUserID(v)
+	return _c
+}
+
+// SetNillableManagerUserID sets the "manager_user_id" field if the given value is not nil.
+func (_c *UserCreate) SetNillableManagerUserID(v *int) *UserCreate {
+	if v != nil {
+		_c.SetManagerUserID(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *UserCreate) SetCreatedAt(v time.Time) *UserCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -286,6 +300,55 @@ func (_c *UserCreate) AddRoleScopes(v ...*UserRoleScope) *UserCreate {
 // SetOrganizationUnit sets the "organization_unit" edge to the OrganizationUnit entity.
 func (_c *UserCreate) SetOrganizationUnit(v *OrganizationUnit) *UserCreate {
 	return _c.SetOrganizationUnitID(v.ID)
+}
+
+// SetManagerID sets the "manager" edge to the User entity by ID.
+func (_c *UserCreate) SetManagerID(id int) *UserCreate {
+	_c.mutation.SetManagerID(id)
+	return _c
+}
+
+// SetNillableManagerID sets the "manager" edge to the User entity by ID if the given value is not nil.
+func (_c *UserCreate) SetNillableManagerID(id *int) *UserCreate {
+	if id != nil {
+		_c = _c.SetManagerID(*id)
+	}
+	return _c
+}
+
+// SetManager sets the "manager" edge to the User entity.
+func (_c *UserCreate) SetManager(v *User) *UserCreate {
+	return _c.SetManagerID(v.ID)
+}
+
+// AddDirectReportIDs adds the "direct_reports" edge to the User entity by IDs.
+func (_c *UserCreate) AddDirectReportIDs(ids ...int) *UserCreate {
+	_c.mutation.AddDirectReportIDs(ids...)
+	return _c
+}
+
+// AddDirectReports adds the "direct_reports" edges to the User entity.
+func (_c *UserCreate) AddDirectReports(v ...*User) *UserCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDirectReportIDs(ids...)
+}
+
+// AddLeadingOrganizationIDs adds the "leading_organizations" edge to the OrganizationUnit entity by IDs.
+func (_c *UserCreate) AddLeadingOrganizationIDs(ids ...int) *UserCreate {
+	_c.mutation.AddLeadingOrganizationIDs(ids...)
+	return _c
+}
+
+// AddLeadingOrganizations adds the "leading_organizations" edges to the OrganizationUnit entity.
+func (_c *UserCreate) AddLeadingOrganizations(v ...*OrganizationUnit) *UserCreate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddLeadingOrganizationIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -558,6 +621,55 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OrganizationUnitID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ManagerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.ManagerTable,
+			Columns: []string{user.ManagerColumn},
+			Bidi:    true,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ManagerUserID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DirectReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.LeadingOrganizationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

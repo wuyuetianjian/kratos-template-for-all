@@ -114,6 +114,10 @@ type User struct {
 	ThemeConfig         string
 	OrganizationUnitID  int64
 	OrganizationUnit    *OrganizationUnit
+	ManagerUserID       int64
+	ManagerUser         *User
+	EffectiveLeaderID   int64
+	EffectiveLeader     *User
 	RoleScopes          []UserRoleScope
 	Roles               []Role
 	CreatedAt           time.Time
@@ -149,18 +153,20 @@ type PermissionAction struct {
 }
 
 type OrganizationUnit struct {
-	ID          int64
-	ParentID    int64
-	Name        string
-	Code        string
-	Description string
-	SortOrder   int32
-	Disabled    bool
-	System      bool
-	Children    []OrganizationUnit
-	UserCount   int32
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ID           int64
+	ParentID     int64
+	Name         string
+	Code         string
+	Description  string
+	SortOrder    int32
+	Disabled     bool
+	System       bool
+	LeaderUserID int64
+	LeaderUser   *User
+	Children     []OrganizationUnit
+	UserCount    int32
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 type UserRoleScope struct {
@@ -182,6 +188,7 @@ type CreateUser struct {
 	Disabled           bool
 	RoleIDs            []int64
 	OrganizationUnitID int64
+	ManagerUserID      int64
 }
 
 type UpdateUser struct {
@@ -190,6 +197,7 @@ type UpdateUser struct {
 	Disabled           bool
 	RoleIDs            []int64
 	OrganizationUnitID int64
+	ManagerUserID      int64
 }
 
 type UpdateUserTheme struct {
@@ -225,22 +233,24 @@ type UpdatePermission struct {
 }
 
 type CreateOrganizationUnit struct {
-	ParentID    int64
-	Name        string
-	Code        string
-	Description string
-	SortOrder   int32
-	Disabled    bool
+	ParentID     int64
+	Name         string
+	Code         string
+	Description  string
+	SortOrder    int32
+	Disabled     bool
+	LeaderUserID int64
 }
 
 type UpdateOrganizationUnit struct {
-	ID          int64
-	ParentID    int64
-	Name        string
-	Code        string
-	Description string
-	SortOrder   int32
-	Disabled    bool
+	ID           int64
+	ParentID     int64
+	Name         string
+	Code         string
+	Description  string
+	SortOrder    int32
+	Disabled     bool
+	LeaderUserID int64
 }
 
 type OrganizationUnitFilter struct {

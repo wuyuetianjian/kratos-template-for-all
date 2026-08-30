@@ -77,6 +77,19 @@ openapi.yaml          生成的 OpenAPI 文档
 `theme_preset`、`theme_mode` 和可选的 `theme_config` 会存到用户记录中，
 并在 `GET /v1/auth/me` 返回。
 
+## 组织架构 API
+
+后端通过 `/v1/organizations` 管理组织单元。系统启动时会初始化受保护的根组织；
+历史用户和未指定组织的新建用户都会默认归属到根组织。
+
+用户支持一个主组织归属。管理员可以通过 `/v1/users/{user_id}/role-scopes`
+为用户授予指定组织范围内的角色权限，授权范围可包含下级组织。组织为根组织、存在
+子组织、当前组织或下级组织仍有用户，或仍有关联的组织范围授权时，不允许删除。
+
+组织单元可通过 `leader_user_id` 设置部门负责人。用户可通过 `manager_user_id`
+单独设置直属上级。API 响应会返回显式直属上级和最终上级领导：显式直属上级优先；
+普通成员默认使用本部门负责人；如果用户本人是部门负责人，则使用最近的上级部门负责人。
+
 ## 开发命令
 
 安装生成器：
@@ -283,7 +296,7 @@ data:
       - root:root@tcp(127.0.0.1:3306)/test?parseTime=True&loc=Local
     max_idle_conns: 10
     max_open_conns: 100
-    conn_max_lifetime: 1h
+    conn_max_lifetime: 3600s
     debug: false
     auto_migrate: false
 ```
@@ -323,11 +336,14 @@ data:
     auth: true
     signing_method: HS512
     jwt_key: testKey
+    jwt_ttl: 3600s
 ```
 
 支持的签名方法包括 `HS256`、`HS384` 和 `HS512`。空的 `signing_method`
 默认使用 `HS512`。请在模板或本地开发以外替换示例 `jwt_key`，不要提交真实
-凭据。通过 `GET /health` 暴露的 `Health` RPC 会排除认证，以便无 token 的
+凭据。Duration 配置字段使用 protobuf JSON duration 语法，例如 `3600s`
+表示一小时。`jwt_ttl` 控制已签发用户 token 的有效期，省略时默认一小时。
+通过 `GET /health` 暴露的 `Health` RPC 会排除认证，以便无 token 的
 readiness 和 liveness 检查能够运行。认证白名单刻意保持为代码级，而不是
 配置级；如需暴露更多免认证操作，请更新 `internal/server/auth.go` 中的
 `authAllowlist`。
@@ -355,6 +371,22 @@ id）；当 IdP 要求请求签名时（Keycloak 默认要求），还需 `sign_
 签名密钥中。`POST /v1/sso/saml/keypair` 可生成自签名 SP 密钥对（SSO 管理页上
 是「生成 SP 证书」按钮）。完整字段说明、请求签名、RelayState 编码、ACS 一致性
 与 Keycloak 配置见 [docs/sso-saml-design.md](docs/sso-saml-design.md)。
+
+当前后端使用不同域名且前端不代理后端时，需要配置后端公开域名和可信前端域名：
+
+```yaml
+server:
+  http:
+    public_url: http://localhost:8000
+    allowed_origins:
+      - http://localhost:5173
+```
+
+`public_url` 是浏览器可访问的后端 origin，用于生成 OIDC/SAML 回调和 SLO 地址；
+`allowed_origins` 是精确的前端 origin 白名单，用于 CORS 和 SSO 登录后跳转校验。
+前端应把 `API_BASE_URL`/`VITE_API_BASE_URL` 设置为后端 `public_url`。IdP 的
+Redirect URI 配后端回调，例如 `http://localhost:8000/v1/sso/callback/*`；
+登录后跳转和 post logout redirect URI 仍配置前端页面，例如 `http://localhost:5173/*`。
 
 SSO 用户会在 `User` 上记录**邮箱**：SAML 读取 `user_attr_email` 属性（默认
 `email`，需 IdP 配属性 mapper），OIDC 读取 `email` claim。本地**用户名**默认

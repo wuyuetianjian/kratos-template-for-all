@@ -142,7 +142,10 @@ func (r *authRepo) FindUserByUsername(ctx context.Context, username string) (*bi
 	u, err := r.data.ReadEnt.User.Query().
 		Where(entuser.Username(username)).
 		WithRoles(withRoleEdges).
-		WithOrganizationUnit().
+		WithManager().
+		WithOrganizationUnit(func(query *ent.OrganizationUnitQuery) {
+			query.WithLeaderUser()
+		}).
 		WithRoleScopes(withUserRoleScopeEdges).
 		Only(ctx)
 	if ent.IsNotFound(err) {
@@ -175,7 +178,10 @@ func (r *authRepo) findUserByID(ctx context.Context, client *ent.Client, id int6
 	u, err := client.User.Query().
 		Where(entuser.ID(int(id))).
 		WithRoles(withRoleEdges).
-		WithOrganizationUnit().
+		WithManager().
+		WithOrganizationUnit(func(query *ent.OrganizationUnitQuery) {
+			query.WithLeaderUser()
+		}).
 		WithRoleScopes(withUserRoleScopeEdges).
 		Only(ctx)
 	if ent.IsNotFound(err) {
@@ -184,7 +190,9 @@ func (r *authRepo) findUserByID(ctx context.Context, client *ent.Client, id int6
 	if err != nil {
 		return nil, err
 	}
-	return toBizUser(u), nil
+	user := toBizUser(u)
+	r.populateEffectiveLeader(ctx, user)
+	return user, nil
 }
 
 func (r *authRepo) MarkInitialPasswordUsed(ctx context.Context, userID int64) error {
@@ -363,15 +371,21 @@ func (r *authRepo) CreateUser(ctx context.Context, in *biz.CreateUser) (*biz.Use
 	if err != nil {
 		return nil, err
 	}
-	u, err := r.data.WriteEnt.User.Create().
+	create := r.data.WriteEnt.User.Create().
 		SetUsername(in.Username).
 		SetPasswordHash(in.Password).
 		SetDisplayName(in.DisplayName).
 		SetDisabled(in.Disabled).
 		SetAuthSources([]string{"local"}).
 		SetOrganizationUnitID(int(orgID)).
-		AddRoleIDs(intIDs(in.RoleIDs)...).
-		Save(ctx)
+		AddRoleIDs(intIDs(in.RoleIDs)...)
+	if in.ManagerUserID > 0 {
+		if err := r.validateManagerUser(ctx, 0, in.ManagerUserID); err != nil {
+			return nil, err
+		}
+		create.SetManagerUserID(int(in.ManagerUserID))
+	}
+	u, err := create.Save(ctx)
 	if ent.IsConstraintError(err) {
 		return nil, errors.Conflict(bizReasonAlreadyExists, "user already exists")
 	}
@@ -406,7 +420,10 @@ func (r *authRepo) ListUsers(ctx context.Context, page biz.Page) ([]biz.User, in
 	}
 	users, err := query.
 		WithRoles(withRoleEdges).
-		WithOrganizationUnit().
+		WithManager().
+		WithOrganizationUnit(func(query *ent.OrganizationUnitQuery) {
+			query.WithLeaderUser()
+		}).
 		WithRoleScopes(withUserRoleScopeEdges).
 		Order(entuser.ByID(sql.OrderAsc())).
 		Limit(page.Size).
@@ -415,7 +432,9 @@ func (r *authRepo) ListUsers(ctx context.Context, page biz.Page) ([]biz.User, in
 	if err != nil {
 		return nil, 0, err
 	}
-	return toBizUsers(users), total, nil
+	result := toBizUsers(users)
+	r.populateEffectiveLeaders(ctx, result)
+	return result, total, nil
 }
 
 func (r *authRepo) ListUsersByOrganizations(ctx context.Context, page biz.Page, organizationIDs []int64) ([]biz.User, int, error) {
@@ -435,7 +454,10 @@ func (r *authRepo) ListUsersByOrganizations(ctx context.Context, page biz.Page, 
 	}
 	users, err := query.
 		WithRoles(withRoleEdges).
-		WithOrganizationUnit().
+		WithManager().
+		WithOrganizationUnit(func(query *ent.OrganizationUnitQuery) {
+			query.WithLeaderUser()
+		}).
 		WithRoleScopes(withUserRoleScopeEdges).
 		Order(entuser.ByID(sql.OrderAsc())).
 		Limit(page.Size).
@@ -444,7 +466,9 @@ func (r *authRepo) ListUsersByOrganizations(ctx context.Context, page biz.Page, 
 	if err != nil {
 		return nil, 0, err
 	}
-	return toBizUsers(users), total, nil
+	result := toBizUsers(users)
+	r.populateEffectiveLeaders(ctx, result)
+	return result, total, nil
 }
 
 func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.User, error) {
@@ -457,6 +481,14 @@ func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.Use
 			return nil, err
 		}
 		updater.SetOrganizationUnitID(int(orgID))
+	}
+	if in.ManagerUserID > 0 {
+		if err := r.validateManagerUser(ctx, in.ID, in.ManagerUserID); err != nil {
+			return nil, err
+		}
+		updater.SetManagerUserID(int(in.ManagerUserID))
+	} else {
+		updater.ClearManagerUserID()
 	}
 	if in.RoleIDs != nil {
 		updater.ClearRoles().AddRoleIDs(intIDs(in.RoleIDs)...)
@@ -654,6 +686,12 @@ func (r *authRepo) CreateOrganizationUnit(ctx context.Context, in *biz.CreateOrg
 	if strings.TrimSpace(in.Code) != "" {
 		create.SetCode(strings.TrimSpace(in.Code))
 	}
+	if in.LeaderUserID > 0 {
+		if err := r.validateOrganizationLeader(ctx, in.LeaderUserID); err != nil {
+			return nil, err
+		}
+		create.SetLeaderUserID(int(in.LeaderUserID))
+	}
 	org, err := create.Save(ctx)
 	if ent.IsConstraintError(err) {
 		return nil, errors.Conflict(bizReasonAlreadyExists, "organization already exists")
@@ -685,6 +723,7 @@ func (r *authRepo) ListOrganizationUnits(ctx context.Context, filter biz.Organiz
 	orgs, err := query.
 		WithChildren().
 		WithUsers().
+		WithLeaderUser().
 		Order(entorganizationunit.BySortOrder(sql.OrderAsc()), entorganizationunit.ByID(sql.OrderAsc())).
 		Limit(page.Size).
 		Offset(page.Token).
@@ -708,6 +747,7 @@ func (r *authRepo) ListOrganizationTree(ctx context.Context, filter biz.Organiza
 	}
 	orgs, err := query.
 		WithUsers().
+		WithLeaderUser().
 		Order(entorganizationunit.BySortOrder(sql.OrderAsc()), entorganizationunit.ByID(sql.OrderAsc())).
 		All(ctx)
 	if err != nil {
@@ -721,6 +761,7 @@ func (r *authRepo) GetOrganizationUnit(ctx context.Context, id int64) (*biz.Orga
 		Where(entorganizationunit.ID(int(id))).
 		WithChildren().
 		WithUsers().
+		WithLeaderUser().
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errors.NotFound(bizReasonNotFound, "organization not found")
@@ -750,6 +791,14 @@ func (r *authRepo) UpdateOrganizationUnit(ctx context.Context, in *biz.UpdateOrg
 		SetDisabled(in.Disabled)
 	if strings.TrimSpace(in.Code) != "" {
 		updater.SetCode(strings.TrimSpace(in.Code))
+	}
+	if in.LeaderUserID > 0 {
+		if err := r.validateOrganizationLeader(ctx, in.LeaderUserID); err != nil {
+			return nil, err
+		}
+		updater.SetLeaderUserID(int(in.LeaderUserID))
+	} else {
+		updater.ClearLeaderUserID()
 	}
 	currentParentID := intPtrValue(current.ParentID)
 	if in.ParentID > 0 && int(in.ParentID) != currentParentID {
@@ -1093,6 +1142,96 @@ func (r *authRepo) validOrganizationForAssignment(ctx context.Context, organizat
 	return int64(org.ID), nil
 }
 
+func (r *authRepo) validateManagerUser(ctx context.Context, userID, managerUserID int64) error {
+	if managerUserID <= 0 {
+		return nil
+	}
+	if userID > 0 && userID == managerUserID {
+		return errors.BadRequest(bizReasonInvalidHierarchy, "user cannot be their own manager")
+	}
+	manager, err := r.data.ReadEnt.User.Get(ctx, int(managerUserID))
+	if ent.IsNotFound(err) {
+		return errors.NotFound(bizReasonNotFound, "manager user not found")
+	}
+	if err != nil {
+		return err
+	}
+	if manager.Disabled {
+		return errors.BadRequest(bizReasonInvalidHierarchy, "disabled manager user cannot be used")
+	}
+	return nil
+}
+
+func (r *authRepo) validateOrganizationLeader(ctx context.Context, leaderUserID int64) error {
+	if leaderUserID <= 0 {
+		return nil
+	}
+	leader, err := r.data.ReadEnt.User.Get(ctx, int(leaderUserID))
+	if ent.IsNotFound(err) {
+		return errors.NotFound(bizReasonNotFound, "leader user not found")
+	}
+	if err != nil {
+		return err
+	}
+	if leader.Disabled {
+		return errors.BadRequest(bizReasonInvalidHierarchy, "disabled leader user cannot be used")
+	}
+	return nil
+}
+
+func (r *authRepo) populateEffectiveLeaders(ctx context.Context, users []biz.User) {
+	for i := range users {
+		r.populateEffectiveLeader(ctx, &users[i])
+	}
+}
+
+func (r *authRepo) populateEffectiveLeader(ctx context.Context, user *biz.User) {
+	if user == nil {
+		return
+	}
+	if user.ManagerUser != nil && user.ManagerUser.ID != user.ID {
+		user.EffectiveLeaderID = user.ManagerUser.ID
+		user.EffectiveLeader = user.ManagerUser
+		return
+	}
+	if user.ManagerUserID > 0 && user.ManagerUserID != user.ID {
+		manager, err := r.data.ReadEnt.User.Get(ctx, int(user.ManagerUserID))
+		if err == nil {
+			user.EffectiveLeaderID = int64(manager.ID)
+			user.EffectiveLeader = toBizUserSummary(manager)
+			return
+		}
+	}
+	leader := r.effectiveOrganizationLeader(ctx, user.ID, user.OrganizationUnitID)
+	if leader != nil {
+		user.EffectiveLeaderID = leader.ID
+		user.EffectiveLeader = leader
+	}
+}
+
+func (r *authRepo) effectiveOrganizationLeader(ctx context.Context, userID, organizationUnitID int64) *biz.User {
+	visited := map[int64]struct{}{}
+	currentID := organizationUnitID
+	for currentID > 0 {
+		if _, ok := visited[currentID]; ok {
+			return nil
+		}
+		visited[currentID] = struct{}{}
+		org, err := r.data.ReadEnt.OrganizationUnit.Query().
+			Where(entorganizationunit.ID(int(currentID))).
+			WithLeaderUser().
+			Only(ctx)
+		if err != nil {
+			return nil
+		}
+		if org.LeaderUserID != nil && int64(*org.LeaderUserID) != userID && org.Edges.LeaderUser != nil && !org.Edges.LeaderUser.Disabled {
+			return toBizUserSummary(org.Edges.LeaderUser)
+		}
+		currentID = int64(intPtrValue(org.ParentID))
+	}
+	return nil
+}
+
 func (r *authRepo) organizationSubtreeIDs(ctx context.Context, rootID int64) ([]int64, error) {
 	result := []int64{rootID}
 	queue := []int{int(rootID)}
@@ -1308,8 +1447,39 @@ func toBizUser(user *ent.User) *biz.User {
 		ThemeConfig:         user.ThemeConfig,
 		OrganizationUnitID:  int64(intPtrValue(user.OrganizationUnitID)),
 		OrganizationUnit:    toBizOrganizationUnit(user.Edges.OrganizationUnit),
+		ManagerUserID:       int64(intPtrValue(user.ManagerUserID)),
+		ManagerUser:         toBizUserSummary(user.Edges.Manager),
 		RoleScopes:          toBizUserRoleScopes(user.Edges.RoleScopes),
 		Roles:               toBizRoles(user.Edges.Roles),
+		CreatedAt:           user.CreatedAt,
+		UpdatedAt:           user.UpdatedAt,
+	}
+}
+
+func toBizUserSummary(user *ent.User) *biz.User {
+	if user == nil {
+		return nil
+	}
+	authSources := user.AuthSources
+	if len(authSources) == 0 && user.Source != "" {
+		authSources = []string{user.Source}
+	}
+	return &biz.User{
+		ID:                  int64(user.ID),
+		Username:            user.Username,
+		DisplayName:         user.DisplayName,
+		Email:               user.Email,
+		Disabled:            user.Disabled,
+		System:              user.System,
+		Source:              user.Source,
+		AuthSources:         authSources,
+		InitialPasswordUsed: user.InitialPasswordUsed,
+		TOTPEnabled:         user.TotpEnabled,
+		ThemePreset:         user.ThemePreset,
+		ThemeMode:           user.ThemeMode,
+		ThemeConfig:         user.ThemeConfig,
+		OrganizationUnitID:  int64(intPtrValue(user.OrganizationUnitID)),
+		ManagerUserID:       int64(intPtrValue(user.ManagerUserID)),
 		CreatedAt:           user.CreatedAt,
 		UpdatedAt:           user.UpdatedAt,
 	}
@@ -1336,18 +1506,20 @@ func toBizOrganizationUnit(org *ent.OrganizationUnit) *biz.OrganizationUnit {
 		}
 	}
 	return &biz.OrganizationUnit{
-		ID:          int64(org.ID),
-		ParentID:    int64(intPtrValue(org.ParentID)),
-		Name:        org.Name,
-		Code:        org.Code,
-		Description: org.Description,
-		SortOrder:   int32(org.SortOrder),
-		Disabled:    org.Disabled,
-		System:      org.System,
-		Children:    children,
-		UserCount:   int32(len(org.Edges.Users)),
-		CreatedAt:   org.CreatedAt,
-		UpdatedAt:   org.UpdatedAt,
+		ID:           int64(org.ID),
+		ParentID:     int64(intPtrValue(org.ParentID)),
+		Name:         org.Name,
+		Code:         org.Code,
+		Description:  org.Description,
+		SortOrder:    int32(org.SortOrder),
+		Disabled:     org.Disabled,
+		System:       org.System,
+		LeaderUserID: int64(intPtrValue(org.LeaderUserID)),
+		LeaderUser:   toBizUserSummary(org.Edges.LeaderUser),
+		Children:     children,
+		UserCount:    int32(len(org.Edges.Users)),
+		CreatedAt:    org.CreatedAt,
+		UpdatedAt:    org.UpdatedAt,
 	}
 }
 

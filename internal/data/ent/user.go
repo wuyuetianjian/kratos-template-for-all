@@ -49,6 +49,8 @@ type User struct {
 	ThemeConfig string `json:"theme_config,omitempty"`
 	// OrganizationUnitID holds the value of the "organization_unit_id" field.
 	OrganizationUnitID *int `json:"organization_unit_id,omitempty"`
+	// ManagerUserID holds the value of the "manager_user_id" field.
+	ManagerUserID *int `json:"manager_user_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -69,9 +71,15 @@ type UserEdges struct {
 	RoleScopes []*UserRoleScope `json:"role_scopes,omitempty"`
 	// OrganizationUnit holds the value of the organization_unit edge.
 	OrganizationUnit *OrganizationUnit `json:"organization_unit,omitempty"`
+	// Manager holds the value of the manager edge.
+	Manager *User `json:"manager,omitempty"`
+	// DirectReports holds the value of the direct_reports edge.
+	DirectReports []*User `json:"direct_reports,omitempty"`
+	// LeadingOrganizations holds the value of the leading_organizations edge.
+	LeadingOrganizations []*OrganizationUnit `json:"leading_organizations,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [7]bool
 }
 
 // RolesOrErr returns the Roles value or an error if the edge
@@ -112,6 +120,35 @@ func (e UserEdges) OrganizationUnitOrErr() (*OrganizationUnit, error) {
 	return nil, &NotLoadedError{edge: "organization_unit"}
 }
 
+// ManagerOrErr returns the Manager value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UserEdges) ManagerOrErr() (*User, error) {
+	if e.Manager != nil {
+		return e.Manager, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "manager"}
+}
+
+// DirectReportsOrErr returns the DirectReports value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) DirectReportsOrErr() ([]*User, error) {
+	if e.loadedTypes[5] {
+		return e.DirectReports, nil
+	}
+	return nil, &NotLoadedError{edge: "direct_reports"}
+}
+
+// LeadingOrganizationsOrErr returns the LeadingOrganizations value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) LeadingOrganizationsOrErr() ([]*OrganizationUnit, error) {
+	if e.loadedTypes[6] {
+		return e.LeadingOrganizations, nil
+	}
+	return nil, &NotLoadedError{edge: "leading_organizations"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*User) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -121,7 +158,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case user.FieldDisabled, user.FieldSystem, user.FieldInitialPasswordUsed, user.FieldTotpEnabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldID, user.FieldOrganizationUnitID:
+		case user.FieldID, user.FieldOrganizationUnitID, user.FieldManagerUserID:
 			values[i] = new(sql.NullInt64)
 		case user.FieldUsername, user.FieldPasswordHash, user.FieldDisplayName, user.FieldEmail, user.FieldTotpSecret, user.FieldSource, user.FieldThemePreset, user.FieldThemeMode, user.FieldThemeConfig:
 			values[i] = new(sql.NullString)
@@ -241,6 +278,13 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				_m.OrganizationUnitID = new(int)
 				*_m.OrganizationUnitID = int(value.Int64)
 			}
+		case user.FieldManagerUserID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field manager_user_id", values[i])
+			} else if value.Valid {
+				_m.ManagerUserID = new(int)
+				*_m.ManagerUserID = int(value.Int64)
+			}
 		case user.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -284,6 +328,21 @@ func (_m *User) QueryRoleScopes() *UserRoleScopeQuery {
 // QueryOrganizationUnit queries the "organization_unit" edge of the User entity.
 func (_m *User) QueryOrganizationUnit() *OrganizationUnitQuery {
 	return NewUserClient(_m.config).QueryOrganizationUnit(_m)
+}
+
+// QueryManager queries the "manager" edge of the User entity.
+func (_m *User) QueryManager() *UserQuery {
+	return NewUserClient(_m.config).QueryManager(_m)
+}
+
+// QueryDirectReports queries the "direct_reports" edge of the User entity.
+func (_m *User) QueryDirectReports() *UserQuery {
+	return NewUserClient(_m.config).QueryDirectReports(_m)
+}
+
+// QueryLeadingOrganizations queries the "leading_organizations" edge of the User entity.
+func (_m *User) QueryLeadingOrganizations() *OrganizationUnitQuery {
+	return NewUserClient(_m.config).QueryLeadingOrganizations(_m)
 }
 
 // Update returns a builder for updating this User.
@@ -351,6 +410,11 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	if v := _m.OrganizationUnitID; v != nil {
 		builder.WriteString("organization_unit_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ManagerUserID; v != nil {
+		builder.WriteString("manager_user_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

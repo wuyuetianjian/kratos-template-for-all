@@ -277,6 +277,26 @@ func (_u *UserUpdate) ClearOrganizationUnitID() *UserUpdate {
 	return _u
 }
 
+// SetManagerUserID sets the "manager_user_id" field.
+func (_u *UserUpdate) SetManagerUserID(v int) *UserUpdate {
+	_u.mutation.SetManagerUserID(v)
+	return _u
+}
+
+// SetNillableManagerUserID sets the "manager_user_id" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableManagerUserID(v *int) *UserUpdate {
+	if v != nil {
+		_u.SetManagerUserID(*v)
+	}
+	return _u
+}
+
+// ClearManagerUserID clears the value of the "manager_user_id" field.
+func (_u *UserUpdate) ClearManagerUserID() *UserUpdate {
+	_u.mutation.ClearManagerUserID()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UserUpdate) SetUpdatedAt(v time.Time) *UserUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -331,6 +351,55 @@ func (_u *UserUpdate) AddRoleScopes(v ...*UserRoleScope) *UserUpdate {
 // SetOrganizationUnit sets the "organization_unit" edge to the OrganizationUnit entity.
 func (_u *UserUpdate) SetOrganizationUnit(v *OrganizationUnit) *UserUpdate {
 	return _u.SetOrganizationUnitID(v.ID)
+}
+
+// SetManagerID sets the "manager" edge to the User entity by ID.
+func (_u *UserUpdate) SetManagerID(id int) *UserUpdate {
+	_u.mutation.SetManagerID(id)
+	return _u
+}
+
+// SetNillableManagerID sets the "manager" edge to the User entity by ID if the given value is not nil.
+func (_u *UserUpdate) SetNillableManagerID(id *int) *UserUpdate {
+	if id != nil {
+		_u = _u.SetManagerID(*id)
+	}
+	return _u
+}
+
+// SetManager sets the "manager" edge to the User entity.
+func (_u *UserUpdate) SetManager(v *User) *UserUpdate {
+	return _u.SetManagerID(v.ID)
+}
+
+// AddDirectReportIDs adds the "direct_reports" edge to the User entity by IDs.
+func (_u *UserUpdate) AddDirectReportIDs(ids ...int) *UserUpdate {
+	_u.mutation.AddDirectReportIDs(ids...)
+	return _u
+}
+
+// AddDirectReports adds the "direct_reports" edges to the User entity.
+func (_u *UserUpdate) AddDirectReports(v ...*User) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDirectReportIDs(ids...)
+}
+
+// AddLeadingOrganizationIDs adds the "leading_organizations" edge to the OrganizationUnit entity by IDs.
+func (_u *UserUpdate) AddLeadingOrganizationIDs(ids ...int) *UserUpdate {
+	_u.mutation.AddLeadingOrganizationIDs(ids...)
+	return _u
+}
+
+// AddLeadingOrganizations adds the "leading_organizations" edges to the OrganizationUnit entity.
+func (_u *UserUpdate) AddLeadingOrganizations(v ...*OrganizationUnit) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddLeadingOrganizationIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -405,6 +474,54 @@ func (_u *UserUpdate) RemoveRoleScopes(v ...*UserRoleScope) *UserUpdate {
 func (_u *UserUpdate) ClearOrganizationUnit() *UserUpdate {
 	_u.mutation.ClearOrganizationUnit()
 	return _u
+}
+
+// ClearManager clears the "manager" edge to the User entity.
+func (_u *UserUpdate) ClearManager() *UserUpdate {
+	_u.mutation.ClearManager()
+	return _u
+}
+
+// ClearDirectReports clears all "direct_reports" edges to the User entity.
+func (_u *UserUpdate) ClearDirectReports() *UserUpdate {
+	_u.mutation.ClearDirectReports()
+	return _u
+}
+
+// RemoveDirectReportIDs removes the "direct_reports" edge to User entities by IDs.
+func (_u *UserUpdate) RemoveDirectReportIDs(ids ...int) *UserUpdate {
+	_u.mutation.RemoveDirectReportIDs(ids...)
+	return _u
+}
+
+// RemoveDirectReports removes "direct_reports" edges to User entities.
+func (_u *UserUpdate) RemoveDirectReports(v ...*User) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDirectReportIDs(ids...)
+}
+
+// ClearLeadingOrganizations clears all "leading_organizations" edges to the OrganizationUnit entity.
+func (_u *UserUpdate) ClearLeadingOrganizations() *UserUpdate {
+	_u.mutation.ClearLeadingOrganizations()
+	return _u
+}
+
+// RemoveLeadingOrganizationIDs removes the "leading_organizations" edge to OrganizationUnit entities by IDs.
+func (_u *UserUpdate) RemoveLeadingOrganizationIDs(ids ...int) *UserUpdate {
+	_u.mutation.RemoveLeadingOrganizationIDs(ids...)
+	return _u
+}
+
+// RemoveLeadingOrganizations removes "leading_organizations" edges to OrganizationUnit entities.
+func (_u *UserUpdate) RemoveLeadingOrganizations(v ...*OrganizationUnit) *UserUpdate {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveLeadingOrganizationIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -694,6 +811,125 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ManagerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.ManagerTable,
+			Columns: []string{user.ManagerColumn},
+			Bidi:    true,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ManagerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.ManagerTable,
+			Columns: []string{user.ManagerColumn},
+			Bidi:    true,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DirectReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDirectReportsIDs(); len(nodes) > 0 && !_u.mutation.DirectReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DirectReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LeadingOrganizationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedLeadingOrganizationsIDs(); len(nodes) > 0 && !_u.mutation.LeadingOrganizationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LeadingOrganizationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{user.Label}
@@ -958,6 +1194,26 @@ func (_u *UserUpdateOne) ClearOrganizationUnitID() *UserUpdateOne {
 	return _u
 }
 
+// SetManagerUserID sets the "manager_user_id" field.
+func (_u *UserUpdateOne) SetManagerUserID(v int) *UserUpdateOne {
+	_u.mutation.SetManagerUserID(v)
+	return _u
+}
+
+// SetNillableManagerUserID sets the "manager_user_id" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableManagerUserID(v *int) *UserUpdateOne {
+	if v != nil {
+		_u.SetManagerUserID(*v)
+	}
+	return _u
+}
+
+// ClearManagerUserID clears the value of the "manager_user_id" field.
+func (_u *UserUpdateOne) ClearManagerUserID() *UserUpdateOne {
+	_u.mutation.ClearManagerUserID()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *UserUpdateOne) SetUpdatedAt(v time.Time) *UserUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -1012,6 +1268,55 @@ func (_u *UserUpdateOne) AddRoleScopes(v ...*UserRoleScope) *UserUpdateOne {
 // SetOrganizationUnit sets the "organization_unit" edge to the OrganizationUnit entity.
 func (_u *UserUpdateOne) SetOrganizationUnit(v *OrganizationUnit) *UserUpdateOne {
 	return _u.SetOrganizationUnitID(v.ID)
+}
+
+// SetManagerID sets the "manager" edge to the User entity by ID.
+func (_u *UserUpdateOne) SetManagerID(id int) *UserUpdateOne {
+	_u.mutation.SetManagerID(id)
+	return _u
+}
+
+// SetNillableManagerID sets the "manager" edge to the User entity by ID if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableManagerID(id *int) *UserUpdateOne {
+	if id != nil {
+		_u = _u.SetManagerID(*id)
+	}
+	return _u
+}
+
+// SetManager sets the "manager" edge to the User entity.
+func (_u *UserUpdateOne) SetManager(v *User) *UserUpdateOne {
+	return _u.SetManagerID(v.ID)
+}
+
+// AddDirectReportIDs adds the "direct_reports" edge to the User entity by IDs.
+func (_u *UserUpdateOne) AddDirectReportIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.AddDirectReportIDs(ids...)
+	return _u
+}
+
+// AddDirectReports adds the "direct_reports" edges to the User entity.
+func (_u *UserUpdateOne) AddDirectReports(v ...*User) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDirectReportIDs(ids...)
+}
+
+// AddLeadingOrganizationIDs adds the "leading_organizations" edge to the OrganizationUnit entity by IDs.
+func (_u *UserUpdateOne) AddLeadingOrganizationIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.AddLeadingOrganizationIDs(ids...)
+	return _u
+}
+
+// AddLeadingOrganizations adds the "leading_organizations" edges to the OrganizationUnit entity.
+func (_u *UserUpdateOne) AddLeadingOrganizations(v ...*OrganizationUnit) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddLeadingOrganizationIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -1086,6 +1391,54 @@ func (_u *UserUpdateOne) RemoveRoleScopes(v ...*UserRoleScope) *UserUpdateOne {
 func (_u *UserUpdateOne) ClearOrganizationUnit() *UserUpdateOne {
 	_u.mutation.ClearOrganizationUnit()
 	return _u
+}
+
+// ClearManager clears the "manager" edge to the User entity.
+func (_u *UserUpdateOne) ClearManager() *UserUpdateOne {
+	_u.mutation.ClearManager()
+	return _u
+}
+
+// ClearDirectReports clears all "direct_reports" edges to the User entity.
+func (_u *UserUpdateOne) ClearDirectReports() *UserUpdateOne {
+	_u.mutation.ClearDirectReports()
+	return _u
+}
+
+// RemoveDirectReportIDs removes the "direct_reports" edge to User entities by IDs.
+func (_u *UserUpdateOne) RemoveDirectReportIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.RemoveDirectReportIDs(ids...)
+	return _u
+}
+
+// RemoveDirectReports removes "direct_reports" edges to User entities.
+func (_u *UserUpdateOne) RemoveDirectReports(v ...*User) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDirectReportIDs(ids...)
+}
+
+// ClearLeadingOrganizations clears all "leading_organizations" edges to the OrganizationUnit entity.
+func (_u *UserUpdateOne) ClearLeadingOrganizations() *UserUpdateOne {
+	_u.mutation.ClearLeadingOrganizations()
+	return _u
+}
+
+// RemoveLeadingOrganizationIDs removes the "leading_organizations" edge to OrganizationUnit entities by IDs.
+func (_u *UserUpdateOne) RemoveLeadingOrganizationIDs(ids ...int) *UserUpdateOne {
+	_u.mutation.RemoveLeadingOrganizationIDs(ids...)
+	return _u
+}
+
+// RemoveLeadingOrganizations removes "leading_organizations" edges to OrganizationUnit entities.
+func (_u *UserUpdateOne) RemoveLeadingOrganizations(v ...*OrganizationUnit) *UserUpdateOne {
+	ids := make([]int, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveLeadingOrganizationIDs(ids...)
 }
 
 // Where appends a list predicates to the UserUpdate builder.
@@ -1395,6 +1748,125 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Inverse: false,
 			Table:   user.OrganizationUnitTable,
 			Columns: []string{user.OrganizationUnitColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ManagerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.ManagerTable,
+			Columns: []string{user.ManagerColumn},
+			Bidi:    true,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ManagerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   user.ManagerTable,
+			Columns: []string{user.ManagerColumn},
+			Bidi:    true,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DirectReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDirectReportsIDs(); len(nodes) > 0 && !_u.mutation.DirectReportsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DirectReportsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.DirectReportsTable,
+			Columns: []string{user.DirectReportsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LeadingOrganizationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedLeadingOrganizationsIDs(); len(nodes) > 0 && !_u.mutation.LeadingOrganizationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LeadingOrganizationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.LeadingOrganizationsTable,
+			Columns: []string{user.LeadingOrganizationsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(organizationunit.FieldID, field.TypeInt),

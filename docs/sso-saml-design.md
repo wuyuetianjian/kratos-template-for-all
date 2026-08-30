@@ -15,10 +15,11 @@ login handler dispatches on the provider `type`.
 
 ## Login Flow
 
-1. The frontend opens `GET /v1/sso/login/{id}?redirect_uri=...&callback_origin=...`.
+1. The frontend opens `GET /v1/sso/login/{id}?redirect_uri=...` on the backend.
 2. The login handler loads the provider. For a `saml2`/`saml1` provider it calls
-   `SAMLAuthURL`, which builds a signed SAML `AuthnRequest` and returns the IdP
-   redirect URL (HTTP-Redirect binding). For OIDC it keeps using `OIDCAuthURL`.
+   `SAMLAuthURL`, which builds a signed SAML `AuthnRequest` using
+   `server.http.public_url` as the ACS origin and returns the IdP redirect URL
+   (HTTP-Redirect binding). For OIDC it keeps using `OIDCAuthURL`.
 3. The browser authenticates at the IdP.
 4. The IdP posts the `SAMLResponse` back to `POST /v1/sso/callback/{id}`
    (HTTP-POST binding). The callback handler detects `POST` and routes to
@@ -131,10 +132,10 @@ strictly against the service provider `AcsURL`. The ACS URL used to verify the
 response must therefore byte-for-byte match the one sent in the `AuthnRequest`
 at login time.
 
-Because a dev proxy (e.g. Vite `changeOrigin: true`) can rewrite the request
-`Host`, the callback does not trust `Host`. It recovers the ACS origin from the
-decoded `RelayState` (the redirect URL, whose origin equals the ACS origin) and
-falls back to the request origin only when `RelayState` carries no absolute URL.
+Because the frontend may run on a different origin and does not have to proxy
+the backend, the callback does not trust request-provided callback origins. It
+uses `server.http.public_url` as the backend ACS origin and validates RelayState
+only as a post-login frontend redirect against `server.http.allowed_origins`.
 
 ## Response Validation (stateless)
 
@@ -172,15 +173,15 @@ session; the frontend redirects the browser there.
   (it only embeds an XML signature), which Keycloak rejects with
   `SigAlg was null`; `samlSignedRedirectLogout` therefore query-signs the request
   the same way the login `AuthnRequest` is signed. The IdP posts a
-  `LogoutResponse` back to `/v1/sso/slo/{id}`, which redirects the browser to the
-  app login page (RelayState carries the target, base64url-encoded). Configure
-  the Keycloak client's *Logout Service Redirect/POST Binding URL* to
-  `<app>/v1/sso/slo/{id}`.
+  `LogoutResponse` back to `/v1/sso/slo/{id}` on the backend, which redirects the
+  browser to the app login page (RelayState carries the target,
+  base64url-encoded). Configure the Keycloak client's *Logout Service
+  Redirect/POST Binding URL* to `<backend>/v1/sso/slo/{id}`.
 
 ## Identity Provider Setup (Keycloak Example)
 
-For a realm `test` at `http://127.0.0.1:8080/` and a frontend served through the
-Vite proxy at `http://localhost:5173`:
+For a realm `test` at `http://127.0.0.1:8080/`, backend at
+`http://localhost:8000`, and frontend at `http://localhost:5173`:
 
 Provider `config`:
 
@@ -198,7 +199,7 @@ Keycloak SAML client:
 
 - **Client ID** must equal `sp_entity_id` (this is the `AuthnRequest` Issuer;
   a mismatch produces *Invalid requester*).
-- **Valid redirect URIs** must include `http://localhost:5173/v1/sso/callback/{id}`.
+- **Valid redirect URIs** must include `http://localhost:8000/v1/sso/callback/{id}`.
 - **Client signature required = ON** and **Signature Algorithm = RSA_SHA256**.
 - Import the SP certificate into the client's *Signing keys* so Keycloak can
   verify the signed request.

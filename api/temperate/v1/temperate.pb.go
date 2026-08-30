@@ -414,27 +414,31 @@ func (x *ChangePasswordRequest) GetNewPassword() string {
 }
 
 type User struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	Id                 int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Username           string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
-	DisplayName        string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Disabled           bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	System             bool                   `protobuf:"varint,5,opt,name=system,proto3" json:"system,omitempty"`
-	Roles              []*Role                `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
-	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt          *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	TotpEnabled        bool                   `protobuf:"varint,9,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
-	Source             string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
-	ThemePreset        string                 `protobuf:"bytes,11,opt,name=theme_preset,json=themePreset,proto3" json:"theme_preset,omitempty"`
-	ThemeMode          string                 `protobuf:"bytes,12,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
-	ThemeConfig        string                 `protobuf:"bytes,13,opt,name=theme_config,json=themeConfig,proto3" json:"theme_config,omitempty"`
-	AuthSources        []string               `protobuf:"bytes,14,rep,name=auth_sources,json=authSources,proto3" json:"auth_sources,omitempty"`
-	Email              string                 `protobuf:"bytes,15,opt,name=email,proto3" json:"email,omitempty"`
-	OrganizationUnit   *OrganizationUnit      `protobuf:"bytes,16,opt,name=organization_unit,json=organizationUnit,proto3" json:"organization_unit,omitempty"`
-	OrganizationUnitId int64                  `protobuf:"varint,17,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
-	RoleScopes         []*UserRoleScope       `protobuf:"bytes,18,rep,name=role_scopes,json=roleScopes,proto3" json:"role_scopes,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Id                    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Username              string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	DisplayName           string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Disabled              bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	System                bool                   `protobuf:"varint,5,opt,name=system,proto3" json:"system,omitempty"`
+	Roles                 []*Role                `protobuf:"bytes,6,rep,name=roles,proto3" json:"roles,omitempty"`
+	CreatedAt             *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt             *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	TotpEnabled           bool                   `protobuf:"varint,9,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
+	Source                string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
+	ThemePreset           string                 `protobuf:"bytes,11,opt,name=theme_preset,json=themePreset,proto3" json:"theme_preset,omitempty"`
+	ThemeMode             string                 `protobuf:"bytes,12,opt,name=theme_mode,json=themeMode,proto3" json:"theme_mode,omitempty"`
+	ThemeConfig           string                 `protobuf:"bytes,13,opt,name=theme_config,json=themeConfig,proto3" json:"theme_config,omitempty"`
+	AuthSources           []string               `protobuf:"bytes,14,rep,name=auth_sources,json=authSources,proto3" json:"auth_sources,omitempty"`
+	Email                 string                 `protobuf:"bytes,15,opt,name=email,proto3" json:"email,omitempty"`
+	OrganizationUnit      *OrganizationUnit      `protobuf:"bytes,16,opt,name=organization_unit,json=organizationUnit,proto3" json:"organization_unit,omitempty"`
+	OrganizationUnitId    int64                  `protobuf:"varint,17,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	RoleScopes            []*UserRoleScope       `protobuf:"bytes,18,rep,name=role_scopes,json=roleScopes,proto3" json:"role_scopes,omitempty"`
+	ManagerUserId         int64                  `protobuf:"varint,19,opt,name=manager_user_id,json=managerUserId,proto3" json:"manager_user_id,omitempty"`
+	ManagerUser           *User                  `protobuf:"bytes,20,opt,name=manager_user,json=managerUser,proto3" json:"manager_user,omitempty"`
+	EffectiveLeaderUser   *User                  `protobuf:"bytes,21,opt,name=effective_leader_user,json=effectiveLeaderUser,proto3" json:"effective_leader_user,omitempty"`
+	EffectiveLeaderUserId int64                  `protobuf:"varint,22,opt,name=effective_leader_user_id,json=effectiveLeaderUserId,proto3" json:"effective_leader_user_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *User) Reset() {
@@ -591,6 +595,34 @@ func (x *User) GetRoleScopes() []*UserRoleScope {
 		return x.RoleScopes
 	}
 	return nil
+}
+
+func (x *User) GetManagerUserId() int64 {
+	if x != nil {
+		return x.ManagerUserId
+	}
+	return 0
+}
+
+func (x *User) GetManagerUser() *User {
+	if x != nil {
+		return x.ManagerUser
+	}
+	return nil
+}
+
+func (x *User) GetEffectiveLeaderUser() *User {
+	if x != nil {
+		return x.EffectiveLeaderUser
+	}
+	return nil
+}
+
+func (x *User) GetEffectiveLeaderUserId() int64 {
+	if x != nil {
+		return x.EffectiveLeaderUserId
+	}
+	return 0
 }
 
 type Role struct {
@@ -801,6 +833,7 @@ type CreateUserRequest struct {
 	Disabled           bool                   `protobuf:"varint,4,opt,name=disabled,proto3" json:"disabled,omitempty"`
 	RoleIds            []int64                `protobuf:"varint,5,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
 	OrganizationUnitId int64                  `protobuf:"varint,6,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	ManagerUserId      int64                  `protobuf:"varint,7,opt,name=manager_user_id,json=managerUserId,proto3" json:"manager_user_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -873,6 +906,13 @@ func (x *CreateUserRequest) GetRoleIds() []int64 {
 func (x *CreateUserRequest) GetOrganizationUnitId() int64 {
 	if x != nil {
 		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+func (x *CreateUserRequest) GetManagerUserId() int64 {
+	if x != nil {
+		return x.ManagerUserId
 	}
 	return 0
 }
@@ -1056,6 +1096,7 @@ type UpdateUserRequest struct {
 	Disabled           bool                   `protobuf:"varint,3,opt,name=disabled,proto3" json:"disabled,omitempty"`
 	RoleIds            []int64                `protobuf:"varint,4,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
 	OrganizationUnitId int64                  `protobuf:"varint,5,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
+	ManagerUserId      int64                  `protobuf:"varint,6,opt,name=manager_user_id,json=managerUserId,proto3" json:"manager_user_id,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1121,6 +1162,13 @@ func (x *UpdateUserRequest) GetRoleIds() []int64 {
 func (x *UpdateUserRequest) GetOrganizationUnitId() int64 {
 	if x != nil {
 		return x.OrganizationUnitId
+	}
+	return 0
+}
+
+func (x *UpdateUserRequest) GetManagerUserId() int64 {
+	if x != nil {
+		return x.ManagerUserId
 	}
 	return 0
 }
@@ -3283,6 +3331,8 @@ type OrganizationUnit struct {
 	UserCount     int32                  `protobuf:"varint,10,opt,name=user_count,json=userCount,proto3" json:"user_count,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	LeaderUserId  int64                  `protobuf:"varint,13,opt,name=leader_user_id,json=leaderUserId,proto3" json:"leader_user_id,omitempty"`
+	LeaderUser    *User                  `protobuf:"bytes,14,opt,name=leader_user,json=leaderUser,proto3" json:"leader_user,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3401,6 +3451,20 @@ func (x *OrganizationUnit) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *OrganizationUnit) GetLeaderUserId() int64 {
+	if x != nil {
+		return x.LeaderUserId
+	}
+	return 0
+}
+
+func (x *OrganizationUnit) GetLeaderUser() *User {
+	if x != nil {
+		return x.LeaderUser
+	}
+	return nil
+}
+
 type CreateOrganizationUnitRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ParentId      int64                  `protobuf:"varint,1,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
@@ -3409,6 +3473,7 @@ type CreateOrganizationUnitRequest struct {
 	Description   string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
 	SortOrder     int32                  `protobuf:"varint,5,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
 	Disabled      bool                   `protobuf:"varint,6,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	LeaderUserId  int64                  `protobuf:"varint,7,opt,name=leader_user_id,json=leaderUserId,proto3" json:"leader_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3483,6 +3548,13 @@ func (x *CreateOrganizationUnitRequest) GetDisabled() bool {
 		return x.Disabled
 	}
 	return false
+}
+
+func (x *CreateOrganizationUnitRequest) GetLeaderUserId() int64 {
+	if x != nil {
+		return x.LeaderUserId
+	}
+	return 0
 }
 
 type ListOrganizationUnitsRequest struct {
@@ -3710,6 +3782,7 @@ type UpdateOrganizationUnitRequest struct {
 	Description   string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
 	SortOrder     int32                  `protobuf:"varint,6,opt,name=sort_order,json=sortOrder,proto3" json:"sort_order,omitempty"`
 	Disabled      bool                   `protobuf:"varint,7,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	LeaderUserId  int64                  `protobuf:"varint,8,opt,name=leader_user_id,json=leaderUserId,proto3" json:"leader_user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3791,6 +3864,13 @@ func (x *UpdateOrganizationUnitRequest) GetDisabled() bool {
 		return x.Disabled
 	}
 	return false
+}
+
+func (x *UpdateOrganizationUnitRequest) GetLeaderUserId() int64 {
+	if x != nil {
+		return x.LeaderUserId
+	}
+	return 0
 }
 
 type DeleteOrganizationUnitRequest struct {
@@ -5479,7 +5559,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x10initial_password\x18\x03 \x01(\tR\x0finitialPassword\"g\n" +
 	"\x15ChangePasswordRequest\x12&\n" +
 	"\fold_password\x18\x01 \x01(\tB\x03\xe0A\x02R\voldPassword\x12&\n" +
-	"\fnew_password\x18\x02 \x01(\tB\x03\xe0A\x02R\vnewPassword\"\xbf\x05\n" +
+	"\fnew_password\x18\x02 \x01(\tB\x03\xe0A\x02R\vnewPassword\"\x9f\a\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12!\n" +
@@ -5503,7 +5583,11 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x11organization_unit\x18\x10 \x01(\v2\x1e.temperate.v1.OrganizationUnitR\x10organizationUnit\x120\n" +
 	"\x14organization_unit_id\x18\x11 \x01(\x03R\x12organizationUnitId\x12<\n" +
 	"\vrole_scopes\x18\x12 \x03(\v2\x1b.temperate.v1.UserRoleScopeR\n" +
-	"roleScopes\"\xd3\x02\n" +
+	"roleScopes\x12&\n" +
+	"\x0fmanager_user_id\x18\x13 \x01(\x03R\rmanagerUserId\x125\n" +
+	"\fmanager_user\x18\x14 \x01(\v2\x12.temperate.v1.UserR\vmanagerUser\x12F\n" +
+	"\x15effective_leader_user\x18\x15 \x01(\v2\x12.temperate.v1.UserR\x13effectiveLeaderUser\x127\n" +
+	"\x18effective_leader_user_id\x18\x16 \x01(\x03R\x15effectiveLeaderUserId\"\xd3\x02\n" +
 	"\x04Role\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -5526,14 +5610,15 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xe1\x01\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x89\x02\n" +
 	"\x11CreateUserRequest\x12\x1f\n" +
 	"\busername\x18\x01 \x01(\tB\x03\xe0A\x02R\busername\x12\x1f\n" +
 	"\bpassword\x18\x02 \x01(\tB\x03\xe0A\x02R\bpassword\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x1a\n" +
 	"\bdisabled\x18\x04 \x01(\bR\bdisabled\x12\x19\n" +
 	"\brole_ids\x18\x05 \x03(\x03R\aroleIds\x120\n" +
-	"\x14organization_unit_id\x18\x06 \x01(\x03R\x12organizationUnitId\"\xc9\x01\n" +
+	"\x14organization_unit_id\x18\x06 \x01(\x03R\x12organizationUnitId\x12&\n" +
+	"\x0fmanager_user_id\x18\a \x01(\x03R\rmanagerUserId\"\xc9\x01\n" +
 	"\x10ListUsersRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -5545,13 +5630,14 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x05users\x18\x01 \x03(\v2\x12.temperate.v1.UserR\x05users\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"%\n" +
 	"\x0eGetUserRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xb4\x01\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xdc\x01\n" +
 	"\x11UpdateUserRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1a\n" +
 	"\bdisabled\x18\x03 \x01(\bR\bdisabled\x12\x19\n" +
 	"\brole_ids\x18\x04 \x03(\x03R\aroleIds\x120\n" +
-	"\x14organization_unit_id\x18\x05 \x01(\x03R\x12organizationUnitId\"\x84\x01\n" +
+	"\x14organization_unit_id\x18\x05 \x01(\x03R\x12organizationUnitId\x12&\n" +
+	"\x0fmanager_user_id\x18\x06 \x01(\x03R\rmanagerUserId\"\x84\x01\n" +
 	"\x1dUpdateCurrentUserThemeRequest\x12!\n" +
 	"\ftheme_preset\x18\x01 \x01(\tR\vthemePreset\x12\x1d\n" +
 	"\n" +
@@ -5710,7 +5796,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"/\n" +
 	"\x18DeleteSSOProviderRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xad\x03\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\x88\x04\n" +
 	"\x10OrganizationUnit\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
 	"\tparent_id\x18\x02 \x01(\x03R\bparentId\x12\x12\n" +
@@ -5728,7 +5814,10 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xc6\x01\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12$\n" +
+	"\x0eleader_user_id\x18\r \x01(\x03R\fleaderUserId\x123\n" +
+	"\vleader_user\x18\x0e \x01(\v2\x12.temperate.v1.UserR\n" +
+	"leaderUser\"\xec\x01\n" +
 	"\x1dCreateOrganizationUnitRequest\x12\x1b\n" +
 	"\tparent_id\x18\x01 \x01(\x03R\bparentId\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tB\x03\xe0A\x02R\x04name\x12\x12\n" +
@@ -5736,7 +5825,8 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x05 \x01(\x05R\tsortOrder\x12\x1a\n" +
-	"\bdisabled\x18\x06 \x01(\bR\bdisabled\"\xba\x01\n" +
+	"\bdisabled\x18\x06 \x01(\bR\bdisabled\x12$\n" +
+	"\x0eleader_user_id\x18\a \x01(\x03R\fleaderUserId\"\xba\x01\n" +
 	"\x1cListOrganizationUnitsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -5750,7 +5840,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x19ListOrganizationTreeReply\x12D\n" +
 	"\rorganizations\x18\x01 \x03(\v2\x1e.temperate.v1.OrganizationUnitR\rorganizations\"1\n" +
 	"\x1aGetOrganizationUnitRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xd6\x01\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xfc\x01\n" +
 	"\x1dUpdateOrganizationUnitRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\x12\x1b\n" +
 	"\tparent_id\x18\x02 \x01(\x03R\bparentId\x12\x12\n" +
@@ -5759,7 +5849,8 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x1d\n" +
 	"\n" +
 	"sort_order\x18\x06 \x01(\x05R\tsortOrder\x12\x1a\n" +
-	"\bdisabled\x18\a \x01(\bR\bdisabled\"4\n" +
+	"\bdisabled\x18\a \x01(\bR\bdisabled\x12$\n" +
+	"\x0eleader_user_id\x18\b \x01(\x03R\fleaderUserId\"4\n" +
 	"\x1dDeleteOrganizationUnitRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"=\n" +
 	"\x1aGenerateSAMLKeyPairRequest\x12\x1f\n" +
@@ -6073,171 +6164,174 @@ var file_api_temperate_v1_temperate_proto_depIdxs = []int32{
 	90,  // 3: temperate.v1.User.updated_at:type_name -> google.protobuf.Timestamp
 	53,  // 4: temperate.v1.User.organization_unit:type_name -> temperate.v1.OrganizationUnit
 	21,  // 5: temperate.v1.User.role_scopes:type_name -> temperate.v1.UserRoleScope
-	9,   // 6: temperate.v1.Role.permissions:type_name -> temperate.v1.Permission
-	8,   // 7: temperate.v1.Role.inherited_roles:type_name -> temperate.v1.Role
-	90,  // 8: temperate.v1.Role.created_at:type_name -> google.protobuf.Timestamp
-	90,  // 9: temperate.v1.Role.updated_at:type_name -> google.protobuf.Timestamp
-	90,  // 10: temperate.v1.Permission.created_at:type_name -> google.protobuf.Timestamp
-	90,  // 11: temperate.v1.Permission.updated_at:type_name -> google.protobuf.Timestamp
-	7,   // 12: temperate.v1.ListUsersReply.users:type_name -> temperate.v1.User
-	8,   // 13: temperate.v1.UserRoleScope.role:type_name -> temperate.v1.Role
-	53,  // 14: temperate.v1.UserRoleScope.organization_unit:type_name -> temperate.v1.OrganizationUnit
-	90,  // 15: temperate.v1.UserRoleScope.created_at:type_name -> google.protobuf.Timestamp
-	90,  // 16: temperate.v1.UserRoleScope.updated_at:type_name -> google.protobuf.Timestamp
-	21,  // 17: temperate.v1.ListUserRoleScopesReply.role_scopes:type_name -> temperate.v1.UserRoleScope
-	22,  // 18: temperate.v1.SetUserRoleScopesRequest.role_scopes:type_name -> temperate.v1.UserRoleScopeInput
-	8,   // 19: temperate.v1.ListRolesReply.roles:type_name -> temperate.v1.Role
-	9,   // 20: temperate.v1.ListPermissionsReply.permissions:type_name -> temperate.v1.Permission
-	38,  // 21: temperate.v1.ListPermissionActionsReply.actions:type_name -> temperate.v1.PermissionAction
-	86,  // 22: temperate.v1.SSOProvider.config:type_name -> temperate.v1.SSOProvider.ConfigEntry
-	90,  // 23: temperate.v1.SSOProvider.created_at:type_name -> google.protobuf.Timestamp
-	90,  // 24: temperate.v1.SSOProvider.updated_at:type_name -> google.protobuf.Timestamp
-	43,  // 25: temperate.v1.ListSSOProvidersPublicReply.providers:type_name -> temperate.v1.SSOProviderBrief
-	42,  // 26: temperate.v1.ListSSOProvidersReply.providers:type_name -> temperate.v1.SSOProvider
-	87,  // 27: temperate.v1.TestSSOProviderRequest.config:type_name -> temperate.v1.TestSSOProviderRequest.ConfigEntry
-	88,  // 28: temperate.v1.CreateSSOProviderRequest.config:type_name -> temperate.v1.CreateSSOProviderRequest.ConfigEntry
-	89,  // 29: temperate.v1.UpdateSSOProviderRequest.config:type_name -> temperate.v1.UpdateSSOProviderRequest.ConfigEntry
-	53,  // 30: temperate.v1.OrganizationUnit.children:type_name -> temperate.v1.OrganizationUnit
-	90,  // 31: temperate.v1.OrganizationUnit.created_at:type_name -> google.protobuf.Timestamp
-	90,  // 32: temperate.v1.OrganizationUnit.updated_at:type_name -> google.protobuf.Timestamp
-	53,  // 33: temperate.v1.ListOrganizationUnitsReply.organizations:type_name -> temperate.v1.OrganizationUnit
-	53,  // 34: temperate.v1.ListOrganizationTreeReply.organizations:type_name -> temperate.v1.OrganizationUnit
-	90,  // 35: temperate.v1.UserSession.login_at:type_name -> google.protobuf.Timestamp
-	90,  // 36: temperate.v1.UserSession.last_access_at:type_name -> google.protobuf.Timestamp
-	63,  // 37: temperate.v1.ListSessionsReply.sessions:type_name -> temperate.v1.UserSession
-	90,  // 38: temperate.v1.AuditLog.created_at:type_name -> google.protobuf.Timestamp
-	67,  // 39: temperate.v1.ListAuditLogsReply.logs:type_name -> temperate.v1.AuditLog
-	8,   // 40: temperate.v1.ServiceAccount.roles:type_name -> temperate.v1.Role
-	90,  // 41: temperate.v1.ServiceAccount.expires_at:type_name -> google.protobuf.Timestamp
-	90,  // 42: temperate.v1.ServiceAccount.created_at:type_name -> google.protobuf.Timestamp
-	90,  // 43: temperate.v1.ServiceAccount.updated_at:type_name -> google.protobuf.Timestamp
-	72,  // 44: temperate.v1.ListServiceAccountsReply.service_accounts:type_name -> temperate.v1.ServiceAccount
-	72,  // 45: temperate.v1.ServiceAccountTokenReply.service_account:type_name -> temperate.v1.ServiceAccount
-	91,  // 46: temperate.v1.TemperateService.Health:input_type -> google.protobuf.Empty
-	1,   // 47: temperate.v1.TemperateService.Login:input_type -> temperate.v1.LoginRequest
-	3,   // 48: temperate.v1.TemperateService.Logout:input_type -> temperate.v1.LogoutRequest
-	91,  // 49: temperate.v1.TemperateService.GetInitialPassword:input_type -> google.protobuf.Empty
-	6,   // 50: temperate.v1.TemperateService.ChangePassword:input_type -> temperate.v1.ChangePasswordRequest
-	91,  // 51: temperate.v1.TemperateService.GetCurrentUser:input_type -> google.protobuf.Empty
-	15,  // 52: temperate.v1.TemperateService.UpdateCurrentUserTheme:input_type -> temperate.v1.UpdateCurrentUserThemeRequest
-	10,  // 53: temperate.v1.TemperateService.CreateUser:input_type -> temperate.v1.CreateUserRequest
-	11,  // 54: temperate.v1.TemperateService.ListUsers:input_type -> temperate.v1.ListUsersRequest
-	13,  // 55: temperate.v1.TemperateService.GetUser:input_type -> temperate.v1.GetUserRequest
-	14,  // 56: temperate.v1.TemperateService.UpdateUser:input_type -> temperate.v1.UpdateUserRequest
-	16,  // 57: temperate.v1.TemperateService.DeleteUser:input_type -> temperate.v1.DeleteUserRequest
-	17,  // 58: temperate.v1.TemperateService.ResetUserPassword:input_type -> temperate.v1.ResetUserPasswordRequest
-	19,  // 59: temperate.v1.TemperateService.AssignUserRoles:input_type -> temperate.v1.AssignUserRolesRequest
-	20,  // 60: temperate.v1.TemperateService.AssignUserOrganization:input_type -> temperate.v1.AssignUserOrganizationRequest
-	23,  // 61: temperate.v1.TemperateService.ListUserRoleScopes:input_type -> temperate.v1.ListUserRoleScopesRequest
-	25,  // 62: temperate.v1.TemperateService.SetUserRoleScopes:input_type -> temperate.v1.SetUserRoleScopesRequest
-	26,  // 63: temperate.v1.TemperateService.DeleteUserAuthSource:input_type -> temperate.v1.DeleteUserAuthSourceRequest
-	27,  // 64: temperate.v1.TemperateService.CreateRole:input_type -> temperate.v1.CreateRoleRequest
-	28,  // 65: temperate.v1.TemperateService.ListRoles:input_type -> temperate.v1.ListRolesRequest
-	30,  // 66: temperate.v1.TemperateService.GetRole:input_type -> temperate.v1.GetRoleRequest
-	31,  // 67: temperate.v1.TemperateService.UpdateRole:input_type -> temperate.v1.UpdateRoleRequest
-	32,  // 68: temperate.v1.TemperateService.DeleteRole:input_type -> temperate.v1.DeleteRoleRequest
-	33,  // 69: temperate.v1.TemperateService.AssignRolePermissions:input_type -> temperate.v1.AssignRolePermissionsRequest
-	34,  // 70: temperate.v1.TemperateService.SetRoleInheritances:input_type -> temperate.v1.SetRoleInheritancesRequest
-	35,  // 71: temperate.v1.TemperateService.CreatePermission:input_type -> temperate.v1.CreatePermissionRequest
-	36,  // 72: temperate.v1.TemperateService.ListPermissions:input_type -> temperate.v1.ListPermissionsRequest
-	91,  // 73: temperate.v1.TemperateService.ListPermissionActions:input_type -> google.protobuf.Empty
-	40,  // 74: temperate.v1.TemperateService.UpdatePermission:input_type -> temperate.v1.UpdatePermissionRequest
-	41,  // 75: temperate.v1.TemperateService.DeletePermission:input_type -> temperate.v1.DeletePermissionRequest
-	91,  // 76: temperate.v1.TemperateService.ListSSOProvidersPublic:input_type -> google.protobuf.Empty
-	45,  // 77: temperate.v1.TemperateService.ListSSOProviders:input_type -> temperate.v1.ListSSOProvidersRequest
-	49,  // 78: temperate.v1.TemperateService.GetSSOProvider:input_type -> temperate.v1.GetSSOProviderRequest
-	50,  // 79: temperate.v1.TemperateService.CreateSSOProvider:input_type -> temperate.v1.CreateSSOProviderRequest
-	51,  // 80: temperate.v1.TemperateService.UpdateSSOProvider:input_type -> temperate.v1.UpdateSSOProviderRequest
-	47,  // 81: temperate.v1.TemperateService.TestSSOProvider:input_type -> temperate.v1.TestSSOProviderRequest
-	52,  // 82: temperate.v1.TemperateService.DeleteSSOProvider:input_type -> temperate.v1.DeleteSSOProviderRequest
-	54,  // 83: temperate.v1.TemperateService.CreateOrganizationUnit:input_type -> temperate.v1.CreateOrganizationUnitRequest
-	55,  // 84: temperate.v1.TemperateService.ListOrganizationUnits:input_type -> temperate.v1.ListOrganizationUnitsRequest
-	55,  // 85: temperate.v1.TemperateService.ListOrganizationTree:input_type -> temperate.v1.ListOrganizationUnitsRequest
-	58,  // 86: temperate.v1.TemperateService.GetOrganizationUnit:input_type -> temperate.v1.GetOrganizationUnitRequest
-	59,  // 87: temperate.v1.TemperateService.UpdateOrganizationUnit:input_type -> temperate.v1.UpdateOrganizationUnitRequest
-	60,  // 88: temperate.v1.TemperateService.DeleteOrganizationUnit:input_type -> temperate.v1.DeleteOrganizationUnitRequest
-	61,  // 89: temperate.v1.TemperateService.GenerateSAMLKeyPair:input_type -> temperate.v1.GenerateSAMLKeyPairRequest
-	64,  // 90: temperate.v1.TemperateService.ListSessions:input_type -> temperate.v1.ListSessionsRequest
-	66,  // 91: temperate.v1.TemperateService.KickSession:input_type -> temperate.v1.KickSessionRequest
-	68,  // 92: temperate.v1.TemperateService.ListAuditLogs:input_type -> temperate.v1.ListAuditLogsRequest
-	91,  // 93: temperate.v1.TemperateService.GetSystemSettings:input_type -> google.protobuf.Empty
-	71,  // 94: temperate.v1.TemperateService.UpdateSystemSettings:input_type -> temperate.v1.UpdateSystemSettingsRequest
-	73,  // 95: temperate.v1.TemperateService.CreateServiceAccount:input_type -> temperate.v1.CreateServiceAccountRequest
-	74,  // 96: temperate.v1.TemperateService.ListServiceAccounts:input_type -> temperate.v1.ListServiceAccountsRequest
-	76,  // 97: temperate.v1.TemperateService.GetServiceAccount:input_type -> temperate.v1.GetServiceAccountRequest
-	77,  // 98: temperate.v1.TemperateService.UpdateServiceAccount:input_type -> temperate.v1.UpdateServiceAccountRequest
-	78,  // 99: temperate.v1.TemperateService.DeleteServiceAccount:input_type -> temperate.v1.DeleteServiceAccountRequest
-	79,  // 100: temperate.v1.TemperateService.RegenerateServiceAccountToken:input_type -> temperate.v1.RegenerateServiceAccountTokenRequest
-	91,  // 101: temperate.v1.TemperateService.Setup2FA:input_type -> google.protobuf.Empty
-	82,  // 102: temperate.v1.TemperateService.Enable2FA:input_type -> temperate.v1.Enable2FARequest
-	83,  // 103: temperate.v1.TemperateService.Disable2FA:input_type -> temperate.v1.Disable2FARequest
-	84,  // 104: temperate.v1.TemperateService.AdminResetUser2FA:input_type -> temperate.v1.AdminResetUser2FARequest
-	85,  // 105: temperate.v1.TemperateService.VerifyTOTPLogin:input_type -> temperate.v1.VerifyTOTPLoginRequest
-	0,   // 106: temperate.v1.TemperateService.Health:output_type -> temperate.v1.GetMessageResponse
-	2,   // 107: temperate.v1.TemperateService.Login:output_type -> temperate.v1.LoginReply
-	4,   // 108: temperate.v1.TemperateService.Logout:output_type -> temperate.v1.LogoutReply
-	5,   // 109: temperate.v1.TemperateService.GetInitialPassword:output_type -> temperate.v1.InitialPasswordReply
-	91,  // 110: temperate.v1.TemperateService.ChangePassword:output_type -> google.protobuf.Empty
-	7,   // 111: temperate.v1.TemperateService.GetCurrentUser:output_type -> temperate.v1.User
-	7,   // 112: temperate.v1.TemperateService.UpdateCurrentUserTheme:output_type -> temperate.v1.User
-	7,   // 113: temperate.v1.TemperateService.CreateUser:output_type -> temperate.v1.User
-	12,  // 114: temperate.v1.TemperateService.ListUsers:output_type -> temperate.v1.ListUsersReply
-	7,   // 115: temperate.v1.TemperateService.GetUser:output_type -> temperate.v1.User
-	7,   // 116: temperate.v1.TemperateService.UpdateUser:output_type -> temperate.v1.User
-	91,  // 117: temperate.v1.TemperateService.DeleteUser:output_type -> google.protobuf.Empty
-	18,  // 118: temperate.v1.TemperateService.ResetUserPassword:output_type -> temperate.v1.ResetUserPasswordReply
-	7,   // 119: temperate.v1.TemperateService.AssignUserRoles:output_type -> temperate.v1.User
-	7,   // 120: temperate.v1.TemperateService.AssignUserOrganization:output_type -> temperate.v1.User
-	24,  // 121: temperate.v1.TemperateService.ListUserRoleScopes:output_type -> temperate.v1.ListUserRoleScopesReply
-	24,  // 122: temperate.v1.TemperateService.SetUserRoleScopes:output_type -> temperate.v1.ListUserRoleScopesReply
-	7,   // 123: temperate.v1.TemperateService.DeleteUserAuthSource:output_type -> temperate.v1.User
-	8,   // 124: temperate.v1.TemperateService.CreateRole:output_type -> temperate.v1.Role
-	29,  // 125: temperate.v1.TemperateService.ListRoles:output_type -> temperate.v1.ListRolesReply
-	8,   // 126: temperate.v1.TemperateService.GetRole:output_type -> temperate.v1.Role
-	8,   // 127: temperate.v1.TemperateService.UpdateRole:output_type -> temperate.v1.Role
-	91,  // 128: temperate.v1.TemperateService.DeleteRole:output_type -> google.protobuf.Empty
-	8,   // 129: temperate.v1.TemperateService.AssignRolePermissions:output_type -> temperate.v1.Role
-	8,   // 130: temperate.v1.TemperateService.SetRoleInheritances:output_type -> temperate.v1.Role
-	9,   // 131: temperate.v1.TemperateService.CreatePermission:output_type -> temperate.v1.Permission
-	37,  // 132: temperate.v1.TemperateService.ListPermissions:output_type -> temperate.v1.ListPermissionsReply
-	39,  // 133: temperate.v1.TemperateService.ListPermissionActions:output_type -> temperate.v1.ListPermissionActionsReply
-	9,   // 134: temperate.v1.TemperateService.UpdatePermission:output_type -> temperate.v1.Permission
-	91,  // 135: temperate.v1.TemperateService.DeletePermission:output_type -> google.protobuf.Empty
-	44,  // 136: temperate.v1.TemperateService.ListSSOProvidersPublic:output_type -> temperate.v1.ListSSOProvidersPublicReply
-	46,  // 137: temperate.v1.TemperateService.ListSSOProviders:output_type -> temperate.v1.ListSSOProvidersReply
-	42,  // 138: temperate.v1.TemperateService.GetSSOProvider:output_type -> temperate.v1.SSOProvider
-	42,  // 139: temperate.v1.TemperateService.CreateSSOProvider:output_type -> temperate.v1.SSOProvider
-	42,  // 140: temperate.v1.TemperateService.UpdateSSOProvider:output_type -> temperate.v1.SSOProvider
-	48,  // 141: temperate.v1.TemperateService.TestSSOProvider:output_type -> temperate.v1.TestSSOProviderReply
-	91,  // 142: temperate.v1.TemperateService.DeleteSSOProvider:output_type -> google.protobuf.Empty
-	53,  // 143: temperate.v1.TemperateService.CreateOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
-	56,  // 144: temperate.v1.TemperateService.ListOrganizationUnits:output_type -> temperate.v1.ListOrganizationUnitsReply
-	57,  // 145: temperate.v1.TemperateService.ListOrganizationTree:output_type -> temperate.v1.ListOrganizationTreeReply
-	53,  // 146: temperate.v1.TemperateService.GetOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
-	53,  // 147: temperate.v1.TemperateService.UpdateOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
-	91,  // 148: temperate.v1.TemperateService.DeleteOrganizationUnit:output_type -> google.protobuf.Empty
-	62,  // 149: temperate.v1.TemperateService.GenerateSAMLKeyPair:output_type -> temperate.v1.GenerateSAMLKeyPairReply
-	65,  // 150: temperate.v1.TemperateService.ListSessions:output_type -> temperate.v1.ListSessionsReply
-	91,  // 151: temperate.v1.TemperateService.KickSession:output_type -> google.protobuf.Empty
-	69,  // 152: temperate.v1.TemperateService.ListAuditLogs:output_type -> temperate.v1.ListAuditLogsReply
-	70,  // 153: temperate.v1.TemperateService.GetSystemSettings:output_type -> temperate.v1.SystemSettingsReply
-	70,  // 154: temperate.v1.TemperateService.UpdateSystemSettings:output_type -> temperate.v1.SystemSettingsReply
-	80,  // 155: temperate.v1.TemperateService.CreateServiceAccount:output_type -> temperate.v1.ServiceAccountTokenReply
-	75,  // 156: temperate.v1.TemperateService.ListServiceAccounts:output_type -> temperate.v1.ListServiceAccountsReply
-	72,  // 157: temperate.v1.TemperateService.GetServiceAccount:output_type -> temperate.v1.ServiceAccount
-	72,  // 158: temperate.v1.TemperateService.UpdateServiceAccount:output_type -> temperate.v1.ServiceAccount
-	91,  // 159: temperate.v1.TemperateService.DeleteServiceAccount:output_type -> google.protobuf.Empty
-	80,  // 160: temperate.v1.TemperateService.RegenerateServiceAccountToken:output_type -> temperate.v1.ServiceAccountTokenReply
-	81,  // 161: temperate.v1.TemperateService.Setup2FA:output_type -> temperate.v1.Setup2FAReply
-	91,  // 162: temperate.v1.TemperateService.Enable2FA:output_type -> google.protobuf.Empty
-	91,  // 163: temperate.v1.TemperateService.Disable2FA:output_type -> google.protobuf.Empty
-	91,  // 164: temperate.v1.TemperateService.AdminResetUser2FA:output_type -> google.protobuf.Empty
-	2,   // 165: temperate.v1.TemperateService.VerifyTOTPLogin:output_type -> temperate.v1.LoginReply
-	106, // [106:166] is the sub-list for method output_type
-	46,  // [46:106] is the sub-list for method input_type
-	46,  // [46:46] is the sub-list for extension type_name
-	46,  // [46:46] is the sub-list for extension extendee
-	0,   // [0:46] is the sub-list for field type_name
+	7,   // 6: temperate.v1.User.manager_user:type_name -> temperate.v1.User
+	7,   // 7: temperate.v1.User.effective_leader_user:type_name -> temperate.v1.User
+	9,   // 8: temperate.v1.Role.permissions:type_name -> temperate.v1.Permission
+	8,   // 9: temperate.v1.Role.inherited_roles:type_name -> temperate.v1.Role
+	90,  // 10: temperate.v1.Role.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 11: temperate.v1.Role.updated_at:type_name -> google.protobuf.Timestamp
+	90,  // 12: temperate.v1.Permission.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 13: temperate.v1.Permission.updated_at:type_name -> google.protobuf.Timestamp
+	7,   // 14: temperate.v1.ListUsersReply.users:type_name -> temperate.v1.User
+	8,   // 15: temperate.v1.UserRoleScope.role:type_name -> temperate.v1.Role
+	53,  // 16: temperate.v1.UserRoleScope.organization_unit:type_name -> temperate.v1.OrganizationUnit
+	90,  // 17: temperate.v1.UserRoleScope.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 18: temperate.v1.UserRoleScope.updated_at:type_name -> google.protobuf.Timestamp
+	21,  // 19: temperate.v1.ListUserRoleScopesReply.role_scopes:type_name -> temperate.v1.UserRoleScope
+	22,  // 20: temperate.v1.SetUserRoleScopesRequest.role_scopes:type_name -> temperate.v1.UserRoleScopeInput
+	8,   // 21: temperate.v1.ListRolesReply.roles:type_name -> temperate.v1.Role
+	9,   // 22: temperate.v1.ListPermissionsReply.permissions:type_name -> temperate.v1.Permission
+	38,  // 23: temperate.v1.ListPermissionActionsReply.actions:type_name -> temperate.v1.PermissionAction
+	86,  // 24: temperate.v1.SSOProvider.config:type_name -> temperate.v1.SSOProvider.ConfigEntry
+	90,  // 25: temperate.v1.SSOProvider.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 26: temperate.v1.SSOProvider.updated_at:type_name -> google.protobuf.Timestamp
+	43,  // 27: temperate.v1.ListSSOProvidersPublicReply.providers:type_name -> temperate.v1.SSOProviderBrief
+	42,  // 28: temperate.v1.ListSSOProvidersReply.providers:type_name -> temperate.v1.SSOProvider
+	87,  // 29: temperate.v1.TestSSOProviderRequest.config:type_name -> temperate.v1.TestSSOProviderRequest.ConfigEntry
+	88,  // 30: temperate.v1.CreateSSOProviderRequest.config:type_name -> temperate.v1.CreateSSOProviderRequest.ConfigEntry
+	89,  // 31: temperate.v1.UpdateSSOProviderRequest.config:type_name -> temperate.v1.UpdateSSOProviderRequest.ConfigEntry
+	53,  // 32: temperate.v1.OrganizationUnit.children:type_name -> temperate.v1.OrganizationUnit
+	90,  // 33: temperate.v1.OrganizationUnit.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 34: temperate.v1.OrganizationUnit.updated_at:type_name -> google.protobuf.Timestamp
+	7,   // 35: temperate.v1.OrganizationUnit.leader_user:type_name -> temperate.v1.User
+	53,  // 36: temperate.v1.ListOrganizationUnitsReply.organizations:type_name -> temperate.v1.OrganizationUnit
+	53,  // 37: temperate.v1.ListOrganizationTreeReply.organizations:type_name -> temperate.v1.OrganizationUnit
+	90,  // 38: temperate.v1.UserSession.login_at:type_name -> google.protobuf.Timestamp
+	90,  // 39: temperate.v1.UserSession.last_access_at:type_name -> google.protobuf.Timestamp
+	63,  // 40: temperate.v1.ListSessionsReply.sessions:type_name -> temperate.v1.UserSession
+	90,  // 41: temperate.v1.AuditLog.created_at:type_name -> google.protobuf.Timestamp
+	67,  // 42: temperate.v1.ListAuditLogsReply.logs:type_name -> temperate.v1.AuditLog
+	8,   // 43: temperate.v1.ServiceAccount.roles:type_name -> temperate.v1.Role
+	90,  // 44: temperate.v1.ServiceAccount.expires_at:type_name -> google.protobuf.Timestamp
+	90,  // 45: temperate.v1.ServiceAccount.created_at:type_name -> google.protobuf.Timestamp
+	90,  // 46: temperate.v1.ServiceAccount.updated_at:type_name -> google.protobuf.Timestamp
+	72,  // 47: temperate.v1.ListServiceAccountsReply.service_accounts:type_name -> temperate.v1.ServiceAccount
+	72,  // 48: temperate.v1.ServiceAccountTokenReply.service_account:type_name -> temperate.v1.ServiceAccount
+	91,  // 49: temperate.v1.TemperateService.Health:input_type -> google.protobuf.Empty
+	1,   // 50: temperate.v1.TemperateService.Login:input_type -> temperate.v1.LoginRequest
+	3,   // 51: temperate.v1.TemperateService.Logout:input_type -> temperate.v1.LogoutRequest
+	91,  // 52: temperate.v1.TemperateService.GetInitialPassword:input_type -> google.protobuf.Empty
+	6,   // 53: temperate.v1.TemperateService.ChangePassword:input_type -> temperate.v1.ChangePasswordRequest
+	91,  // 54: temperate.v1.TemperateService.GetCurrentUser:input_type -> google.protobuf.Empty
+	15,  // 55: temperate.v1.TemperateService.UpdateCurrentUserTheme:input_type -> temperate.v1.UpdateCurrentUserThemeRequest
+	10,  // 56: temperate.v1.TemperateService.CreateUser:input_type -> temperate.v1.CreateUserRequest
+	11,  // 57: temperate.v1.TemperateService.ListUsers:input_type -> temperate.v1.ListUsersRequest
+	13,  // 58: temperate.v1.TemperateService.GetUser:input_type -> temperate.v1.GetUserRequest
+	14,  // 59: temperate.v1.TemperateService.UpdateUser:input_type -> temperate.v1.UpdateUserRequest
+	16,  // 60: temperate.v1.TemperateService.DeleteUser:input_type -> temperate.v1.DeleteUserRequest
+	17,  // 61: temperate.v1.TemperateService.ResetUserPassword:input_type -> temperate.v1.ResetUserPasswordRequest
+	19,  // 62: temperate.v1.TemperateService.AssignUserRoles:input_type -> temperate.v1.AssignUserRolesRequest
+	20,  // 63: temperate.v1.TemperateService.AssignUserOrganization:input_type -> temperate.v1.AssignUserOrganizationRequest
+	23,  // 64: temperate.v1.TemperateService.ListUserRoleScopes:input_type -> temperate.v1.ListUserRoleScopesRequest
+	25,  // 65: temperate.v1.TemperateService.SetUserRoleScopes:input_type -> temperate.v1.SetUserRoleScopesRequest
+	26,  // 66: temperate.v1.TemperateService.DeleteUserAuthSource:input_type -> temperate.v1.DeleteUserAuthSourceRequest
+	27,  // 67: temperate.v1.TemperateService.CreateRole:input_type -> temperate.v1.CreateRoleRequest
+	28,  // 68: temperate.v1.TemperateService.ListRoles:input_type -> temperate.v1.ListRolesRequest
+	30,  // 69: temperate.v1.TemperateService.GetRole:input_type -> temperate.v1.GetRoleRequest
+	31,  // 70: temperate.v1.TemperateService.UpdateRole:input_type -> temperate.v1.UpdateRoleRequest
+	32,  // 71: temperate.v1.TemperateService.DeleteRole:input_type -> temperate.v1.DeleteRoleRequest
+	33,  // 72: temperate.v1.TemperateService.AssignRolePermissions:input_type -> temperate.v1.AssignRolePermissionsRequest
+	34,  // 73: temperate.v1.TemperateService.SetRoleInheritances:input_type -> temperate.v1.SetRoleInheritancesRequest
+	35,  // 74: temperate.v1.TemperateService.CreatePermission:input_type -> temperate.v1.CreatePermissionRequest
+	36,  // 75: temperate.v1.TemperateService.ListPermissions:input_type -> temperate.v1.ListPermissionsRequest
+	91,  // 76: temperate.v1.TemperateService.ListPermissionActions:input_type -> google.protobuf.Empty
+	40,  // 77: temperate.v1.TemperateService.UpdatePermission:input_type -> temperate.v1.UpdatePermissionRequest
+	41,  // 78: temperate.v1.TemperateService.DeletePermission:input_type -> temperate.v1.DeletePermissionRequest
+	91,  // 79: temperate.v1.TemperateService.ListSSOProvidersPublic:input_type -> google.protobuf.Empty
+	45,  // 80: temperate.v1.TemperateService.ListSSOProviders:input_type -> temperate.v1.ListSSOProvidersRequest
+	49,  // 81: temperate.v1.TemperateService.GetSSOProvider:input_type -> temperate.v1.GetSSOProviderRequest
+	50,  // 82: temperate.v1.TemperateService.CreateSSOProvider:input_type -> temperate.v1.CreateSSOProviderRequest
+	51,  // 83: temperate.v1.TemperateService.UpdateSSOProvider:input_type -> temperate.v1.UpdateSSOProviderRequest
+	47,  // 84: temperate.v1.TemperateService.TestSSOProvider:input_type -> temperate.v1.TestSSOProviderRequest
+	52,  // 85: temperate.v1.TemperateService.DeleteSSOProvider:input_type -> temperate.v1.DeleteSSOProviderRequest
+	54,  // 86: temperate.v1.TemperateService.CreateOrganizationUnit:input_type -> temperate.v1.CreateOrganizationUnitRequest
+	55,  // 87: temperate.v1.TemperateService.ListOrganizationUnits:input_type -> temperate.v1.ListOrganizationUnitsRequest
+	55,  // 88: temperate.v1.TemperateService.ListOrganizationTree:input_type -> temperate.v1.ListOrganizationUnitsRequest
+	58,  // 89: temperate.v1.TemperateService.GetOrganizationUnit:input_type -> temperate.v1.GetOrganizationUnitRequest
+	59,  // 90: temperate.v1.TemperateService.UpdateOrganizationUnit:input_type -> temperate.v1.UpdateOrganizationUnitRequest
+	60,  // 91: temperate.v1.TemperateService.DeleteOrganizationUnit:input_type -> temperate.v1.DeleteOrganizationUnitRequest
+	61,  // 92: temperate.v1.TemperateService.GenerateSAMLKeyPair:input_type -> temperate.v1.GenerateSAMLKeyPairRequest
+	64,  // 93: temperate.v1.TemperateService.ListSessions:input_type -> temperate.v1.ListSessionsRequest
+	66,  // 94: temperate.v1.TemperateService.KickSession:input_type -> temperate.v1.KickSessionRequest
+	68,  // 95: temperate.v1.TemperateService.ListAuditLogs:input_type -> temperate.v1.ListAuditLogsRequest
+	91,  // 96: temperate.v1.TemperateService.GetSystemSettings:input_type -> google.protobuf.Empty
+	71,  // 97: temperate.v1.TemperateService.UpdateSystemSettings:input_type -> temperate.v1.UpdateSystemSettingsRequest
+	73,  // 98: temperate.v1.TemperateService.CreateServiceAccount:input_type -> temperate.v1.CreateServiceAccountRequest
+	74,  // 99: temperate.v1.TemperateService.ListServiceAccounts:input_type -> temperate.v1.ListServiceAccountsRequest
+	76,  // 100: temperate.v1.TemperateService.GetServiceAccount:input_type -> temperate.v1.GetServiceAccountRequest
+	77,  // 101: temperate.v1.TemperateService.UpdateServiceAccount:input_type -> temperate.v1.UpdateServiceAccountRequest
+	78,  // 102: temperate.v1.TemperateService.DeleteServiceAccount:input_type -> temperate.v1.DeleteServiceAccountRequest
+	79,  // 103: temperate.v1.TemperateService.RegenerateServiceAccountToken:input_type -> temperate.v1.RegenerateServiceAccountTokenRequest
+	91,  // 104: temperate.v1.TemperateService.Setup2FA:input_type -> google.protobuf.Empty
+	82,  // 105: temperate.v1.TemperateService.Enable2FA:input_type -> temperate.v1.Enable2FARequest
+	83,  // 106: temperate.v1.TemperateService.Disable2FA:input_type -> temperate.v1.Disable2FARequest
+	84,  // 107: temperate.v1.TemperateService.AdminResetUser2FA:input_type -> temperate.v1.AdminResetUser2FARequest
+	85,  // 108: temperate.v1.TemperateService.VerifyTOTPLogin:input_type -> temperate.v1.VerifyTOTPLoginRequest
+	0,   // 109: temperate.v1.TemperateService.Health:output_type -> temperate.v1.GetMessageResponse
+	2,   // 110: temperate.v1.TemperateService.Login:output_type -> temperate.v1.LoginReply
+	4,   // 111: temperate.v1.TemperateService.Logout:output_type -> temperate.v1.LogoutReply
+	5,   // 112: temperate.v1.TemperateService.GetInitialPassword:output_type -> temperate.v1.InitialPasswordReply
+	91,  // 113: temperate.v1.TemperateService.ChangePassword:output_type -> google.protobuf.Empty
+	7,   // 114: temperate.v1.TemperateService.GetCurrentUser:output_type -> temperate.v1.User
+	7,   // 115: temperate.v1.TemperateService.UpdateCurrentUserTheme:output_type -> temperate.v1.User
+	7,   // 116: temperate.v1.TemperateService.CreateUser:output_type -> temperate.v1.User
+	12,  // 117: temperate.v1.TemperateService.ListUsers:output_type -> temperate.v1.ListUsersReply
+	7,   // 118: temperate.v1.TemperateService.GetUser:output_type -> temperate.v1.User
+	7,   // 119: temperate.v1.TemperateService.UpdateUser:output_type -> temperate.v1.User
+	91,  // 120: temperate.v1.TemperateService.DeleteUser:output_type -> google.protobuf.Empty
+	18,  // 121: temperate.v1.TemperateService.ResetUserPassword:output_type -> temperate.v1.ResetUserPasswordReply
+	7,   // 122: temperate.v1.TemperateService.AssignUserRoles:output_type -> temperate.v1.User
+	7,   // 123: temperate.v1.TemperateService.AssignUserOrganization:output_type -> temperate.v1.User
+	24,  // 124: temperate.v1.TemperateService.ListUserRoleScopes:output_type -> temperate.v1.ListUserRoleScopesReply
+	24,  // 125: temperate.v1.TemperateService.SetUserRoleScopes:output_type -> temperate.v1.ListUserRoleScopesReply
+	7,   // 126: temperate.v1.TemperateService.DeleteUserAuthSource:output_type -> temperate.v1.User
+	8,   // 127: temperate.v1.TemperateService.CreateRole:output_type -> temperate.v1.Role
+	29,  // 128: temperate.v1.TemperateService.ListRoles:output_type -> temperate.v1.ListRolesReply
+	8,   // 129: temperate.v1.TemperateService.GetRole:output_type -> temperate.v1.Role
+	8,   // 130: temperate.v1.TemperateService.UpdateRole:output_type -> temperate.v1.Role
+	91,  // 131: temperate.v1.TemperateService.DeleteRole:output_type -> google.protobuf.Empty
+	8,   // 132: temperate.v1.TemperateService.AssignRolePermissions:output_type -> temperate.v1.Role
+	8,   // 133: temperate.v1.TemperateService.SetRoleInheritances:output_type -> temperate.v1.Role
+	9,   // 134: temperate.v1.TemperateService.CreatePermission:output_type -> temperate.v1.Permission
+	37,  // 135: temperate.v1.TemperateService.ListPermissions:output_type -> temperate.v1.ListPermissionsReply
+	39,  // 136: temperate.v1.TemperateService.ListPermissionActions:output_type -> temperate.v1.ListPermissionActionsReply
+	9,   // 137: temperate.v1.TemperateService.UpdatePermission:output_type -> temperate.v1.Permission
+	91,  // 138: temperate.v1.TemperateService.DeletePermission:output_type -> google.protobuf.Empty
+	44,  // 139: temperate.v1.TemperateService.ListSSOProvidersPublic:output_type -> temperate.v1.ListSSOProvidersPublicReply
+	46,  // 140: temperate.v1.TemperateService.ListSSOProviders:output_type -> temperate.v1.ListSSOProvidersReply
+	42,  // 141: temperate.v1.TemperateService.GetSSOProvider:output_type -> temperate.v1.SSOProvider
+	42,  // 142: temperate.v1.TemperateService.CreateSSOProvider:output_type -> temperate.v1.SSOProvider
+	42,  // 143: temperate.v1.TemperateService.UpdateSSOProvider:output_type -> temperate.v1.SSOProvider
+	48,  // 144: temperate.v1.TemperateService.TestSSOProvider:output_type -> temperate.v1.TestSSOProviderReply
+	91,  // 145: temperate.v1.TemperateService.DeleteSSOProvider:output_type -> google.protobuf.Empty
+	53,  // 146: temperate.v1.TemperateService.CreateOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
+	56,  // 147: temperate.v1.TemperateService.ListOrganizationUnits:output_type -> temperate.v1.ListOrganizationUnitsReply
+	57,  // 148: temperate.v1.TemperateService.ListOrganizationTree:output_type -> temperate.v1.ListOrganizationTreeReply
+	53,  // 149: temperate.v1.TemperateService.GetOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
+	53,  // 150: temperate.v1.TemperateService.UpdateOrganizationUnit:output_type -> temperate.v1.OrganizationUnit
+	91,  // 151: temperate.v1.TemperateService.DeleteOrganizationUnit:output_type -> google.protobuf.Empty
+	62,  // 152: temperate.v1.TemperateService.GenerateSAMLKeyPair:output_type -> temperate.v1.GenerateSAMLKeyPairReply
+	65,  // 153: temperate.v1.TemperateService.ListSessions:output_type -> temperate.v1.ListSessionsReply
+	91,  // 154: temperate.v1.TemperateService.KickSession:output_type -> google.protobuf.Empty
+	69,  // 155: temperate.v1.TemperateService.ListAuditLogs:output_type -> temperate.v1.ListAuditLogsReply
+	70,  // 156: temperate.v1.TemperateService.GetSystemSettings:output_type -> temperate.v1.SystemSettingsReply
+	70,  // 157: temperate.v1.TemperateService.UpdateSystemSettings:output_type -> temperate.v1.SystemSettingsReply
+	80,  // 158: temperate.v1.TemperateService.CreateServiceAccount:output_type -> temperate.v1.ServiceAccountTokenReply
+	75,  // 159: temperate.v1.TemperateService.ListServiceAccounts:output_type -> temperate.v1.ListServiceAccountsReply
+	72,  // 160: temperate.v1.TemperateService.GetServiceAccount:output_type -> temperate.v1.ServiceAccount
+	72,  // 161: temperate.v1.TemperateService.UpdateServiceAccount:output_type -> temperate.v1.ServiceAccount
+	91,  // 162: temperate.v1.TemperateService.DeleteServiceAccount:output_type -> google.protobuf.Empty
+	80,  // 163: temperate.v1.TemperateService.RegenerateServiceAccountToken:output_type -> temperate.v1.ServiceAccountTokenReply
+	81,  // 164: temperate.v1.TemperateService.Setup2FA:output_type -> temperate.v1.Setup2FAReply
+	91,  // 165: temperate.v1.TemperateService.Enable2FA:output_type -> google.protobuf.Empty
+	91,  // 166: temperate.v1.TemperateService.Disable2FA:output_type -> google.protobuf.Empty
+	91,  // 167: temperate.v1.TemperateService.AdminResetUser2FA:output_type -> google.protobuf.Empty
+	2,   // 168: temperate.v1.TemperateService.VerifyTOTPLogin:output_type -> temperate.v1.LoginReply
+	109, // [109:169] is the sub-list for method output_type
+	49,  // [49:109] is the sub-list for method input_type
+	49,  // [49:49] is the sub-list for extension type_name
+	49,  // [49:49] is the sub-list for extension extendee
+	0,   // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_api_temperate_v1_temperate_proto_init() }

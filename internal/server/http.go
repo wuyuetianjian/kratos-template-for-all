@@ -5,6 +5,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/service"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/weborigin"
 	"log/slog"
 
 	"github.com/go-kratos/kratos/v3/log"
@@ -29,6 +30,7 @@ func NewHTTPServer(
 	tracing *Tracing,
 	auth *biz.UseCase,
 	service *service.IncidentService,
+	origins *weborigin.Policy,
 	logger *slog.Logger,
 ) *http.Server {
 	if logger == nil {
@@ -63,6 +65,7 @@ func NewHTTPServer(
 	)
 	var opts = []http.ServerOption{
 		http.Middleware(middlewares...),
+		http.Filter(origins.CORSFilter),
 	}
 	if c.Http.Network != "" {
 		opts = append(opts, http.Network(c.Http.Network))
@@ -78,9 +81,9 @@ func NewHTTPServer(
 		srv.Handle(metrics.Path(), metrics.Handler())
 	}
 	v1.RegisterTemperateServiceHTTPServer(srv, service)
-	srv.HandlePrefix("/v1/sso/login/", newSSOLoginHandler(auth))
-	srv.HandlePrefix("/v1/sso/callback/", newSSOCallbackHandler(auth))
-	srv.HandlePrefix("/v1/sso/slo/", newSSOLogoutCallbackHandler(auth))
+	srv.HandlePrefix("/v1/sso/login/", newSSOLoginHandler(auth, origins))
+	srv.HandlePrefix("/v1/sso/callback/", newSSOCallbackHandler(auth, origins))
+	srv.HandlePrefix("/v1/sso/slo/", newSSOLogoutCallbackHandler(auth, origins))
 	srv.HandleFunc("/v1/ws", newWSHandler(data, auth))
 	return srv
 }

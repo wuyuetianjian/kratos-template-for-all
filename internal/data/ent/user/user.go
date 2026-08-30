@@ -44,6 +44,8 @@ const (
 	FieldThemeConfig = "theme_config"
 	// FieldOrganizationUnitID holds the string denoting the organization_unit_id field in the database.
 	FieldOrganizationUnitID = "organization_unit_id"
+	// FieldManagerUserID holds the string denoting the manager_user_id field in the database.
+	FieldManagerUserID = "manager_user_id"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -56,6 +58,12 @@ const (
 	EdgeRoleScopes = "role_scopes"
 	// EdgeOrganizationUnit holds the string denoting the organization_unit edge name in mutations.
 	EdgeOrganizationUnit = "organization_unit"
+	// EdgeManager holds the string denoting the manager edge name in mutations.
+	EdgeManager = "manager"
+	// EdgeDirectReports holds the string denoting the direct_reports edge name in mutations.
+	EdgeDirectReports = "direct_reports"
+	// EdgeLeadingOrganizations holds the string denoting the leading_organizations edge name in mutations.
+	EdgeLeadingOrganizations = "leading_organizations"
 	// Table holds the table name of the user in the database.
 	Table = "auth_users"
 	// RolesTable is the table that holds the roles relation/edge. The primary key declared below.
@@ -84,6 +92,21 @@ const (
 	OrganizationUnitInverseTable = "auth_organization_units"
 	// OrganizationUnitColumn is the table column denoting the organization_unit relation/edge.
 	OrganizationUnitColumn = "organization_unit_id"
+	// ManagerTable is the table that holds the manager relation/edge.
+	ManagerTable = "auth_users"
+	// ManagerColumn is the table column denoting the manager relation/edge.
+	ManagerColumn = "manager_user_id"
+	// DirectReportsTable is the table that holds the direct_reports relation/edge.
+	DirectReportsTable = "auth_users"
+	// DirectReportsColumn is the table column denoting the direct_reports relation/edge.
+	DirectReportsColumn = "manager_user_id"
+	// LeadingOrganizationsTable is the table that holds the leading_organizations relation/edge.
+	LeadingOrganizationsTable = "auth_organization_units"
+	// LeadingOrganizationsInverseTable is the table name for the OrganizationUnit entity.
+	// It exists in this package in order to avoid circular dependency with the "organizationunit" package.
+	LeadingOrganizationsInverseTable = "auth_organization_units"
+	// LeadingOrganizationsColumn is the table column denoting the leading_organizations relation/edge.
+	LeadingOrganizationsColumn = "leader_user_id"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -104,6 +127,7 @@ var Columns = []string{
 	FieldThemeMode,
 	FieldThemeConfig,
 	FieldOrganizationUnitID,
+	FieldManagerUserID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -229,6 +253,11 @@ func ByOrganizationUnitID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOrganizationUnitID, opts...).ToFunc()
 }
 
+// ByManagerUserID orders the results by the manager_user_id field.
+func ByManagerUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldManagerUserID, opts...).ToFunc()
+}
+
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -287,6 +316,41 @@ func ByOrganizationUnitField(field string, opts ...sql.OrderTermOption) OrderOpt
 		sqlgraph.OrderByNeighborTerms(s, newOrganizationUnitStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByManagerField orders the results by manager field.
+func ByManagerField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newManagerStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByDirectReportsCount orders the results by direct_reports count.
+func ByDirectReportsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDirectReportsStep(), opts...)
+	}
+}
+
+// ByDirectReports orders the results by direct_reports terms.
+func ByDirectReports(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDirectReportsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByLeadingOrganizationsCount orders the results by leading_organizations count.
+func ByLeadingOrganizationsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newLeadingOrganizationsStep(), opts...)
+	}
+}
+
+// ByLeadingOrganizations orders the results by leading_organizations terms.
+func ByLeadingOrganizations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLeadingOrganizationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newRolesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -313,5 +377,26 @@ func newOrganizationUnitStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OrganizationUnitInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, OrganizationUnitTable, OrganizationUnitColumn),
+	)
+}
+func newManagerStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Table, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ManagerTable, ManagerColumn),
+	)
+}
+func newDirectReportsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Table, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, DirectReportsTable, DirectReportsColumn),
+	)
+}
+func newLeadingOrganizationsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LeadingOrganizationsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, LeadingOrganizationsTable, LeadingOrganizationsColumn),
 	)
 }

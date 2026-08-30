@@ -491,12 +491,14 @@ func (x *Config) GetWatch() *Config_Watch {
 }
 
 type Server_HTTP struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Network       string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
-	Addr          string                 `protobuf:"bytes,2,opt,name=addr,proto3" json:"addr,omitempty"`
-	Timeout       *durationpb.Duration   `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Network        string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
+	Addr           string                 `protobuf:"bytes,2,opt,name=addr,proto3" json:"addr,omitempty"`
+	Timeout        *durationpb.Duration   `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	PublicUrl      string                 `protobuf:"bytes,4,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
+	AllowedOrigins []string               `protobuf:"bytes,5,rep,name=allowed_origins,json=allowedOrigins,proto3" json:"allowed_origins,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Server_HTTP) Reset() {
@@ -546,6 +548,20 @@ func (x *Server_HTTP) GetAddr() string {
 func (x *Server_HTTP) GetTimeout() *durationpb.Duration {
 	if x != nil {
 		return x.Timeout
+	}
+	return nil
+}
+
+func (x *Server_HTTP) GetPublicUrl() string {
+	if x != nil {
+		return x.PublicUrl
+	}
+	return ""
+}
+
+func (x *Server_HTTP) GetAllowedOrigins() []string {
+	if x != nil {
+		return x.AllowedOrigins
 	}
 	return nil
 }
@@ -804,6 +820,7 @@ type Data_API struct {
 	Ratelimit       bool                   `protobuf:"varint,6,opt,name=ratelimit,proto3" json:"ratelimit,omitempty"`
 	Tracing         bool                   `protobuf:"varint,7,opt,name=tracing,proto3" json:"tracing,omitempty"`
 	TracingEndpoint string                 `protobuf:"bytes,8,opt,name=tracing_endpoint,json=tracingEndpoint,proto3" json:"tracing_endpoint,omitempty"`
+	JwtTtl          *durationpb.Duration   `protobuf:"bytes,9,opt,name=jwt_ttl,json=jwtTtl,proto3" json:"jwt_ttl,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -892,6 +909,13 @@ func (x *Data_API) GetTracingEndpoint() string {
 		return x.TracingEndpoint
 	}
 	return ""
+}
+
+func (x *Data_API) GetJwtTtl() *durationpb.Duration {
+	if x != nil {
+		return x.JwtTtl
+	}
+	return nil
 }
 
 type Config_Env struct {
@@ -1212,18 +1236,21 @@ const file_internal_conf_conf_proto_rawDesc = "" +
 	"\x06server\x18\x01 \x01(\v2\x12.kratos.api.ServerR\x06server\x12$\n" +
 	"\x04data\x18\x02 \x01(\v2\x10.kratos.api.DataR\x04data\x120\n" +
 	"\bregistry\x18\x03 \x01(\v2\x14.kratos.api.RegistryR\bregistry\x12*\n" +
-	"\x06config\x18\x04 \x01(\v2\x12.kratos.api.ConfigR\x06config\"\xb8\x02\n" +
+	"\x06config\x18\x04 \x01(\v2\x12.kratos.api.ConfigR\x06config\"\x81\x03\n" +
 	"\x06Server\x12+\n" +
 	"\x04http\x18\x01 \x01(\v2\x17.kratos.api.Server.HTTPR\x04http\x12+\n" +
-	"\x04grpc\x18\x02 \x01(\v2\x17.kratos.api.Server.GRPCR\x04grpc\x1ai\n" +
+	"\x04grpc\x18\x02 \x01(\v2\x17.kratos.api.Server.GRPCR\x04grpc\x1a\xb1\x01\n" +
 	"\x04HTTP\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
-	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x1ai\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12\x1d\n" +
+	"\n" +
+	"public_url\x18\x04 \x01(\tR\tpublicUrl\x12'\n" +
+	"\x0fallowed_origins\x18\x05 \x03(\tR\x0eallowedOrigins\x1ai\n" +
 	"\x04GRPC\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
-	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\"\xa9\a\n" +
+	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\"\xdd\a\n" +
 	"\x04Data\x125\n" +
 	"\bdatabase\x18\x02 \x01(\v2\x19.kratos.api.Data.DatabaseR\bdatabase\x12,\n" +
 	"\x05redis\x18\x03 \x01(\v2\x16.kratos.api.Data.RedisR\x05redis\x12&\n" +
@@ -1243,7 +1270,7 @@ const file_internal_conf_conf_proto_rawDesc = "" +
 	"\fread_timeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\vreadTimeout\x12>\n" +
 	"\rwrite_timeout\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\fwriteTimeout\x12\x1a\n" +
 	"\busername\x18\x05 \x01(\tR\busername\x12\x1a\n" +
-	"\bpassword\x18\x06 \x01(\tR\bpassword\x1a\xf9\x01\n" +
+	"\bpassword\x18\x06 \x01(\tR\bpassword\x1a\xad\x02\n" +
 	"\x03API\x12\x12\n" +
 	"\x04auth\x18\x01 \x01(\bR\x04auth\x12%\n" +
 	"\x0esigning_method\x18\x02 \x01(\tR\rsigningMethod\x12\x17\n" +
@@ -1252,7 +1279,8 @@ const file_internal_conf_conf_proto_rawDesc = "" +
 	"\fmetrics_path\x18\x05 \x01(\tR\vmetricsPath\x12\x1c\n" +
 	"\tratelimit\x18\x06 \x01(\bR\tratelimit\x12\x18\n" +
 	"\atracing\x18\a \x01(\bR\atracing\x12)\n" +
-	"\x10tracing_endpoint\x18\b \x01(\tR\x0ftracingEndpoint\"\xb0\x05\n" +
+	"\x10tracing_endpoint\x18\b \x01(\tR\x0ftracingEndpoint\x122\n" +
+	"\ajwt_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\x06jwtTtl\"\xb0\x05\n" +
 	"\bRegistry\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x16\n" +
 	"\x06driver\x18\x02 \x01(\tR\x06driver\x12\x1c\n" +
@@ -1369,11 +1397,12 @@ var file_internal_conf_conf_proto_depIdxs = []int32{
 	13, // 14: kratos.api.Data.Database.conn_max_lifetime:type_name -> google.protobuf.Duration
 	13, // 15: kratos.api.Data.Redis.read_timeout:type_name -> google.protobuf.Duration
 	13, // 16: kratos.api.Data.Redis.write_timeout:type_name -> google.protobuf.Duration
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	13, // 17: kratos.api.Data.API.jwt_ttl:type_name -> google.protobuf.Duration
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_internal_conf_conf_proto_init() }

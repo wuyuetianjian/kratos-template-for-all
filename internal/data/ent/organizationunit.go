@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
 )
 
 // OrganizationUnit is the model entity for the OrganizationUnit schema.
@@ -31,6 +32,8 @@ type OrganizationUnit struct {
 	Disabled bool `json:"disabled,omitempty"`
 	// System holds the value of the "system" field.
 	System bool `json:"system,omitempty"`
+	// LeaderUserID holds the value of the "leader_user_id" field.
+	LeaderUserID *int `json:"leader_user_id,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
@@ -49,11 +52,13 @@ type OrganizationUnitEdges struct {
 	Children []*OrganizationUnit `json:"children,omitempty"`
 	// Users holds the value of the users edge.
 	Users []*User `json:"users,omitempty"`
+	// LeaderUser holds the value of the leader_user edge.
+	LeaderUser *User `json:"leader_user,omitempty"`
 	// RoleScopes holds the value of the role_scopes edge.
 	RoleScopes []*UserRoleScope `json:"role_scopes,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // ParentOrErr returns the Parent value or an error if the edge
@@ -85,10 +90,21 @@ func (e OrganizationUnitEdges) UsersOrErr() ([]*User, error) {
 	return nil, &NotLoadedError{edge: "users"}
 }
 
+// LeaderUserOrErr returns the LeaderUser value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OrganizationUnitEdges) LeaderUserOrErr() (*User, error) {
+	if e.LeaderUser != nil {
+		return e.LeaderUser, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "leader_user"}
+}
+
 // RoleScopesOrErr returns the RoleScopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationUnitEdges) RoleScopesOrErr() ([]*UserRoleScope, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.RoleScopes, nil
 	}
 	return nil, &NotLoadedError{edge: "role_scopes"}
@@ -101,7 +117,7 @@ func (*OrganizationUnit) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case organizationunit.FieldDisabled, organizationunit.FieldSystem:
 			values[i] = new(sql.NullBool)
-		case organizationunit.FieldID, organizationunit.FieldParentID, organizationunit.FieldSortOrder:
+		case organizationunit.FieldID, organizationunit.FieldParentID, organizationunit.FieldSortOrder, organizationunit.FieldLeaderUserID:
 			values[i] = new(sql.NullInt64)
 		case organizationunit.FieldName, organizationunit.FieldCode, organizationunit.FieldDescription:
 			values[i] = new(sql.NullString)
@@ -171,6 +187,13 @@ func (_m *OrganizationUnit) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.System = value.Bool
 			}
+		case organizationunit.FieldLeaderUserID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field leader_user_id", values[i])
+			} else if value.Valid {
+				_m.LeaderUserID = new(int)
+				*_m.LeaderUserID = int(value.Int64)
+			}
 		case organizationunit.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
@@ -209,6 +232,11 @@ func (_m *OrganizationUnit) QueryChildren() *OrganizationUnitQuery {
 // QueryUsers queries the "users" edge of the OrganizationUnit entity.
 func (_m *OrganizationUnit) QueryUsers() *UserQuery {
 	return NewOrganizationUnitClient(_m.config).QueryUsers(_m)
+}
+
+// QueryLeaderUser queries the "leader_user" edge of the OrganizationUnit entity.
+func (_m *OrganizationUnit) QueryLeaderUser() *UserQuery {
+	return NewOrganizationUnitClient(_m.config).QueryLeaderUser(_m)
 }
 
 // QueryRoleScopes queries the "role_scopes" edge of the OrganizationUnit entity.
@@ -261,6 +289,11 @@ func (_m *OrganizationUnit) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("system=")
 	builder.WriteString(fmt.Sprintf("%v", _m.System))
+	builder.WriteString(", ")
+	if v := _m.LeaderUserID; v != nil {
+		builder.WriteString("leader_user_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))

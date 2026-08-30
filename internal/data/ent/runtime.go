@@ -68,11 +68,11 @@ func init() {
 	// organizationunit.DefaultSystem holds the default value on creation for the system field.
 	organizationunit.DefaultSystem = organizationunitDescSystem.Default.(bool)
 	// organizationunitDescCreatedAt is the schema descriptor for created_at field.
-	organizationunitDescCreatedAt := organizationunitFields[7].Descriptor()
+	organizationunitDescCreatedAt := organizationunitFields[8].Descriptor()
 	// organizationunit.DefaultCreatedAt holds the default value on creation for the created_at field.
 	organizationunit.DefaultCreatedAt = organizationunitDescCreatedAt.Default.(func() time.Time)
 	// organizationunitDescUpdatedAt is the schema descriptor for updated_at field.
-	organizationunitDescUpdatedAt := organizationunitFields[8].Descriptor()
+	organizationunitDescUpdatedAt := organizationunitFields[9].Descriptor()
 	// organizationunit.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	organizationunit.DefaultUpdatedAt = organizationunitDescUpdatedAt.Default.(func() time.Time)
 	// organizationunit.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
@@ -226,11 +226,11 @@ func init() {
 	// user.DefaultThemeConfig holds the default value on creation for the theme_config field.
 	user.DefaultThemeConfig = userDescThemeConfig.Default.(string)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[15].Descriptor()
+	userDescCreatedAt := userFields[16].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[16].Descriptor()
+	userDescUpdatedAt := userFields[17].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

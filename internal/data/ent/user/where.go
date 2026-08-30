@@ -125,6 +125,11 @@ func OrganizationUnitID(v int) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldOrganizationUnitID, v))
 }
 
+// ManagerUserID applies equality check predicate on the "manager_user_id" field. It's identical to ManagerUserIDEQ.
+func ManagerUserID(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldManagerUserID, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -840,6 +845,36 @@ func OrganizationUnitIDNotNil() predicate.User {
 	return predicate.User(sql.FieldNotNull(FieldOrganizationUnitID))
 }
 
+// ManagerUserIDEQ applies the EQ predicate on the "manager_user_id" field.
+func ManagerUserIDEQ(v int) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldManagerUserID, v))
+}
+
+// ManagerUserIDNEQ applies the NEQ predicate on the "manager_user_id" field.
+func ManagerUserIDNEQ(v int) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldManagerUserID, v))
+}
+
+// ManagerUserIDIn applies the In predicate on the "manager_user_id" field.
+func ManagerUserIDIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldIn(FieldManagerUserID, vs...))
+}
+
+// ManagerUserIDNotIn applies the NotIn predicate on the "manager_user_id" field.
+func ManagerUserIDNotIn(vs ...int) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldManagerUserID, vs...))
+}
+
+// ManagerUserIDIsNil applies the IsNil predicate on the "manager_user_id" field.
+func ManagerUserIDIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldManagerUserID))
+}
+
+// ManagerUserIDNotNil applies the NotNil predicate on the "manager_user_id" field.
+func ManagerUserIDNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldManagerUserID))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -1004,6 +1039,75 @@ func HasOrganizationUnit() predicate.User {
 func HasOrganizationUnitWith(preds ...predicate.OrganizationUnit) predicate.User {
 	return predicate.User(func(s *sql.Selector) {
 		step := newOrganizationUnitStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasManager applies the HasEdge predicate on the "manager" edge.
+func HasManager() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ManagerTable, ManagerColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasManagerWith applies the HasEdge predicate on the "manager" edge with a given conditions (other predicates).
+func HasManagerWith(preds ...predicate.User) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newManagerStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasDirectReports applies the HasEdge predicate on the "direct_reports" edge.
+func HasDirectReports() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, DirectReportsTable, DirectReportsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDirectReportsWith applies the HasEdge predicate on the "direct_reports" edge with a given conditions (other predicates).
+func HasDirectReportsWith(preds ...predicate.User) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newDirectReportsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasLeadingOrganizations applies the HasEdge predicate on the "leading_organizations" edge.
+func HasLeadingOrganizations() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, LeadingOrganizationsTable, LeadingOrganizationsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasLeadingOrganizationsWith applies the HasEdge predicate on the "leading_organizations" edge with a given conditions (other predicates).
+func HasLeadingOrganizationsWith(preds ...predicate.OrganizationUnit) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newLeadingOrganizationsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

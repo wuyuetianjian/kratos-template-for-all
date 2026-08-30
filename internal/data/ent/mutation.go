@@ -1547,6 +1547,8 @@ type OrganizationUnitMutation struct {
 	users              map[int]struct{}
 	removedusers       map[int]struct{}
 	clearedusers       bool
+	leader_user        *int
+	clearedleader_user bool
 	role_scopes        map[int]struct{}
 	removedrole_scopes map[int]struct{}
 	clearedrole_scopes bool
@@ -1964,6 +1966,55 @@ func (m *OrganizationUnitMutation) ResetSystem() {
 	m.system = nil
 }
 
+// SetLeaderUserID sets the "leader_user_id" field.
+func (m *OrganizationUnitMutation) SetLeaderUserID(i int) {
+	m.leader_user = &i
+}
+
+// LeaderUserID returns the value of the "leader_user_id" field in the mutation.
+func (m *OrganizationUnitMutation) LeaderUserID() (r int, exists bool) {
+	v := m.leader_user
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLeaderUserID returns the old "leader_user_id" field's value of the OrganizationUnit entity.
+// If the OrganizationUnit object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationUnitMutation) OldLeaderUserID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLeaderUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLeaderUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaderUserID: %w", err)
+	}
+	return oldValue.LeaderUserID, nil
+}
+
+// ClearLeaderUserID clears the value of the "leader_user_id" field.
+func (m *OrganizationUnitMutation) ClearLeaderUserID() {
+	m.leader_user = nil
+	m.clearedFields[organizationunit.FieldLeaderUserID] = struct{}{}
+}
+
+// LeaderUserIDCleared returns if the "leader_user_id" field was cleared in this mutation.
+func (m *OrganizationUnitMutation) LeaderUserIDCleared() bool {
+	_, ok := m.clearedFields[organizationunit.FieldLeaderUserID]
+	return ok
+}
+
+// ResetLeaderUserID resets all changes to the "leader_user_id" field.
+func (m *OrganizationUnitMutation) ResetLeaderUserID() {
+	m.leader_user = nil
+	delete(m.clearedFields, organizationunit.FieldLeaderUserID)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *OrganizationUnitMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -2171,6 +2222,33 @@ func (m *OrganizationUnitMutation) ResetUsers() {
 	m.removedusers = nil
 }
 
+// ClearLeaderUser clears the "leader_user" edge to the User entity.
+func (m *OrganizationUnitMutation) ClearLeaderUser() {
+	m.clearedleader_user = true
+	m.clearedFields[organizationunit.FieldLeaderUserID] = struct{}{}
+}
+
+// LeaderUserCleared reports if the "leader_user" edge to the User entity was cleared.
+func (m *OrganizationUnitMutation) LeaderUserCleared() bool {
+	return m.LeaderUserIDCleared() || m.clearedleader_user
+}
+
+// LeaderUserIDs returns the "leader_user" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LeaderUserID instead. It exists only for internal usage by the builders.
+func (m *OrganizationUnitMutation) LeaderUserIDs() (ids []int) {
+	if id := m.leader_user; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLeaderUser resets all changes to the "leader_user" edge.
+func (m *OrganizationUnitMutation) ResetLeaderUser() {
+	m.leader_user = nil
+	m.clearedleader_user = false
+}
+
 // AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by ids.
 func (m *OrganizationUnitMutation) AddRoleScopeIDs(ids ...int) {
 	if m.role_scopes == nil {
@@ -2259,7 +2337,7 @@ func (m *OrganizationUnitMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrganizationUnitMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.parent != nil {
 		fields = append(fields, organizationunit.FieldParentID)
 	}
@@ -2280,6 +2358,9 @@ func (m *OrganizationUnitMutation) Fields() []string {
 	}
 	if m.system != nil {
 		fields = append(fields, organizationunit.FieldSystem)
+	}
+	if m.leader_user != nil {
+		fields = append(fields, organizationunit.FieldLeaderUserID)
 	}
 	if m.created_at != nil {
 		fields = append(fields, organizationunit.FieldCreatedAt)
@@ -2309,6 +2390,8 @@ func (m *OrganizationUnitMutation) Field(name string) (ent.Value, bool) {
 		return m.Disabled()
 	case organizationunit.FieldSystem:
 		return m.System()
+	case organizationunit.FieldLeaderUserID:
+		return m.LeaderUserID()
 	case organizationunit.FieldCreatedAt:
 		return m.CreatedAt()
 	case organizationunit.FieldUpdatedAt:
@@ -2336,6 +2419,8 @@ func (m *OrganizationUnitMutation) OldField(ctx context.Context, name string) (e
 		return m.OldDisabled(ctx)
 	case organizationunit.FieldSystem:
 		return m.OldSystem(ctx)
+	case organizationunit.FieldLeaderUserID:
+		return m.OldLeaderUserID(ctx)
 	case organizationunit.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case organizationunit.FieldUpdatedAt:
@@ -2397,6 +2482,13 @@ func (m *OrganizationUnitMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSystem(v)
+		return nil
+	case organizationunit.FieldLeaderUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaderUserID(v)
 		return nil
 	case organizationunit.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -2466,6 +2558,9 @@ func (m *OrganizationUnitMutation) ClearedFields() []string {
 	if m.FieldCleared(organizationunit.FieldDescription) {
 		fields = append(fields, organizationunit.FieldDescription)
 	}
+	if m.FieldCleared(organizationunit.FieldLeaderUserID) {
+		fields = append(fields, organizationunit.FieldLeaderUserID)
+	}
 	return fields
 }
 
@@ -2488,6 +2583,9 @@ func (m *OrganizationUnitMutation) ClearField(name string) error {
 		return nil
 	case organizationunit.FieldDescription:
 		m.ClearDescription()
+		return nil
+	case organizationunit.FieldLeaderUserID:
+		m.ClearLeaderUserID()
 		return nil
 	}
 	return fmt.Errorf("unknown OrganizationUnit nullable field %s", name)
@@ -2518,6 +2616,9 @@ func (m *OrganizationUnitMutation) ResetField(name string) error {
 	case organizationunit.FieldSystem:
 		m.ResetSystem()
 		return nil
+	case organizationunit.FieldLeaderUserID:
+		m.ResetLeaderUserID()
+		return nil
 	case organizationunit.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
@@ -2530,7 +2631,7 @@ func (m *OrganizationUnitMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrganizationUnitMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.parent != nil {
 		edges = append(edges, organizationunit.EdgeParent)
 	}
@@ -2539,6 +2640,9 @@ func (m *OrganizationUnitMutation) AddedEdges() []string {
 	}
 	if m.users != nil {
 		edges = append(edges, organizationunit.EdgeUsers)
+	}
+	if m.leader_user != nil {
+		edges = append(edges, organizationunit.EdgeLeaderUser)
 	}
 	if m.role_scopes != nil {
 		edges = append(edges, organizationunit.EdgeRoleScopes)
@@ -2566,6 +2670,10 @@ func (m *OrganizationUnitMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case organizationunit.EdgeLeaderUser:
+		if id := m.leader_user; id != nil {
+			return []ent.Value{*id}
+		}
 	case organizationunit.EdgeRoleScopes:
 		ids := make([]ent.Value, 0, len(m.role_scopes))
 		for id := range m.role_scopes {
@@ -2578,7 +2686,7 @@ func (m *OrganizationUnitMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrganizationUnitMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedchildren != nil {
 		edges = append(edges, organizationunit.EdgeChildren)
 	}
@@ -2619,7 +2727,7 @@ func (m *OrganizationUnitMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrganizationUnitMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedparent {
 		edges = append(edges, organizationunit.EdgeParent)
 	}
@@ -2628,6 +2736,9 @@ func (m *OrganizationUnitMutation) ClearedEdges() []string {
 	}
 	if m.clearedusers {
 		edges = append(edges, organizationunit.EdgeUsers)
+	}
+	if m.clearedleader_user {
+		edges = append(edges, organizationunit.EdgeLeaderUser)
 	}
 	if m.clearedrole_scopes {
 		edges = append(edges, organizationunit.EdgeRoleScopes)
@@ -2645,6 +2756,8 @@ func (m *OrganizationUnitMutation) EdgeCleared(name string) bool {
 		return m.clearedchildren
 	case organizationunit.EdgeUsers:
 		return m.clearedusers
+	case organizationunit.EdgeLeaderUser:
+		return m.clearedleader_user
 	case organizationunit.EdgeRoleScopes:
 		return m.clearedrole_scopes
 	}
@@ -2657,6 +2770,9 @@ func (m *OrganizationUnitMutation) ClearEdge(name string) error {
 	switch name {
 	case organizationunit.EdgeParent:
 		m.ClearParent()
+		return nil
+	case organizationunit.EdgeLeaderUser:
+		m.ClearLeaderUser()
 		return nil
 	}
 	return fmt.Errorf("unknown OrganizationUnit unique edge %s", name)
@@ -2674,6 +2790,9 @@ func (m *OrganizationUnitMutation) ResetEdge(name string) error {
 		return nil
 	case organizationunit.EdgeUsers:
 		m.ResetUsers()
+		return nil
+	case organizationunit.EdgeLeaderUser:
+		m.ResetLeaderUser()
 		return nil
 	case organizationunit.EdgeRoleScopes:
 		m.ResetRoleScopes()
@@ -6462,41 +6581,49 @@ func (m *SystemSettingMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *int
-	username                 *string
-	password_hash            *string
-	display_name             *string
-	email                    *string
-	disabled                 *bool
-	system                   *bool
-	initial_password_used    *bool
-	totp_secret              *string
-	totp_enabled             *bool
-	source                   *string
-	auth_sources             *[]string
-	appendauth_sources       []string
-	theme_preset             *string
-	theme_mode               *string
-	theme_config             *string
-	created_at               *time.Time
-	updated_at               *time.Time
-	clearedFields            map[string]struct{}
-	roles                    map[int]struct{}
-	removedroles             map[int]struct{}
-	clearedroles             bool
-	sessions                 map[int]struct{}
-	removedsessions          map[int]struct{}
-	clearedsessions          bool
-	role_scopes              map[int]struct{}
-	removedrole_scopes       map[int]struct{}
-	clearedrole_scopes       bool
-	organization_unit        *int
-	clearedorganization_unit bool
-	done                     bool
-	oldValue                 func(context.Context) (*User, error)
-	predicates               []predicate.User
+	op                           Op
+	typ                          string
+	id                           *int
+	username                     *string
+	password_hash                *string
+	display_name                 *string
+	email                        *string
+	disabled                     *bool
+	system                       *bool
+	initial_password_used        *bool
+	totp_secret                  *string
+	totp_enabled                 *bool
+	source                       *string
+	auth_sources                 *[]string
+	appendauth_sources           []string
+	theme_preset                 *string
+	theme_mode                   *string
+	theme_config                 *string
+	created_at                   *time.Time
+	updated_at                   *time.Time
+	clearedFields                map[string]struct{}
+	roles                        map[int]struct{}
+	removedroles                 map[int]struct{}
+	clearedroles                 bool
+	sessions                     map[int]struct{}
+	removedsessions              map[int]struct{}
+	clearedsessions              bool
+	role_scopes                  map[int]struct{}
+	removedrole_scopes           map[int]struct{}
+	clearedrole_scopes           bool
+	organization_unit            *int
+	clearedorganization_unit     bool
+	manager                      *int
+	clearedmanager               bool
+	direct_reports               map[int]struct{}
+	removeddirect_reports        map[int]struct{}
+	cleareddirect_reports        bool
+	leading_organizations        map[int]struct{}
+	removedleading_organizations map[int]struct{}
+	clearedleading_organizations bool
+	done                         bool
+	oldValue                     func(context.Context) (*User, error)
+	predicates                   []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -7231,6 +7358,55 @@ func (m *UserMutation) ResetOrganizationUnitID() {
 	delete(m.clearedFields, user.FieldOrganizationUnitID)
 }
 
+// SetManagerUserID sets the "manager_user_id" field.
+func (m *UserMutation) SetManagerUserID(i int) {
+	m.manager = &i
+}
+
+// ManagerUserID returns the value of the "manager_user_id" field in the mutation.
+func (m *UserMutation) ManagerUserID() (r int, exists bool) {
+	v := m.manager
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagerUserID returns the old "manager_user_id" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldManagerUserID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagerUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagerUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagerUserID: %w", err)
+	}
+	return oldValue.ManagerUserID, nil
+}
+
+// ClearManagerUserID clears the value of the "manager_user_id" field.
+func (m *UserMutation) ClearManagerUserID() {
+	m.manager = nil
+	m.clearedFields[user.FieldManagerUserID] = struct{}{}
+}
+
+// ManagerUserIDCleared returns if the "manager_user_id" field was cleared in this mutation.
+func (m *UserMutation) ManagerUserIDCleared() bool {
+	_, ok := m.clearedFields[user.FieldManagerUserID]
+	return ok
+}
+
+// ResetManagerUserID resets all changes to the "manager_user_id" field.
+func (m *UserMutation) ResetManagerUserID() {
+	m.manager = nil
+	delete(m.clearedFields, user.FieldManagerUserID)
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *UserMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -7492,6 +7668,154 @@ func (m *UserMutation) ResetOrganizationUnit() {
 	m.clearedorganization_unit = false
 }
 
+// SetManagerID sets the "manager" edge to the User entity by id.
+func (m *UserMutation) SetManagerID(id int) {
+	m.manager = &id
+}
+
+// ClearManager clears the "manager" edge to the User entity.
+func (m *UserMutation) ClearManager() {
+	m.clearedmanager = true
+	m.clearedFields[user.FieldManagerUserID] = struct{}{}
+}
+
+// ManagerCleared reports if the "manager" edge to the User entity was cleared.
+func (m *UserMutation) ManagerCleared() bool {
+	return m.ManagerUserIDCleared() || m.clearedmanager
+}
+
+// ManagerID returns the "manager" edge ID in the mutation.
+func (m *UserMutation) ManagerID() (id int, exists bool) {
+	if m.manager != nil {
+		return *m.manager, true
+	}
+	return
+}
+
+// ManagerIDs returns the "manager" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ManagerID instead. It exists only for internal usage by the builders.
+func (m *UserMutation) ManagerIDs() (ids []int) {
+	if id := m.manager; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetManager resets all changes to the "manager" edge.
+func (m *UserMutation) ResetManager() {
+	m.manager = nil
+	m.clearedmanager = false
+}
+
+// AddDirectReportIDs adds the "direct_reports" edge to the User entity by ids.
+func (m *UserMutation) AddDirectReportIDs(ids ...int) {
+	if m.direct_reports == nil {
+		m.direct_reports = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.direct_reports[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDirectReports clears the "direct_reports" edge to the User entity.
+func (m *UserMutation) ClearDirectReports() {
+	m.cleareddirect_reports = true
+}
+
+// DirectReportsCleared reports if the "direct_reports" edge to the User entity was cleared.
+func (m *UserMutation) DirectReportsCleared() bool {
+	return m.cleareddirect_reports
+}
+
+// RemoveDirectReportIDs removes the "direct_reports" edge to the User entity by IDs.
+func (m *UserMutation) RemoveDirectReportIDs(ids ...int) {
+	if m.removeddirect_reports == nil {
+		m.removeddirect_reports = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.direct_reports, ids[i])
+		m.removeddirect_reports[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDirectReports returns the removed IDs of the "direct_reports" edge to the User entity.
+func (m *UserMutation) RemovedDirectReportsIDs() (ids []int) {
+	for id := range m.removeddirect_reports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DirectReportsIDs returns the "direct_reports" edge IDs in the mutation.
+func (m *UserMutation) DirectReportsIDs() (ids []int) {
+	for id := range m.direct_reports {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDirectReports resets all changes to the "direct_reports" edge.
+func (m *UserMutation) ResetDirectReports() {
+	m.direct_reports = nil
+	m.cleareddirect_reports = false
+	m.removeddirect_reports = nil
+}
+
+// AddLeadingOrganizationIDs adds the "leading_organizations" edge to the OrganizationUnit entity by ids.
+func (m *UserMutation) AddLeadingOrganizationIDs(ids ...int) {
+	if m.leading_organizations == nil {
+		m.leading_organizations = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.leading_organizations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearLeadingOrganizations clears the "leading_organizations" edge to the OrganizationUnit entity.
+func (m *UserMutation) ClearLeadingOrganizations() {
+	m.clearedleading_organizations = true
+}
+
+// LeadingOrganizationsCleared reports if the "leading_organizations" edge to the OrganizationUnit entity was cleared.
+func (m *UserMutation) LeadingOrganizationsCleared() bool {
+	return m.clearedleading_organizations
+}
+
+// RemoveLeadingOrganizationIDs removes the "leading_organizations" edge to the OrganizationUnit entity by IDs.
+func (m *UserMutation) RemoveLeadingOrganizationIDs(ids ...int) {
+	if m.removedleading_organizations == nil {
+		m.removedleading_organizations = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.leading_organizations, ids[i])
+		m.removedleading_organizations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedLeadingOrganizations returns the removed IDs of the "leading_organizations" edge to the OrganizationUnit entity.
+func (m *UserMutation) RemovedLeadingOrganizationsIDs() (ids []int) {
+	for id := range m.removedleading_organizations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// LeadingOrganizationsIDs returns the "leading_organizations" edge IDs in the mutation.
+func (m *UserMutation) LeadingOrganizationsIDs() (ids []int) {
+	for id := range m.leading_organizations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetLeadingOrganizations resets all changes to the "leading_organizations" edge.
+func (m *UserMutation) ResetLeadingOrganizations() {
+	m.leading_organizations = nil
+	m.clearedleading_organizations = false
+	m.removedleading_organizations = nil
+}
+
 // Where appends a list predicates to the UserMutation builder.
 func (m *UserMutation) Where(ps ...predicate.User) {
 	m.predicates = append(m.predicates, ps...)
@@ -7526,7 +7850,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 18)
 	if m.username != nil {
 		fields = append(fields, user.FieldUsername)
 	}
@@ -7572,6 +7896,9 @@ func (m *UserMutation) Fields() []string {
 	if m.organization_unit != nil {
 		fields = append(fields, user.FieldOrganizationUnitID)
 	}
+	if m.manager != nil {
+		fields = append(fields, user.FieldManagerUserID)
+	}
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -7616,6 +7943,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.ThemeConfig()
 	case user.FieldOrganizationUnitID:
 		return m.OrganizationUnitID()
+	case user.FieldManagerUserID:
+		return m.ManagerUserID()
 	case user.FieldCreatedAt:
 		return m.CreatedAt()
 	case user.FieldUpdatedAt:
@@ -7659,6 +7988,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldThemeConfig(ctx)
 	case user.FieldOrganizationUnitID:
 		return m.OldOrganizationUnitID(ctx)
+	case user.FieldManagerUserID:
+		return m.OldManagerUserID(ctx)
 	case user.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	case user.FieldUpdatedAt:
@@ -7777,6 +8108,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOrganizationUnitID(v)
 		return nil
+	case user.FieldManagerUserID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagerUserID(v)
+		return nil
 	case user.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -7842,6 +8180,9 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldOrganizationUnitID) {
 		fields = append(fields, user.FieldOrganizationUnitID)
 	}
+	if m.FieldCleared(user.FieldManagerUserID) {
+		fields = append(fields, user.FieldManagerUserID)
+	}
 	return fields
 }
 
@@ -7873,6 +8214,9 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldOrganizationUnitID:
 		m.ClearOrganizationUnitID()
+		return nil
+	case user.FieldManagerUserID:
+		m.ClearManagerUserID()
 		return nil
 	}
 	return fmt.Errorf("unknown User nullable field %s", name)
@@ -7927,6 +8271,9 @@ func (m *UserMutation) ResetField(name string) error {
 	case user.FieldOrganizationUnitID:
 		m.ResetOrganizationUnitID()
 		return nil
+	case user.FieldManagerUserID:
+		m.ResetManagerUserID()
+		return nil
 	case user.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
@@ -7939,7 +8286,7 @@ func (m *UserMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *UserMutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 7)
 	if m.roles != nil {
 		edges = append(edges, user.EdgeRoles)
 	}
@@ -7951,6 +8298,15 @@ func (m *UserMutation) AddedEdges() []string {
 	}
 	if m.organization_unit != nil {
 		edges = append(edges, user.EdgeOrganizationUnit)
+	}
+	if m.manager != nil {
+		edges = append(edges, user.EdgeManager)
+	}
+	if m.direct_reports != nil {
+		edges = append(edges, user.EdgeDirectReports)
+	}
+	if m.leading_organizations != nil {
+		edges = append(edges, user.EdgeLeadingOrganizations)
 	}
 	return edges
 }
@@ -7981,13 +8337,29 @@ func (m *UserMutation) AddedIDs(name string) []ent.Value {
 		if id := m.organization_unit; id != nil {
 			return []ent.Value{*id}
 		}
+	case user.EdgeManager:
+		if id := m.manager; id != nil {
+			return []ent.Value{*id}
+		}
+	case user.EdgeDirectReports:
+		ids := make([]ent.Value, 0, len(m.direct_reports))
+		for id := range m.direct_reports {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeLeadingOrganizations:
+		ids := make([]ent.Value, 0, len(m.leading_organizations))
+		for id := range m.leading_organizations {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *UserMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 7)
 	if m.removedroles != nil {
 		edges = append(edges, user.EdgeRoles)
 	}
@@ -7996,6 +8368,12 @@ func (m *UserMutation) RemovedEdges() []string {
 	}
 	if m.removedrole_scopes != nil {
 		edges = append(edges, user.EdgeRoleScopes)
+	}
+	if m.removeddirect_reports != nil {
+		edges = append(edges, user.EdgeDirectReports)
+	}
+	if m.removedleading_organizations != nil {
+		edges = append(edges, user.EdgeLeadingOrganizations)
 	}
 	return edges
 }
@@ -8022,13 +8400,25 @@ func (m *UserMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case user.EdgeDirectReports:
+		ids := make([]ent.Value, 0, len(m.removeddirect_reports))
+		for id := range m.removeddirect_reports {
+			ids = append(ids, id)
+		}
+		return ids
+	case user.EdgeLeadingOrganizations:
+		ids := make([]ent.Value, 0, len(m.removedleading_organizations))
+		for id := range m.removedleading_organizations {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *UserMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 7)
 	if m.clearedroles {
 		edges = append(edges, user.EdgeRoles)
 	}
@@ -8040,6 +8430,15 @@ func (m *UserMutation) ClearedEdges() []string {
 	}
 	if m.clearedorganization_unit {
 		edges = append(edges, user.EdgeOrganizationUnit)
+	}
+	if m.clearedmanager {
+		edges = append(edges, user.EdgeManager)
+	}
+	if m.cleareddirect_reports {
+		edges = append(edges, user.EdgeDirectReports)
+	}
+	if m.clearedleading_organizations {
+		edges = append(edges, user.EdgeLeadingOrganizations)
 	}
 	return edges
 }
@@ -8056,6 +8455,12 @@ func (m *UserMutation) EdgeCleared(name string) bool {
 		return m.clearedrole_scopes
 	case user.EdgeOrganizationUnit:
 		return m.clearedorganization_unit
+	case user.EdgeManager:
+		return m.clearedmanager
+	case user.EdgeDirectReports:
+		return m.cleareddirect_reports
+	case user.EdgeLeadingOrganizations:
+		return m.clearedleading_organizations
 	}
 	return false
 }
@@ -8066,6 +8471,9 @@ func (m *UserMutation) ClearEdge(name string) error {
 	switch name {
 	case user.EdgeOrganizationUnit:
 		m.ClearOrganizationUnit()
+		return nil
+	case user.EdgeManager:
+		m.ClearManager()
 		return nil
 	}
 	return fmt.Errorf("unknown User unique edge %s", name)
@@ -8086,6 +8494,15 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	case user.EdgeOrganizationUnit:
 		m.ResetOrganizationUnit()
+		return nil
+	case user.EdgeManager:
+		m.ResetManager()
+		return nil
+	case user.EdgeDirectReports:
+		m.ResetDirectReports()
+		return nil
+	case user.EdgeLeadingOrganizations:
+		m.ResetLeadingOrganizations()
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)

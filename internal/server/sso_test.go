@@ -1,39 +1,62 @@
 package server
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"testing"
+
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/weborigin"
 )
-
-func TestValidRedirectURI(t *testing.T) {
-	origin := "http://localhost:5173"
-	if !validRedirectURI("http://localhost:5173/admin", origin) {
-		t.Fatal("validRedirectURI() rejected same-origin redirect")
-	}
-	if !validRedirectURI("/admin", origin) {
-		t.Fatal("validRedirectURI() rejected relative redirect")
-	}
-	if validRedirectURI("http://example.com/admin", origin) {
-		t.Fatal("validRedirectURI() accepted cross-origin redirect")
-	}
-}
-
-func TestSSOCallbackOriginAllowsFrontendBehindProxy(t *testing.T) {
-	req := httptest.NewRequest("GET", "http://localhost:8000/v1/sso/login/2?callback_origin=http%3A%2F%2Flocalhost%3A5173", nil)
-	redirectURI := "http://localhost:5173/admin"
-
-	callbackOrigin := ssoCallbackOrigin(req, redirectURI)
-	if callbackOrigin != "http://localhost:5173" {
-		t.Fatalf("callbackOrigin = %q, want frontend origin", callbackOrigin)
-	}
-	if !validRedirectURI(redirectURI, callbackOrigin) {
-		t.Fatal("redirectURI should be valid for callback_origin")
-	}
-}
 
 func TestForbiddenURLUsesRedirectOrigin(t *testing.T) {
 	got := forbiddenURL("http://localhost:5173/admin", "http://localhost:8000", "disabled")
 	if got != "http://localhost:5173/403?reason=disabled" {
 		t.Fatalf("forbiddenURL() = %q, want frontend forbidden URL", got)
 	}
+}
+
+func TestSSOLogoutCallbackRejectsUntrustedRelayState(t *testing.T) {
+	origins := newServerTestOriginPolicy(t)
+	handler := newSSOLogoutCallbackHandler(nil, origins)
+	req := httptest.NewRequest(http.MethodGet, "/v1/sso/slo/1?RelayState="+biz.EncodeSAMLRelayState("https://evil.example.com/login"), nil)
+	rec := httptest.NewRecorder()
+
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusFound {
+		t.Fatalf("status = %d, want 302", rec.Code)
+	}
+	if got := rec.Header().Get("Location"); got != "https://app.example.com/login" {
+		t.Fatalf("Location = %q, want trusted frontend login", got)
+	}
+}
+
+func TestSSOLogoutCallbackAllowsTrustedRelayState(t *testing.T) {
+	origins := newServerTestOriginPolicy(t)
+	handler := newSSOLogoutCallbackHandler(nil, origins)
+	req := httptest.NewRequest(http.MethodGet, "/v1/sso/slo/1?RelayState="+biz.EncodeSAMLRelayState("https://app.example.com/login"), nil)
+	rec := httptest.NewRecorder()
+
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusFound {
+		t.Fatalf("status = %d, want 302", rec.Code)
+	}
+	if got := rec.Header().Get("Location"); got != "https://app.example.com/login" {
+		t.Fatalf("Location = %q, want trusted relay state", got)
+	}
+}
+
+func newServerTestOriginPolicy(t *testing.T) *weborigin.Policy {
+	t.Helper()
+	policy, err := weborigin.New(&conf.Server{Http: &conf.Server_HTTP{
+		PublicUrl:      "https://api.example.com",
+		AllowedOrigins: []string{"https://app.example.com"},
+	}})
+	if err != nil {
+		t.Fatalf("weborigin.New() error = %v", err)
+	}
+	return policy
 }

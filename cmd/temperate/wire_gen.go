@@ -55,9 +55,16 @@ func wireApp(confServer *conf.Server, confData *conf.Data, confRegistry *conf.Re
 		cleanup()
 		return nil, nil, err
 	}
-	incidentService := service.NewIncidentService(confData, useCase, logger)
+	policy, err := server.NewOriginPolicy(confServer)
+	if err != nil {
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	incidentService := service.NewIncidentService(confData, useCase, policy, logger)
 	grpcServer := server.NewGRPCServer(confServer, confData, metrics, tracing, useCase, incidentService, logger)
-	httpServer := server.NewHTTPServer(confServer, confData, metrics, tracing, useCase, incidentService, logger)
+	httpServer := server.NewHTTPServer(confServer, confData, metrics, tracing, useCase, incidentService, policy, logger)
 	app := newApp(logger, registrar, dataData, grpcServer, httpServer)
 	return app, func() {
 		cleanup3()

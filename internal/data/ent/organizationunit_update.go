@@ -153,6 +153,26 @@ func (_u *OrganizationUnitUpdate) SetNillableSystem(v *bool) *OrganizationUnitUp
 	return _u
 }
 
+// SetLeaderUserID sets the "leader_user_id" field.
+func (_u *OrganizationUnitUpdate) SetLeaderUserID(v int) *OrganizationUnitUpdate {
+	_u.mutation.SetLeaderUserID(v)
+	return _u
+}
+
+// SetNillableLeaderUserID sets the "leader_user_id" field if the given value is not nil.
+func (_u *OrganizationUnitUpdate) SetNillableLeaderUserID(v *int) *OrganizationUnitUpdate {
+	if v != nil {
+		_u.SetLeaderUserID(*v)
+	}
+	return _u
+}
+
+// ClearLeaderUserID clears the value of the "leader_user_id" field.
+func (_u *OrganizationUnitUpdate) ClearLeaderUserID() *OrganizationUnitUpdate {
+	_u.mutation.ClearLeaderUserID()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrganizationUnitUpdate) SetUpdatedAt(v time.Time) *OrganizationUnitUpdate {
 	_u.mutation.SetUpdatedAt(v)
@@ -192,6 +212,11 @@ func (_u *OrganizationUnitUpdate) AddUsers(v ...*User) *OrganizationUnitUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddUserIDs(ids...)
+}
+
+// SetLeaderUser sets the "leader_user" edge to the User entity.
+func (_u *OrganizationUnitUpdate) SetLeaderUser(v *User) *OrganizationUnitUpdate {
+	return _u.SetLeaderUserID(v.ID)
 }
 
 // AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
@@ -260,6 +285,12 @@ func (_u *OrganizationUnitUpdate) RemoveUsers(v ...*User) *OrganizationUnitUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveUserIDs(ids...)
+}
+
+// ClearLeaderUser clears the "leader_user" edge to the User entity.
+func (_u *OrganizationUnitUpdate) ClearLeaderUser() *OrganizationUnitUpdate {
+	_u.mutation.ClearLeaderUser()
+	return _u
 }
 
 // ClearRoleScopes clears all "role_scopes" edges to the UserRoleScope entity.
@@ -490,6 +521,35 @@ func (_u *OrganizationUnitUpdate) sqlSave(ctx context.Context) (_node int, err e
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.LeaderUserCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   organizationunit.LeaderUserTable,
+			Columns: []string{organizationunit.LeaderUserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LeaderUserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   organizationunit.LeaderUserTable,
+			Columns: []string{organizationunit.LeaderUserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.RoleScopesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -678,6 +738,26 @@ func (_u *OrganizationUnitUpdateOne) SetNillableSystem(v *bool) *OrganizationUni
 	return _u
 }
 
+// SetLeaderUserID sets the "leader_user_id" field.
+func (_u *OrganizationUnitUpdateOne) SetLeaderUserID(v int) *OrganizationUnitUpdateOne {
+	_u.mutation.SetLeaderUserID(v)
+	return _u
+}
+
+// SetNillableLeaderUserID sets the "leader_user_id" field if the given value is not nil.
+func (_u *OrganizationUnitUpdateOne) SetNillableLeaderUserID(v *int) *OrganizationUnitUpdateOne {
+	if v != nil {
+		_u.SetLeaderUserID(*v)
+	}
+	return _u
+}
+
+// ClearLeaderUserID clears the value of the "leader_user_id" field.
+func (_u *OrganizationUnitUpdateOne) ClearLeaderUserID() *OrganizationUnitUpdateOne {
+	_u.mutation.ClearLeaderUserID()
+	return _u
+}
+
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrganizationUnitUpdateOne) SetUpdatedAt(v time.Time) *OrganizationUnitUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
@@ -717,6 +797,11 @@ func (_u *OrganizationUnitUpdateOne) AddUsers(v ...*User) *OrganizationUnitUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.AddUserIDs(ids...)
+}
+
+// SetLeaderUser sets the "leader_user" edge to the User entity.
+func (_u *OrganizationUnitUpdateOne) SetLeaderUser(v *User) *OrganizationUnitUpdateOne {
+	return _u.SetLeaderUserID(v.ID)
 }
 
 // AddRoleScopeIDs adds the "role_scopes" edge to the UserRoleScope entity by IDs.
@@ -785,6 +870,12 @@ func (_u *OrganizationUnitUpdateOne) RemoveUsers(v ...*User) *OrganizationUnitUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveUserIDs(ids...)
+}
+
+// ClearLeaderUser clears the "leader_user" edge to the User entity.
+func (_u *OrganizationUnitUpdateOne) ClearLeaderUser() *OrganizationUnitUpdateOne {
+	_u.mutation.ClearLeaderUser()
+	return _u
 }
 
 // ClearRoleScopes clears all "role_scopes" edges to the UserRoleScope entity.
@@ -1035,6 +1126,35 @@ func (_u *OrganizationUnitUpdateOne) sqlSave(ctx context.Context) (_node *Organi
 			Inverse: true,
 			Table:   organizationunit.UsersTable,
 			Columns: []string{organizationunit.UsersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.LeaderUserCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   organizationunit.LeaderUserTable,
+			Columns: []string{organizationunit.LeaderUserColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.LeaderUserIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   organizationunit.LeaderUserTable,
+			Columns: []string{organizationunit.LeaderUserColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt),

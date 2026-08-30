@@ -23,14 +23,17 @@ import (
 // UserQuery is the builder for querying User entities.
 type UserQuery struct {
 	config
-	ctx                  *QueryContext
-	order                []user.OrderOption
-	inters               []Interceptor
-	predicates           []predicate.User
-	withRoles            *RoleQuery
-	withSessions         *UserSessionQuery
-	withRoleScopes       *UserRoleScopeQuery
-	withOrganizationUnit *OrganizationUnitQuery
+	ctx                      *QueryContext
+	order                    []user.OrderOption
+	inters                   []Interceptor
+	predicates               []predicate.User
+	withRoles                *RoleQuery
+	withSessions             *UserSessionQuery
+	withRoleScopes           *UserRoleScopeQuery
+	withOrganizationUnit     *OrganizationUnitQuery
+	withManager              *UserQuery
+	withDirectReports        *UserQuery
+	withLeadingOrganizations *OrganizationUnitQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -148,6 +151,72 @@ func (_q *UserQuery) QueryOrganizationUnit() *OrganizationUnitQuery {
 			sqlgraph.From(user.Table, user.FieldID, selector),
 			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, user.OrganizationUnitTable, user.OrganizationUnitColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryManager chains the current query on the "manager" edge.
+func (_q *UserQuery) QueryManager() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, user.ManagerTable, user.ManagerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDirectReports chains the current query on the "direct_reports" edge.
+func (_q *UserQuery) QueryDirectReports() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, user.DirectReportsTable, user.DirectReportsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryLeadingOrganizations chains the current query on the "leading_organizations" edge.
+func (_q *UserQuery) QueryLeadingOrganizations() *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(user.Table, user.FieldID, selector),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, user.LeadingOrganizationsTable, user.LeadingOrganizationsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -342,15 +411,18 @@ func (_q *UserQuery) Clone() *UserQuery {
 		return nil
 	}
 	return &UserQuery{
-		config:               _q.config,
-		ctx:                  _q.ctx.Clone(),
-		order:                append([]user.OrderOption{}, _q.order...),
-		inters:               append([]Interceptor{}, _q.inters...),
-		predicates:           append([]predicate.User{}, _q.predicates...),
-		withRoles:            _q.withRoles.Clone(),
-		withSessions:         _q.withSessions.Clone(),
-		withRoleScopes:       _q.withRoleScopes.Clone(),
-		withOrganizationUnit: _q.withOrganizationUnit.Clone(),
+		config:                   _q.config,
+		ctx:                      _q.ctx.Clone(),
+		order:                    append([]user.OrderOption{}, _q.order...),
+		inters:                   append([]Interceptor{}, _q.inters...),
+		predicates:               append([]predicate.User{}, _q.predicates...),
+		withRoles:                _q.withRoles.Clone(),
+		withSessions:             _q.withSessions.Clone(),
+		withRoleScopes:           _q.withRoleScopes.Clone(),
+		withOrganizationUnit:     _q.withOrganizationUnit.Clone(),
+		withManager:              _q.withManager.Clone(),
+		withDirectReports:        _q.withDirectReports.Clone(),
+		withLeadingOrganizations: _q.withLeadingOrganizations.Clone(),
 		// clone intermediate query.
 		sql:  _q.sql.Clone(),
 		path: _q.path,
@@ -398,6 +470,39 @@ func (_q *UserQuery) WithOrganizationUnit(opts ...func(*OrganizationUnitQuery)) 
 		opt(query)
 	}
 	_q.withOrganizationUnit = query
+	return _q
+}
+
+// WithManager tells the query-builder to eager-load the nodes that are connected to
+// the "manager" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithManager(opts ...func(*UserQuery)) *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withManager = query
+	return _q
+}
+
+// WithDirectReports tells the query-builder to eager-load the nodes that are connected to
+// the "direct_reports" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithDirectReports(opts ...func(*UserQuery)) *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDirectReports = query
+	return _q
+}
+
+// WithLeadingOrganizations tells the query-builder to eager-load the nodes that are connected to
+// the "leading_organizations" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UserQuery) WithLeadingOrganizations(opts ...func(*OrganizationUnitQuery)) *UserQuery {
+	query := (&OrganizationUnitClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withLeadingOrganizations = query
 	return _q
 }
 
@@ -479,11 +584,14 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	var (
 		nodes       = []*User{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [7]bool{
 			_q.withRoles != nil,
 			_q.withSessions != nil,
 			_q.withRoleScopes != nil,
 			_q.withOrganizationUnit != nil,
+			_q.withManager != nil,
+			_q.withDirectReports != nil,
+			_q.withLeadingOrganizations != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -528,6 +636,28 @@ func (_q *UserQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*User, e
 	if query := _q.withOrganizationUnit; query != nil {
 		if err := _q.loadOrganizationUnit(ctx, query, nodes, nil,
 			func(n *User, e *OrganizationUnit) { n.Edges.OrganizationUnit = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withManager; query != nil {
+		if err := _q.loadManager(ctx, query, nodes, nil,
+			func(n *User, e *User) { n.Edges.Manager = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withDirectReports; query != nil {
+		if err := _q.loadDirectReports(ctx, query, nodes,
+			func(n *User) { n.Edges.DirectReports = []*User{} },
+			func(n *User, e *User) { n.Edges.DirectReports = append(n.Edges.DirectReports, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withLeadingOrganizations; query != nil {
+		if err := _q.loadLeadingOrganizations(ctx, query, nodes,
+			func(n *User) { n.Edges.LeadingOrganizations = []*OrganizationUnit{} },
+			func(n *User, e *OrganizationUnit) {
+				n.Edges.LeadingOrganizations = append(n.Edges.LeadingOrganizations, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -688,6 +818,104 @@ func (_q *UserQuery) loadOrganizationUnit(ctx context.Context, query *Organizati
 	}
 	return nil
 }
+func (_q *UserQuery) loadManager(ctx context.Context, query *UserQuery, nodes []*User, init func(*User), assign func(*User, *User)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*User)
+	for i := range nodes {
+		if nodes[i].ManagerUserID == nil {
+			continue
+		}
+		fk := *nodes[i].ManagerUserID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "manager_user_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *UserQuery) loadDirectReports(ctx context.Context, query *UserQuery, nodes []*User, init func(*User), assign func(*User, *User)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(user.FieldManagerUserID)
+	}
+	query.Where(predicate.User(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.DirectReportsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ManagerUserID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "manager_user_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "manager_user_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *UserQuery) loadLeadingOrganizations(ctx context.Context, query *OrganizationUnitQuery, nodes []*User, init func(*User), assign func(*User, *OrganizationUnit)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*User)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(organizationunit.FieldLeaderUserID)
+	}
+	query.Where(predicate.OrganizationUnit(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(user.LeadingOrganizationsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.LeaderUserID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "leader_user_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "leader_user_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *UserQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -716,6 +944,9 @@ func (_q *UserQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withOrganizationUnit != nil {
 			_spec.Node.AddColumnOnce(user.FieldOrganizationUnitID)
+		}
+		if _q.withManager != nil {
+			_spec.Node.AddColumnOnce(user.FieldManagerUserID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

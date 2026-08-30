@@ -28,6 +28,8 @@ const (
 	FieldDisabled = "disabled"
 	// FieldSystem holds the string denoting the system field in the database.
 	FieldSystem = "system"
+	// FieldLeaderUserID holds the string denoting the leader_user_id field in the database.
+	FieldLeaderUserID = "leader_user_id"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
@@ -38,6 +40,8 @@ const (
 	EdgeChildren = "children"
 	// EdgeUsers holds the string denoting the users edge name in mutations.
 	EdgeUsers = "users"
+	// EdgeLeaderUser holds the string denoting the leader_user edge name in mutations.
+	EdgeLeaderUser = "leader_user"
 	// EdgeRoleScopes holds the string denoting the role_scopes edge name in mutations.
 	EdgeRoleScopes = "role_scopes"
 	// Table holds the table name of the organizationunit in the database.
@@ -57,6 +61,13 @@ const (
 	UsersInverseTable = "auth_users"
 	// UsersColumn is the table column denoting the users relation/edge.
 	UsersColumn = "organization_unit_id"
+	// LeaderUserTable is the table that holds the leader_user relation/edge.
+	LeaderUserTable = "auth_organization_units"
+	// LeaderUserInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	LeaderUserInverseTable = "auth_users"
+	// LeaderUserColumn is the table column denoting the leader_user relation/edge.
+	LeaderUserColumn = "leader_user_id"
 	// RoleScopesTable is the table that holds the role_scopes relation/edge.
 	RoleScopesTable = "auth_user_role_scopes"
 	// RoleScopesInverseTable is the table name for the UserRoleScope entity.
@@ -76,6 +87,7 @@ var Columns = []string{
 	FieldSortOrder,
 	FieldDisabled,
 	FieldSystem,
+	FieldLeaderUserID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
 }
@@ -150,6 +162,11 @@ func BySystem(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSystem, opts...).ToFunc()
 }
 
+// ByLeaderUserID orders the results by the leader_user_id field.
+func ByLeaderUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeaderUserID, opts...).ToFunc()
+}
+
 // ByCreatedAt orders the results by the created_at field.
 func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
@@ -195,6 +212,13 @@ func ByUsers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByLeaderUserField orders the results by leader_user field.
+func ByLeaderUserField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLeaderUserStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByRoleScopesCount orders the results by role_scopes count.
 func ByRoleScopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -227,6 +251,13 @@ func newUsersStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(UsersInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, true, UsersTable, UsersColumn),
+	)
+}
+func newLeaderUserStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LeaderUserInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, LeaderUserTable, LeaderUserColumn),
 	)
 }
 func newRoleScopesStep() *sqlgraph.Step {
