@@ -81,6 +81,12 @@ Authenticated users can persist their admin UI theme preference with
 `PUT /v1/auth/me/theme`. The selected `theme_preset`, `theme_mode`, and optional
 `theme_config` are stored on the user and returned by `GET /v1/auth/me`.
 
+System settings (`/v1/settings`) also include `local_auth_enabled` (default `true`),
+which is exposed on `GET /v1/sso/providers/public` and enforced in `POST /v1/auth/login`
+so disabling local authentication blocks non-admin local password logins while keeping
+LDAP and admin emergency access intact. `GET /v1/sessions` supports server-side
+`username` and `status` (`active` / `kicked`) filtering.
+
 ## Organization Structure API
 
 Organization units are managed under `/v1/organizations`. Startup bootstraps a

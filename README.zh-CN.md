@@ -77,6 +77,9 @@ openapi.yaml          生成的 OpenAPI 文档
 `theme_preset`、`theme_mode` 和可选的 `theme_config` 会存到用户记录中，
 并在 `GET /v1/auth/me` 返回。
 
+系统设置（`/v1/settings`）同时支持 `local_auth_enabled`（默认 `true`），由公开接口
+`GET /v1/sso/providers/public` 下发并在 `POST /v1/auth/login` 强制校验：关闭后拒绝非管理员的本地密码登录，但保留 LDAP 登录与管理员应急登录。会话列表接口 `GET /v1/sessions` 支持按 `username` 与 `status`（`active` / `kicked`）服务端过滤。
+
 ## 组织架构 API
 
 后端通过 `/v1/organizations` 管理组织单元。系统启动时会初始化受保护的根组织；

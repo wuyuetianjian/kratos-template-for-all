@@ -728,6 +728,16 @@ paths:
                   schema:
                     type: integer
                     format: int32
+                - name: username
+                  in: query
+                  description: Case-insensitive username substring filter.
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  description: Session status filter (active / kicked). Empty returns active and kicked.
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -1468,6 +1478,9 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/temperate.v1.SSOProviderBrief'
+                localAuthEnabled:
+                    type: boolean
+                    description: Whether local username/password login is enabled for regular users.
         temperate.v1.ListSSOProvidersReply:
             type: object
             properties:
@@ -1785,6 +1798,8 @@ components:
                     type: string
                 defaultThemeConfig:
                     type: string
+                localAuthEnabled:
+                    type: boolean
         temperate.v1.TestSSOProviderReply:
             type: object
             properties:
@@ -1920,6 +1935,9 @@ components:
                     type: string
                 defaultThemeConfig:
                     type: string
+                localAuthEnabled:
+                    type: boolean
+                    description: Omitted keeps the current value.
         temperate.v1.UpdateUserRequest:
             required:
                 - id

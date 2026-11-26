@@ -707,6 +707,8 @@ message SSOProviderBrief {
 
 message ListSSOProvidersPublicReply {
     repeated SSOProviderBrief providers = 1;
+    // Whether local username/password login is enabled for regular users.
+    bool local_auth_enabled = 2;
 }
 
 message ListSSOProvidersRequest {
@@ -850,6 +852,10 @@ message UserSession {
 message ListSessionsRequest {
     int32 page_size = 1;
     int32 page_token = 2;
+    // Case-insensitive username substring filter.
+    string username = 3;
+    // Session status filter (active / kicked). Empty returns active and kicked.
+    string status = 4;
 }
 
 message ListSessionsReply {
@@ -902,6 +908,7 @@ message SystemSettingsReply {
     string default_theme_preset = 7;
     string default_theme_mode = 8;
     string default_theme_config = 9;
+    bool local_auth_enabled = 10;
 }
 
 message UpdateSystemSettingsRequest {
@@ -914,6 +921,8 @@ message UpdateSystemSettingsRequest {
     string default_theme_preset = 7;
     string default_theme_mode = 8;
     string default_theme_config = 9;
+    // Omitted keeps the current value.
+    optional bool local_auth_enabled = 10;
 }
 
 // ── Service account messages ──────────────────────────────────────────────────

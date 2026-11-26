@@ -2802,10 +2802,12 @@ func (x *SSOProviderBrief) GetIcon() string {
 }
 
 type ListSSOProvidersPublicReply struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Providers     []*SSOProviderBrief    `protobuf:"bytes,1,rep,name=providers,proto3" json:"providers,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Providers []*SSOProviderBrief    `protobuf:"bytes,1,rep,name=providers,proto3" json:"providers,omitempty"`
+	// Whether local username/password login is enabled for regular users.
+	LocalAuthEnabled bool `protobuf:"varint,2,opt,name=local_auth_enabled,json=localAuthEnabled,proto3" json:"local_auth_enabled,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ListSSOProvidersPublicReply) Reset() {
@@ -2843,6 +2845,13 @@ func (x *ListSSOProvidersPublicReply) GetProviders() []*SSOProviderBrief {
 		return x.Providers
 	}
 	return nil
+}
+
+func (x *ListSSOProvidersPublicReply) GetLocalAuthEnabled() bool {
+	if x != nil {
+		return x.LocalAuthEnabled
+	}
+	return false
 }
 
 type ListSSOProvidersRequest struct {
@@ -4139,9 +4148,13 @@ func (x *UserSession) GetLoginSource() string {
 }
 
 type ListSessionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     int32                  `protobuf:"varint,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PageSize  int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken int32                  `protobuf:"varint,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Case-insensitive username substring filter.
+	Username string `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
+	// Session status filter (active / kicked). Empty returns active and kicked.
+	Status        string `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4188,6 +4201,20 @@ func (x *ListSessionsRequest) GetPageToken() int32 {
 		return x.PageToken
 	}
 	return 0
+}
+
+func (x *ListSessionsRequest) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *ListSessionsRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
 }
 
 type ListSessionsReply struct {
@@ -4549,6 +4576,7 @@ type SystemSettingsReply struct {
 	DefaultThemePreset      string                 `protobuf:"bytes,7,opt,name=default_theme_preset,json=defaultThemePreset,proto3" json:"default_theme_preset,omitempty"`
 	DefaultThemeMode        string                 `protobuf:"bytes,8,opt,name=default_theme_mode,json=defaultThemeMode,proto3" json:"default_theme_mode,omitempty"`
 	DefaultThemeConfig      string                 `protobuf:"bytes,9,opt,name=default_theme_config,json=defaultThemeConfig,proto3" json:"default_theme_config,omitempty"`
+	LocalAuthEnabled        bool                   `protobuf:"varint,10,opt,name=local_auth_enabled,json=localAuthEnabled,proto3" json:"local_auth_enabled,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
 }
@@ -4646,6 +4674,13 @@ func (x *SystemSettingsReply) GetDefaultThemeConfig() string {
 	return ""
 }
 
+func (x *SystemSettingsReply) GetLocalAuthEnabled() bool {
+	if x != nil {
+		return x.LocalAuthEnabled
+	}
+	return false
+}
+
 type UpdateSystemSettingsRequest struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	AuditLogRetentionDays   int32                  `protobuf:"varint,1,opt,name=audit_log_retention_days,json=auditLogRetentionDays,proto3" json:"audit_log_retention_days,omitempty"`
@@ -4657,8 +4692,10 @@ type UpdateSystemSettingsRequest struct {
 	DefaultThemePreset      string                 `protobuf:"bytes,7,opt,name=default_theme_preset,json=defaultThemePreset,proto3" json:"default_theme_preset,omitempty"`
 	DefaultThemeMode        string                 `protobuf:"bytes,8,opt,name=default_theme_mode,json=defaultThemeMode,proto3" json:"default_theme_mode,omitempty"`
 	DefaultThemeConfig      string                 `protobuf:"bytes,9,opt,name=default_theme_config,json=defaultThemeConfig,proto3" json:"default_theme_config,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Omitted keeps the current value.
+	LocalAuthEnabled *bool `protobuf:"varint,10,opt,name=local_auth_enabled,json=localAuthEnabled,proto3,oneof" json:"local_auth_enabled,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateSystemSettingsRequest) Reset() {
@@ -4752,6 +4789,13 @@ func (x *UpdateSystemSettingsRequest) GetDefaultThemeConfig() string {
 		return x.DefaultThemeConfig
 	}
 	return ""
+}
+
+func (x *UpdateSystemSettingsRequest) GetLocalAuthEnabled() bool {
+	if x != nil && x.LocalAuthEnabled != nil {
+		return *x.LocalAuthEnabled
+	}
+	return false
 }
 
 type ServiceAccount struct {
@@ -5752,9 +5796,10 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04type\x18\x03 \x01(\tR\x04type\x12\x12\n" +
-	"\x04icon\x18\x04 \x01(\tR\x04icon\"[\n" +
+	"\x04icon\x18\x04 \x01(\tR\x04icon\"\x89\x01\n" +
 	"\x1bListSSOProvidersPublicReply\x12<\n" +
-	"\tproviders\x18\x01 \x03(\v2\x1e.temperate.v1.SSOProviderBriefR\tproviders\"D\n" +
+	"\tproviders\x18\x01 \x03(\v2\x1e.temperate.v1.SSOProviderBriefR\tproviders\x12,\n" +
+	"\x12local_auth_enabled\x18\x02 \x01(\bR\x10localAuthEnabled\"D\n" +
 	"\x17ListSSOProvidersRequest\x12)\n" +
 	"\x10include_disabled\x18\x01 \x01(\bR\x0fincludeDisabled\"P\n" +
 	"\x15ListSSOProvidersReply\x127\n" +
@@ -5872,11 +5917,13 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\blogin_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\aloginAt\x12@\n" +
 	"\x0elast_access_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\flastAccessAt\x12!\n" +
-	"\flogin_source\x18\v \x01(\tR\vloginSource\"Q\n" +
+	"\flogin_source\x18\v \x01(\tR\vloginSource\"\x85\x01\n" +
 	"\x13ListSessionsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x02 \x01(\x05R\tpageToken\"`\n" +
+	"page_token\x18\x02 \x01(\x05R\tpageToken\x12\x1a\n" +
+	"\busername\x18\x03 \x01(\tR\busername\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\"`\n" +
 	"\x11ListSessionsReply\x125\n" +
 	"\bsessions\x18\x01 \x03(\v2\x19.temperate.v1.UserSessionR\bsessions\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\")\n" +
@@ -5905,7 +5952,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\bend_time\x18\a \x01(\tR\aendTime\"V\n" +
 	"\x12ListAuditLogsReply\x12*\n" +
 	"\x04logs\x18\x01 \x03(\v2\x16.temperate.v1.AuditLogR\x04logs\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xa1\x03\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xcf\x03\n" +
 	"\x13SystemSettingsReply\x127\n" +
 	"\x18audit_log_retention_days\x18\x01 \x01(\x05R\x15auditLogRetentionDays\x12;\n" +
 	"\x1asession_log_retention_days\x18\x02 \x01(\x05R\x17sessionLogRetentionDays\x12!\n" +
@@ -5916,7 +5963,9 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\ftotp_enabled\x18\x06 \x01(\bR\vtotpEnabled\x120\n" +
 	"\x14default_theme_preset\x18\a \x01(\tR\x12defaultThemePreset\x12,\n" +
 	"\x12default_theme_mode\x18\b \x01(\tR\x10defaultThemeMode\x120\n" +
-	"\x14default_theme_config\x18\t \x01(\tR\x12defaultThemeConfig\"\xa9\x03\n" +
+	"\x14default_theme_config\x18\t \x01(\tR\x12defaultThemeConfig\x12,\n" +
+	"\x12local_auth_enabled\x18\n" +
+	" \x01(\bR\x10localAuthEnabled\"\xf3\x03\n" +
 	"\x1bUpdateSystemSettingsRequest\x127\n" +
 	"\x18audit_log_retention_days\x18\x01 \x01(\x05R\x15auditLogRetentionDays\x12;\n" +
 	"\x1asession_log_retention_days\x18\x02 \x01(\x05R\x17sessionLogRetentionDays\x12!\n" +
@@ -5927,7 +5976,10 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\ftotp_enabled\x18\x06 \x01(\bR\vtotpEnabled\x120\n" +
 	"\x14default_theme_preset\x18\a \x01(\tR\x12defaultThemePreset\x12,\n" +
 	"\x12default_theme_mode\x18\b \x01(\tR\x10defaultThemeMode\x120\n" +
-	"\x14default_theme_config\x18\t \x01(\tR\x12defaultThemeConfig\"\xf0\x02\n" +
+	"\x14default_theme_config\x18\t \x01(\tR\x12defaultThemeConfig\x121\n" +
+	"\x12local_auth_enabled\x18\n" +
+	" \x01(\bH\x00R\x10localAuthEnabled\x88\x01\x01B\x15\n" +
+	"\x13_local_auth_enabled\"\xf0\x02\n" +
 	"\x0eServiceAccount\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -6339,6 +6391,7 @@ func file_api_temperate_v1_temperate_proto_init() {
 	if File_api_temperate_v1_temperate_proto != nil {
 		return
 	}
+	file_api_temperate_v1_temperate_proto_msgTypes[71].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

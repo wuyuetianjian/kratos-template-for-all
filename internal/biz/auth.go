@@ -33,6 +33,7 @@ const (
 	reasonSystemProtected   = "SYSTEM_PROTECTED"
 	reasonInvalidHierarchy  = "INVALID_ROLE_INHERITANCE"
 	reasonOrganizationInUse = "ORGANIZATION_IN_USE"
+	reasonLocalAuthDisabled = "LOCAL_AUTH_DISABLED"
 )
 
 type AuthRepo interface {
@@ -354,6 +355,7 @@ func (uc *UseCase) BootstrapAdmin(ctx context.Context) error {
 
 func (uc *UseCase) Login(ctx context.Context, username, password string) (*LoginResult, error) {
 	loginSource := "Local (LOCAL)"
+	isLocalLogin := true
 	user, err := uc.authRepo.FindUserByUsername(ctx, username)
 	if err != nil && !errors.IsNotFound(err) {
 		return nil, err
@@ -365,12 +367,24 @@ func (uc *UseCase) Login(ctx context.Context, username, password string) (*Login
 		}
 		user = ldapUser
 		loginSource = ssoLoginSource(ldapProvider)
+		isLocalLogin = false
 	}
 	if user.Disabled {
 		return nil, errors.Forbidden(reasonUserDisabled, "user is disabled")
 	}
 
 	settings, _ := uc.settingsRepo.GetSettings(ctx)
+	if isLocalLogin && settings != nil && settings.LocalAuthDisabled {
+		// Local password login is disabled; only users who can re-enable it
+		// (system settings administrators) may use the emergency local login.
+		permissions, roles, err := uc.authRepo.EffectivePermissions(ctx, user.ID)
+		if err != nil {
+			return nil, err
+		}
+		if !hasPermission(roles, permissions, v1.OperationTemperateServiceUpdateSystemSettings) {
+			return nil, errors.Forbidden(reasonLocalAuthDisabled, "local authentication is disabled")
+		}
+	}
 	if settings != nil && settings.TOTPEnabled && user.TOTPEnabled {
 		preAuthToken, err := uc.signPreAuthToken(user, loginSource)
 		if err != nil {

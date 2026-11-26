@@ -9,6 +9,7 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent"
 	entauditlog "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
 	entsystemsetting "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/systemsetting"
+	entuser "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
 	entusersession "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
 
 	"entgo.io/ent/dialect/sql"
@@ -82,10 +83,17 @@ func (r *sessionRepo) UpdateSessionLastAccess(ctx context.Context, tokenHash str
 		Exec(ctx)
 }
 
-func (r *sessionRepo) ListSessions(ctx context.Context, page biz.Page) ([]biz.UserSession, int, error) {
-	query := r.data.WriteEnt.UserSession.Query().
-		Where(entusersession.StatusIn(biz.SessionStatusActive, biz.SessionStatusKicked)).
-		WithUser()
+func (r *sessionRepo) ListSessions(ctx context.Context, filter biz.SessionFilter, page biz.Page) ([]biz.UserSession, int, error) {
+	query := r.data.WriteEnt.UserSession.Query().WithUser()
+	switch filter.Status {
+	case biz.SessionStatusActive, biz.SessionStatusKicked:
+		query = query.Where(entusersession.Status(filter.Status))
+	default:
+		query = query.Where(entusersession.StatusIn(biz.SessionStatusActive, biz.SessionStatusKicked))
+	}
+	if filter.Username != "" {
+		query = query.Where(entusersession.HasUserWith(entuser.UsernameContainsFold(filter.Username)))
+	}
 	total, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, 0, err
@@ -323,6 +331,8 @@ func (r *settingsRepo) GetSettings(ctx context.Context) (*biz.SystemSettings, er
 			settings.DefaultThemeMode = row.Value
 		case "default_theme_config":
 			settings.DefaultThemeConfig = row.Value
+		case "local_auth_enabled":
+			settings.LocalAuthDisabled = row.Value == "false"
 		}
 	}
 	_ = r.upsertSettings(ctx, defaultSettingPairs(settings, seen))
@@ -353,7 +363,15 @@ func (r *settingsRepo) UpdateSettings(ctx context.Context, settings *biz.SystemS
 		"default_theme_preset":       settings.DefaultThemePreset,
 		"default_theme_mode":         settings.DefaultThemeMode,
 		"default_theme_config":       settings.DefaultThemeConfig,
+		"local_auth_enabled":         boolToStr(!settings.LocalAuthDisabled),
 	})
+}
+
+func boolToStr(v bool) string {
+	if v {
+		return "true"
+	}
+	return "false"
 }
 
 func defaultSettingPairs(settings *biz.SystemSettings, seen map[string]bool) map[string]string {
@@ -366,6 +384,7 @@ func defaultSettingPairs(settings *biz.SystemSettings, seen map[string]bool) map
 		"default_theme_preset":       settings.DefaultThemePreset,
 		"default_theme_mode":         settings.DefaultThemeMode,
 		"default_theme_config":       settings.DefaultThemeConfig,
+		"local_auth_enabled":         boolToStr(!settings.LocalAuthDisabled),
 	}
 	for key := range seen {
 		delete(defaults, key)

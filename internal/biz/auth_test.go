@@ -37,6 +37,39 @@ func TestLoginUsesLocalPasswordBeforeLDAP(t *testing.T) {
 	}
 }
 
+func TestLoginRejectsLocalUserWhenLocalAuthDisabled(t *testing.T) {
+	hash, err := hashPassword("local-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	authRepo := &loginAuthRepo{user: &User{ID: 7, Username: "alice", PasswordHash: hash}}
+	uc := newLoginTestUseCase(authRepo, &loginSSORepo{})
+	uc.settingsRepo = loginSettingsRepo{settings: SystemSettings{LocalAuthDisabled: true}}
+
+	_, err = uc.Login(context.Background(), "alice", "local-password")
+	if !kerrors.IsForbidden(err) || kerrors.Reason(err) != reasonLocalAuthDisabled {
+		t.Fatalf("Login() error = %v, want %s", err, reasonLocalAuthDisabled)
+	}
+}
+
+func TestLoginAllowsAdminWhenLocalAuthDisabled(t *testing.T) {
+	hash, err := hashPassword("local-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	authRepo := &loginAuthRepo{
+		user:  &User{ID: 1, Username: "root", PasswordHash: hash},
+		roles: []Role{{Name: adminRoleName}},
+	}
+	uc := newLoginTestUseCase(authRepo, &loginSSORepo{})
+	uc.settingsRepo = loginSettingsRepo{settings: SystemSettings{LocalAuthDisabled: true}}
+
+	result, err := uc.Login(context.Background(), "root", "local-password")
+	if err != nil || result.Token == "" {
+		t.Fatalf("Login() = %+v, %v; want admin emergency login to succeed", result, err)
+	}
+}
+
 func TestLoginFallsBackToLDAPOnMissingLocalUser(t *testing.T) {
 	authRepo := &loginAuthRepo{
 		findErr: kerrors.NotFound(reasonNotFound, "user not found"),
@@ -206,6 +239,7 @@ type loginAuthRepo struct {
 	resetUserID       int64
 	resetPasswordHash string
 	effectiveCalls    int
+	roles             []Role
 }
 
 func (r *loginAuthRepo) BootstrapAdmin(context.Context, string) (*User, error) {
@@ -232,7 +266,7 @@ func (r *loginAuthRepo) ChangePassword(context.Context, int64, string) error {
 }
 func (r *loginAuthRepo) EffectivePermissions(context.Context, int64) ([]Permission, []Role, error) {
 	r.effectiveCalls++
-	return nil, nil, nil
+	return nil, r.roles, nil
 }
 func (r *loginAuthRepo) SetTOTPSecret(context.Context, int64, string) error {
 	panic("not implemented")
@@ -360,10 +394,11 @@ func (r *loginSSORepo) DeleteSSOProvider(context.Context, int64) error {
 	panic("not implemented")
 }
 
-type loginSettingsRepo struct{}
+type loginSettingsRepo struct{ settings SystemSettings }
 
-func (loginSettingsRepo) GetSettings(context.Context) (*SystemSettings, error) {
-	return &SystemSettings{}, nil
+func (r loginSettingsRepo) GetSettings(context.Context) (*SystemSettings, error) {
+	settings := r.settings
+	return &settings, nil
 }
 func (loginSettingsRepo) UpdateSettings(context.Context, *SystemSettings) error {
 	panic("not implemented")

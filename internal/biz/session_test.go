@@ -59,7 +59,7 @@ func (r *sessionRepoStub) UpdateSessionLastAccess(context.Context, string) error
 	r.updated = true
 	return nil
 }
-func (r *sessionRepoStub) ListSessions(context.Context, Page) ([]UserSession, int, error) {
+func (r *sessionRepoStub) ListSessions(context.Context, SessionFilter, Page) ([]UserSession, int, error) {
 	panic("not implemented")
 }
 func (r *sessionRepoStub) KickSession(context.Context, int64, string) error { panic("not implemented") }

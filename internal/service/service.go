@@ -569,7 +569,11 @@ func (s *IncidentService) ListSSOProvidersPublic(ctx context.Context, _ *emptypb
 		}
 		briefs = append(briefs, &v1.SSOProviderBrief{Id: p.ID, Name: p.Name, Type: p.Type, Icon: p.Icon})
 	}
-	return &v1.ListSSOProvidersPublicReply{Providers: briefs}, nil
+	localAuthEnabled := true
+	if settings, err := s.useCase.GetSettings(ctx); err == nil && settings != nil {
+		localAuthEnabled = !settings.LocalAuthDisabled
+	}
+	return &v1.ListSSOProvidersPublicReply{Providers: briefs, LocalAuthEnabled: localAuthEnabled}, nil
 }
 
 func isBrowserRedirectSSOProvider(providerType string) bool {
@@ -762,7 +766,9 @@ func (s *IncidentService) DeleteOrganizationUnit(ctx context.Context, req *v1.De
 // ── Sessions ──────────────────────────────────────────────────────────────────
 
 func (s *IncidentService) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v1.ListSessionsReply, error) {
-	sessions, total, err := s.useCase.ListSessions(ctx, biz.Page{Size: int(req.GetPageSize()), Token: int(req.GetPageToken())})
+	sessions, total, err := s.useCase.ListSessions(ctx,
+		biz.SessionFilter{Username: strings.TrimSpace(req.GetUsername()), Status: req.GetStatus()},
+		biz.Page{Size: int(req.GetPageSize()), Token: int(req.GetPageToken())})
 	if err != nil {
 		return nil, err
 	}
@@ -872,6 +878,7 @@ func (s *IncidentService) GetSystemSettings(ctx context.Context, _ *emptypb.Empt
 		DefaultThemePreset:      settings.DefaultThemePreset,
 		DefaultThemeMode:        settings.DefaultThemeMode,
 		DefaultThemeConfig:      settings.DefaultThemeConfig,
+		LocalAuthEnabled:        !settings.LocalAuthDisabled,
 	}, nil
 }
 
@@ -888,6 +895,12 @@ func (s *IncidentService) UpdateSystemSettings(ctx context.Context, req *v1.Upda
 		DefaultThemeMode:        req.GetDefaultThemeMode(),
 		DefaultThemeConfig:      req.GetDefaultThemeConfig(),
 	}
+	if before != nil {
+		settings.LocalAuthDisabled = before.LocalAuthDisabled
+	}
+	if req.LocalAuthEnabled != nil {
+		settings.LocalAuthDisabled = !req.GetLocalAuthEnabled()
+	}
 	if err := s.useCase.UpdateSettings(ctx, settings); err != nil {
 		return nil, err
 	}
@@ -903,6 +916,7 @@ func (s *IncidentService) UpdateSystemSettings(ctx context.Context, req *v1.Upda
 		DefaultThemePreset:      settings.DefaultThemePreset,
 		DefaultThemeMode:        settings.DefaultThemeMode,
 		DefaultThemeConfig:      settings.DefaultThemeConfig,
+		LocalAuthEnabled:        !settings.LocalAuthDisabled,
 	}, nil
 }
 
@@ -1271,6 +1285,7 @@ func settingsAuditMap(settings *biz.SystemSettings) map[string]any {
 		"default_theme_preset":       settings.DefaultThemePreset,
 		"default_theme_mode":         settings.DefaultThemeMode,
 		"default_theme_config":       settings.DefaultThemeConfig,
+		"local_auth_enabled":         !settings.LocalAuthDisabled,
 	}
 }
 

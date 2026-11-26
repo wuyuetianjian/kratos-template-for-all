@@ -68,6 +68,14 @@ type SystemSettings struct {
 	DefaultThemePreset      string
 	DefaultThemeMode        string
 	DefaultThemeConfig      string
+	// LocalAuthDisabled is stored inverted so the zero value keeps local login enabled.
+	LocalAuthDisabled bool
+}
+
+// SessionFilter narrows ListSessions results.
+type SessionFilter struct {
+	Username string
+	Status   string
 }
 
 type SessionRepo interface {
@@ -75,7 +83,7 @@ type SessionRepo interface {
 	GetSession(ctx context.Context, sessionID int64) (*UserSession, error)
 	FindSessionByTokenHash(ctx context.Context, tokenHash string) (*UserSession, error)
 	UpdateSessionLastAccess(ctx context.Context, tokenHash string) error
-	ListSessions(ctx context.Context, page Page) ([]UserSession, int, error)
+	ListSessions(ctx context.Context, filter SessionFilter, page Page) ([]UserSession, int, error)
 	KickSession(ctx context.Context, sessionID int64, kickedBy string) error
 	ExpireSession(ctx context.Context, tokenHash string) error
 	ExpireInactiveSessions(ctx context.Context, idleSince time.Time) ([]int64, error)
@@ -169,8 +177,8 @@ func (uc *UseCase) CheckSession(ctx context.Context, tokenHash string) error {
 	return nil
 }
 
-func (uc *UseCase) ListSessions(ctx context.Context, page Page) ([]UserSession, int, error) {
-	return uc.sessionRepo.ListSessions(ctx, page.normalize())
+func (uc *UseCase) ListSessions(ctx context.Context, filter SessionFilter, page Page) ([]UserSession, int, error) {
+	return uc.sessionRepo.ListSessions(ctx, filter, page.normalize())
 }
 
 func (uc *UseCase) GetSession(ctx context.Context, sessionID int64) (*UserSession, error) {
