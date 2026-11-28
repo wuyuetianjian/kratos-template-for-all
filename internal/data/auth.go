@@ -1607,21 +1607,57 @@ func toBizOrganizationUnit(org *ent.OrganizationUnit) *biz.OrganizationUnit {
 }
 
 func buildOrganizationTree(flat []biz.OrganizationUnit) []biz.OrganizationUnit {
-	byID := map[int64]*biz.OrganizationUnit{}
+	if len(flat) == 0 {
+		return []biz.OrganizationUnit{}
+	}
+	byID := make(map[int64]biz.OrganizationUnit, len(flat))
+	order := make([]int64, 0, len(flat))
 	for i := range flat {
 		unit := flat[i]
 		unit.Children = nil
-		byID[unit.ID] = &unit
+		if _, exists := byID[unit.ID]; !exists {
+			order = append(order, unit.ID)
+		}
+		byID[unit.ID] = unit
 	}
-	roots := []biz.OrganizationUnit{}
-	for _, unit := range byID {
-		if unit.ParentID > 0 {
-			if parent, ok := byID[unit.ParentID]; ok {
-				parent.Children = append(parent.Children, *unit)
+
+	childrenByParent := make(map[int64][]int64, len(order))
+	rootIDs := make([]int64, 0)
+	for _, id := range order {
+		unit := byID[id]
+		if unit.ParentID > 0 && unit.ParentID != unit.ID {
+			if _, ok := byID[unit.ParentID]; ok {
+				childrenByParent[unit.ParentID] = append(childrenByParent[unit.ParentID], id)
 				continue
 			}
 		}
-		roots = append(roots, *unit)
+		rootIDs = append(rootIDs, id)
+	}
+
+	var materialize func(id int64, visiting map[int64]bool) biz.OrganizationUnit
+	materialize = func(id int64, visiting map[int64]bool) biz.OrganizationUnit {
+		unit := byID[id]
+		childIDs := childrenByParent[id]
+		if len(childIDs) == 0 || visiting[id] {
+			return unit
+		}
+		visiting[id] = true
+		children := make([]biz.OrganizationUnit, 0, len(childIDs))
+		for _, childID := range childIDs {
+			if visiting[childID] {
+				continue
+			}
+			children = append(children, materialize(childID, visiting))
+		}
+		delete(visiting, id)
+		unit.Children = children
+		return unit
+	}
+
+	roots := make([]biz.OrganizationUnit, 0, len(rootIDs))
+	visiting := make(map[int64]bool)
+	for _, rootID := range rootIDs {
+		roots = append(roots, materialize(rootID, visiting))
 	}
 	return roots
 }
