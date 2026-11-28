@@ -37,6 +37,12 @@ const (
 )
 
 type AuthRepo interface {
+	FindUserWithinOrganizations(context.Context, int64, []int64) (*User, error)
+	ListDepartmentGrants(context.Context, int64) ([]DepartmentGrant, error)
+	SetDepartmentGrant(context.Context, int64, int64, bool) error
+	DeleteDepartmentGrant(context.Context, int64, int64) error
+	DepartmentOrganizationIDs(context.Context, int64, string) ([]int64, error)
+
 	BootstrapAdmin(context.Context, string) (*User, error)
 	BootstrapOrganization(context.Context) (*OrganizationUnit, error)
 	AdminInitialPasswordUsed(context.Context) (bool, error)
@@ -255,6 +261,7 @@ type UpdateOrganizationUnit struct {
 }
 
 type OrganizationUnitFilter struct {
+	AllowedIDs      []int64
 	Search          string
 	ParentID        int64
 	IncludeDisabled bool
@@ -482,7 +489,16 @@ func (uc *UseCase) Authorize(ctx context.Context, userID int64, operation string
 		return nil, err
 	}
 	if !hasPermission(roles, permissions, operation) {
-		return nil, errors.Forbidden(reasonForbidden, "permission denied")
+		if !IsDepartmentScopedOperation(operation) {
+			return nil, errors.Forbidden(reasonForbidden, "permission denied")
+		}
+		ids, err := uc.authRepo.DepartmentOrganizationIDs(ctx, userID, operation)
+		if err != nil {
+			return nil, err
+		}
+		if len(ids) == 0 {
+			return nil, errors.Forbidden(reasonForbidden, "permission denied")
+		}
 	}
 	return &AuthContext{UserID: user.ID, Username: user.Username, Permissions: permissions, Roles: roles}, nil
 }
@@ -517,13 +533,17 @@ func (uc *UseCase) CreateUser(ctx context.Context, in *CreateUser) (*User, error
 
 func (uc *UseCase) ListUsers(ctx context.Context, page Page) ([]User, int, error) {
 	auth, ok := AuthFromContext(ctx)
-	if ok {
+	if ok && !auth.IsServiceAccount {
 		orgIDs, global, err := uc.authRepo.AccessibleOrganizationIDs(ctx, auth.UserID, v1.OperationTemperateServiceListUsers)
 		if err != nil {
 			return nil, 0, err
 		}
 		if !global {
-			return uc.authRepo.ListUsersByOrganizations(ctx, page.normalize(), orgIDs)
+			users, total, err := uc.authRepo.ListUsersByOrganizations(ctx, page.normalize(), orgIDs)
+			for i := range users {
+				restrictUserDetails(&users[i], orgIDs)
+			}
+			return users, total, err
 		}
 	}
 	return uc.authRepo.ListUsers(ctx, page.normalize())
@@ -657,24 +677,53 @@ func (uc *UseCase) CreateOrganizationUnit(ctx context.Context, in *CreateOrganiz
 }
 
 func (uc *UseCase) ListOrganizationUnits(ctx context.Context, filter OrganizationUnitFilter, page Page) ([]OrganizationUnit, int, error) {
-	if auth, ok := AuthFromContext(ctx); ok {
-		orgIDs, global, err := uc.authRepo.AccessibleOrganizationIDs(ctx, auth.UserID, v1.OperationTemperateServiceListOrganizationUnits)
-		if err != nil {
-			return nil, 0, err
-		}
-		if !global && len(orgIDs) == 0 {
-			return []OrganizationUnit{}, 0, nil
+	ids, global, err := uc.organizationReadScope(ctx, v1.OperationTemperateServiceListOrganizationUnits)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !global {
+		filter.AllowedIDs = append([]int64{}, ids...)
+	}
+	orgs, total, err := uc.authRepo.ListOrganizationUnits(ctx, filter, page.normalize())
+	if !global {
+		for i := range orgs {
+			restrictOrganizationDetails(&orgs[i], ids)
 		}
 	}
-	return uc.authRepo.ListOrganizationUnits(ctx, filter, page.normalize())
+	return orgs, total, err
 }
 
 func (uc *UseCase) ListOrganizationTree(ctx context.Context, filter OrganizationUnitFilter) ([]OrganizationUnit, error) {
-	return uc.authRepo.ListOrganizationTree(ctx, filter)
+	ids, global, err := uc.organizationReadScope(ctx, v1.OperationTemperateServiceListOrganizationTree)
+	if err != nil {
+		return nil, err
+	}
+	if !global {
+		filter.AllowedIDs = append([]int64{}, ids...)
+	}
+	orgs, err := uc.authRepo.ListOrganizationTree(ctx, filter)
+	if !global {
+		for i := range orgs {
+			restrictOrganizationDetails(&orgs[i], ids)
+		}
+	}
+	return orgs, err
 }
 
 func (uc *UseCase) GetOrganizationUnit(ctx context.Context, id int64) (*OrganizationUnit, error) {
-	return uc.authRepo.GetOrganizationUnit(ctx, id)
+	ids, global, err := uc.organizationReadScope(ctx, v1.OperationTemperateServiceGetOrganizationUnit)
+	if err != nil {
+		return nil, err
+	}
+	if !global && !slices.Contains(ids, id) {
+		return nil, errors.Forbidden(reasonForbidden, "permission denied")
+	}
+	org, err := uc.authRepo.GetOrganizationUnit(ctx, id)
+	if err != nil || global {
+		return org, err
+	}
+	restrictOrganizationDetails(org, ids)
+	return org, nil
 }
 
 func (uc *UseCase) UpdateOrganizationUnit(ctx context.Context, in *UpdateOrganizationUnit) (*OrganizationUnit, error) {

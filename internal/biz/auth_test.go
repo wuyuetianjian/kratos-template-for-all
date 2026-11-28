@@ -190,6 +190,28 @@ func TestAuthorizeStillRequiresPermissionForProtectedOperations(t *testing.T) {
 	}
 }
 
+func TestAuthorizeDepartmentGrantOnlyForScopedReads(t *testing.T) {
+	repo := &loginAuthRepo{userByID: &User{ID: 7, Username: "alice"}, departmentIDs: []int64{12}}
+	uc := newLoginTestUseCase(repo, &loginSSORepo{})
+	ctx := context.Background()
+	if _, err := uc.Authorize(ctx, 7, v1.OperationTemperateServiceListUsers); err != nil {
+		t.Fatalf("department read: %v", err)
+	}
+	for _, operation := range []string{
+		v1.OperationTemperateServiceCreateUser,
+		v1.OperationTemperateServiceSetDepartmentGrant,
+		v1.OperationTemperateServiceUpdateSystemSettings,
+	} {
+		if _, err := uc.Authorize(ctx, 7, operation); !kerrors.IsForbidden(err) {
+			t.Fatalf("%s: got %v, want forbidden", operation, err)
+		}
+	}
+	repo.departmentIDs = nil
+	if _, err := uc.Authorize(ctx, 7, v1.OperationTemperateServiceListUsers); !kerrors.IsForbidden(err) {
+		t.Fatalf("revoked department read: got %v, want forbidden", err)
+	}
+}
+
 func TestSignTokenIncludesConfiguredExpiry(t *testing.T) {
 	uc := newLoginTestUseCase(&loginAuthRepo{}, &loginSSORepo{})
 	uc.confData.Api.JwtTtl = durationpb.New(2 * time.Hour)
@@ -233,12 +255,15 @@ func newLoginTestUseCase(authRepo *loginAuthRepo, ssoRepo *loginSSORepo) *UseCas
 }
 
 type loginAuthRepo struct {
+	AuthRepo
+
 	user              *User
 	userByID          *User
 	findErr           error
 	resetUserID       int64
 	resetPasswordHash string
 	effectiveCalls    int
+	departmentIDs     []int64
 	roles             []Role
 }
 
@@ -402,4 +427,8 @@ func (r loginSettingsRepo) GetSettings(context.Context) (*SystemSettings, error)
 }
 func (loginSettingsRepo) UpdateSettings(context.Context, *SystemSettings) error {
 	panic("not implemented")
+}
+
+func (r *loginAuthRepo) DepartmentOrganizationIDs(context.Context, int64, string) ([]int64, error) {
+	return r.departmentIDs, nil
 }

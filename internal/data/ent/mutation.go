@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -35,6 +36,7 @@ const (
 
 	// Node types.
 	TypeAuditLog         = "AuditLog"
+	TypeDepartmentGrant  = "DepartmentGrant"
 	TypeModule           = "Module"
 	TypeOrganizationUnit = "OrganizationUnit"
 	TypePermission       = "Permission"
@@ -864,6 +866,543 @@ func (m *AuditLogMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AuditLogMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AuditLog edge %s", name)
+}
+
+// DepartmentGrantMutation represents an operation that mutates the DepartmentGrant nodes in the graph.
+type DepartmentGrantMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *int
+	include_descendants      *bool
+	clearedFields            map[string]struct{}
+	organization_unit        *int
+	clearedorganization_unit bool
+	role                     *int
+	clearedrole              bool
+	done                     bool
+	oldValue                 func(context.Context) (*DepartmentGrant, error)
+	predicates               []predicate.DepartmentGrant
+}
+
+var _ ent.Mutation = (*DepartmentGrantMutation)(nil)
+
+// departmentgrantOption allows management of the mutation configuration using functional options.
+type departmentgrantOption func(*DepartmentGrantMutation)
+
+// newDepartmentGrantMutation creates new mutation for the DepartmentGrant entity.
+func newDepartmentGrantMutation(c config, op Op, opts ...departmentgrantOption) *DepartmentGrantMutation {
+	m := &DepartmentGrantMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDepartmentGrant,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDepartmentGrantID sets the ID field of the mutation.
+func withDepartmentGrantID(id int) departmentgrantOption {
+	return func(m *DepartmentGrantMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DepartmentGrant
+		)
+		m.oldValue = func(ctx context.Context) (*DepartmentGrant, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DepartmentGrant.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDepartmentGrant sets the old DepartmentGrant of the mutation.
+func withDepartmentGrant(node *DepartmentGrant) departmentgrantOption {
+	return func(m *DepartmentGrantMutation) {
+		m.oldValue = func(context.Context) (*DepartmentGrant, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DepartmentGrantMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DepartmentGrantMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DepartmentGrantMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DepartmentGrantMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DepartmentGrant.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOrganizationUnitID sets the "organization_unit_id" field.
+func (m *DepartmentGrantMutation) SetOrganizationUnitID(i int) {
+	m.organization_unit = &i
+}
+
+// OrganizationUnitID returns the value of the "organization_unit_id" field in the mutation.
+func (m *DepartmentGrantMutation) OrganizationUnitID() (r int, exists bool) {
+	v := m.organization_unit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrganizationUnitID returns the old "organization_unit_id" field's value of the DepartmentGrant entity.
+// If the DepartmentGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DepartmentGrantMutation) OldOrganizationUnitID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationUnitID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrganizationUnitID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationUnitID: %w", err)
+	}
+	return oldValue.OrganizationUnitID, nil
+}
+
+// ResetOrganizationUnitID resets all changes to the "organization_unit_id" field.
+func (m *DepartmentGrantMutation) ResetOrganizationUnitID() {
+	m.organization_unit = nil
+}
+
+// SetRoleID sets the "role_id" field.
+func (m *DepartmentGrantMutation) SetRoleID(i int) {
+	m.role = &i
+}
+
+// RoleID returns the value of the "role_id" field in the mutation.
+func (m *DepartmentGrantMutation) RoleID() (r int, exists bool) {
+	v := m.role
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoleID returns the old "role_id" field's value of the DepartmentGrant entity.
+// If the DepartmentGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DepartmentGrantMutation) OldRoleID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoleID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoleID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoleID: %w", err)
+	}
+	return oldValue.RoleID, nil
+}
+
+// ResetRoleID resets all changes to the "role_id" field.
+func (m *DepartmentGrantMutation) ResetRoleID() {
+	m.role = nil
+}
+
+// SetIncludeDescendants sets the "include_descendants" field.
+func (m *DepartmentGrantMutation) SetIncludeDescendants(b bool) {
+	m.include_descendants = &b
+}
+
+// IncludeDescendants returns the value of the "include_descendants" field in the mutation.
+func (m *DepartmentGrantMutation) IncludeDescendants() (r bool, exists bool) {
+	v := m.include_descendants
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIncludeDescendants returns the old "include_descendants" field's value of the DepartmentGrant entity.
+// If the DepartmentGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DepartmentGrantMutation) OldIncludeDescendants(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIncludeDescendants is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIncludeDescendants requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIncludeDescendants: %w", err)
+	}
+	return oldValue.IncludeDescendants, nil
+}
+
+// ResetIncludeDescendants resets all changes to the "include_descendants" field.
+func (m *DepartmentGrantMutation) ResetIncludeDescendants() {
+	m.include_descendants = nil
+}
+
+// ClearOrganizationUnit clears the "organization_unit" edge to the OrganizationUnit entity.
+func (m *DepartmentGrantMutation) ClearOrganizationUnit() {
+	m.clearedorganization_unit = true
+	m.clearedFields[departmentgrant.FieldOrganizationUnitID] = struct{}{}
+}
+
+// OrganizationUnitCleared reports if the "organization_unit" edge to the OrganizationUnit entity was cleared.
+func (m *DepartmentGrantMutation) OrganizationUnitCleared() bool {
+	return m.clearedorganization_unit
+}
+
+// OrganizationUnitIDs returns the "organization_unit" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrganizationUnitID instead. It exists only for internal usage by the builders.
+func (m *DepartmentGrantMutation) OrganizationUnitIDs() (ids []int) {
+	if id := m.organization_unit; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrganizationUnit resets all changes to the "organization_unit" edge.
+func (m *DepartmentGrantMutation) ResetOrganizationUnit() {
+	m.organization_unit = nil
+	m.clearedorganization_unit = false
+}
+
+// ClearRole clears the "role" edge to the Role entity.
+func (m *DepartmentGrantMutation) ClearRole() {
+	m.clearedrole = true
+	m.clearedFields[departmentgrant.FieldRoleID] = struct{}{}
+}
+
+// RoleCleared reports if the "role" edge to the Role entity was cleared.
+func (m *DepartmentGrantMutation) RoleCleared() bool {
+	return m.clearedrole
+}
+
+// RoleIDs returns the "role" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// RoleID instead. It exists only for internal usage by the builders.
+func (m *DepartmentGrantMutation) RoleIDs() (ids []int) {
+	if id := m.role; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetRole resets all changes to the "role" edge.
+func (m *DepartmentGrantMutation) ResetRole() {
+	m.role = nil
+	m.clearedrole = false
+}
+
+// Where appends a list predicates to the DepartmentGrantMutation builder.
+func (m *DepartmentGrantMutation) Where(ps ...predicate.DepartmentGrant) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DepartmentGrantMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DepartmentGrantMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DepartmentGrant, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DepartmentGrantMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DepartmentGrantMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DepartmentGrant).
+func (m *DepartmentGrantMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DepartmentGrantMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.organization_unit != nil {
+		fields = append(fields, departmentgrant.FieldOrganizationUnitID)
+	}
+	if m.role != nil {
+		fields = append(fields, departmentgrant.FieldRoleID)
+	}
+	if m.include_descendants != nil {
+		fields = append(fields, departmentgrant.FieldIncludeDescendants)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DepartmentGrantMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case departmentgrant.FieldOrganizationUnitID:
+		return m.OrganizationUnitID()
+	case departmentgrant.FieldRoleID:
+		return m.RoleID()
+	case departmentgrant.FieldIncludeDescendants:
+		return m.IncludeDescendants()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DepartmentGrantMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case departmentgrant.FieldOrganizationUnitID:
+		return m.OldOrganizationUnitID(ctx)
+	case departmentgrant.FieldRoleID:
+		return m.OldRoleID(ctx)
+	case departmentgrant.FieldIncludeDescendants:
+		return m.OldIncludeDescendants(ctx)
+	}
+	return nil, fmt.Errorf("unknown DepartmentGrant field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DepartmentGrantMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case departmentgrant.FieldOrganizationUnitID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationUnitID(v)
+		return nil
+	case departmentgrant.FieldRoleID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoleID(v)
+		return nil
+	case departmentgrant.FieldIncludeDescendants:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIncludeDescendants(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DepartmentGrant field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DepartmentGrantMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DepartmentGrantMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DepartmentGrantMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown DepartmentGrant numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DepartmentGrantMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DepartmentGrantMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DepartmentGrantMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown DepartmentGrant nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DepartmentGrantMutation) ResetField(name string) error {
+	switch name {
+	case departmentgrant.FieldOrganizationUnitID:
+		m.ResetOrganizationUnitID()
+		return nil
+	case departmentgrant.FieldRoleID:
+		m.ResetRoleID()
+		return nil
+	case departmentgrant.FieldIncludeDescendants:
+		m.ResetIncludeDescendants()
+		return nil
+	}
+	return fmt.Errorf("unknown DepartmentGrant field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DepartmentGrantMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.organization_unit != nil {
+		edges = append(edges, departmentgrant.EdgeOrganizationUnit)
+	}
+	if m.role != nil {
+		edges = append(edges, departmentgrant.EdgeRole)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DepartmentGrantMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case departmentgrant.EdgeOrganizationUnit:
+		if id := m.organization_unit; id != nil {
+			return []ent.Value{*id}
+		}
+	case departmentgrant.EdgeRole:
+		if id := m.role; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DepartmentGrantMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DepartmentGrantMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DepartmentGrantMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedorganization_unit {
+		edges = append(edges, departmentgrant.EdgeOrganizationUnit)
+	}
+	if m.clearedrole {
+		edges = append(edges, departmentgrant.EdgeRole)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DepartmentGrantMutation) EdgeCleared(name string) bool {
+	switch name {
+	case departmentgrant.EdgeOrganizationUnit:
+		return m.clearedorganization_unit
+	case departmentgrant.EdgeRole:
+		return m.clearedrole
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DepartmentGrantMutation) ClearEdge(name string) error {
+	switch name {
+	case departmentgrant.EdgeOrganizationUnit:
+		m.ClearOrganizationUnit()
+		return nil
+	case departmentgrant.EdgeRole:
+		m.ClearRole()
+		return nil
+	}
+	return fmt.Errorf("unknown DepartmentGrant unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DepartmentGrantMutation) ResetEdge(name string) error {
+	switch name {
+	case departmentgrant.EdgeOrganizationUnit:
+		m.ResetOrganizationUnit()
+		return nil
+	case departmentgrant.EdgeRole:
+		m.ResetRole()
+		return nil
+	}
+	return fmt.Errorf("unknown DepartmentGrant edge %s", name)
 }
 
 // ModuleMutation represents an operation that mutates the Module nodes in the graph.

@@ -69,7 +69,12 @@ type SystemSettings struct {
 	DefaultThemeMode        string
 	DefaultThemeConfig      string
 	// LocalAuthDisabled is stored inverted so the zero value keeps local login enabled.
-	LocalAuthDisabled bool
+	LocalAuthDisabled           bool
+	OrganizationExternalManaged *bool
+}
+
+func (s *SystemSettings) IsOrganizationExternalManaged() bool {
+	return s != nil && s.OrganizationExternalManaged != nil && *s.OrganizationExternalManaged
 }
 
 // SessionFilter narrows ListSessions results.

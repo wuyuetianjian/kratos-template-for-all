@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -84,6 +85,7 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			auditlog.Table:         auditlog.ValidColumn,
+			departmentgrant.Table:  departmentgrant.ValidColumn,
 			module.Table:           module.ValidColumn,
 			organizationunit.Table: organizationunit.ValidColumn,
 			permission.Table:       permission.ValidColumn,

@@ -99,6 +99,21 @@ include child organizations. An organization cannot be deleted when it is root,
 has child organizations, has users in itself or descendants, or still has scoped
 role grants.
 
+Administrators with global department grant permissions can assign an existing
+role to a department through `/v1/organizations/{organization_unit_id}/role-grants`.
+Members inherit the role for organization and user reads within the department,
+with optional coverage of subdepartments. Membership changes and revocations
+take effect on subsequent requests. Revoke direct grants before deleting the
+department or role. The grant table is created by Ent automatic migration.
+Deployments with automatic migration disabled must apply the updated schema
+before starting this version.
+
+If an external system manages the organization structure, enable **Organization
+structure is managed externally** in System Settings. The whole tree and manual
+membership changes become read-only in the UI and API. Creating a local account
+with the default organization and managing department role grants remain
+available. Existing installations use local management until enabled.
+
 Organization units can assign a department leader with `leader_user_id`. Users
 can set an optional direct manager with `manager_user_id`. API responses include
 the explicit manager and the effective leader: an explicit manager wins first,

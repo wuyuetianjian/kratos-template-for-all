@@ -293,6 +293,11 @@ func (r *settingsRepo) GetSettings(ctx context.Context) (*biz.SystemSettings, er
 		DefaultThemePreset:      "glass",
 		DefaultThemeMode:        "light",
 	}
+	managed, err := organizationExternalManaged(ctx, r.data.WriteEnt)
+	if err != nil {
+		return nil, err
+	}
+	settings.OrganizationExternalManaged = &managed
 	rows, err := r.data.ReadEnt.SystemSetting.Query().All(ctx)
 	if err != nil {
 		return settings, nil
@@ -353,7 +358,7 @@ func (r *settingsRepo) UpdateSettings(ctx context.Context, settings *biz.SystemS
 	if settings.TOTPEnabled {
 		totpVal = "true"
 	}
-	return r.upsertSettings(ctx, map[string]string{
+	pairs := map[string]string{
 		"audit_log_retention_days":   intToStr(settings.AuditLogRetentionDays),
 		"session_log_retention_days": intToStr(settings.SessionLogRetentionDays),
 		"service_name":               settings.ServiceName,
@@ -364,7 +369,11 @@ func (r *settingsRepo) UpdateSettings(ctx context.Context, settings *biz.SystemS
 		"default_theme_mode":         settings.DefaultThemeMode,
 		"default_theme_config":       settings.DefaultThemeConfig,
 		"local_auth_enabled":         boolToStr(!settings.LocalAuthDisabled),
-	})
+	}
+	if settings.OrganizationExternalManaged != nil {
+		pairs[organizationExternalManagedKey] = boolToStr(*settings.OrganizationExternalManaged)
+	}
+	return r.upsertSettings(ctx, pairs)
 }
 
 func boolToStr(v bool) string {

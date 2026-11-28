@@ -18,6 +18,9 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/kratos/v3/errors"
+	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/predicate"
 )
 
 type authRepo struct {
@@ -41,6 +44,19 @@ func (r *authRepo) BootstrapOrganization(ctx context.Context) (*biz.Organization
 		{biz.PermissionActionGrant, "/temperate.v1.TemperateService/*RoleScope*", "Grant organization-scoped roles"},
 	} {
 		if _, err := r.ensurePermission(ctx, module, action.name, action.operation, action.description, true); err != nil {
+			return nil, err
+		}
+	}
+	grantModule, err := r.ensureModule(ctx, "department_grants", "Department role grants", true)
+	if err != nil {
+		return nil, err
+	}
+	for _, op := range []struct{ action, operation, description string }{
+		{biz.PermissionActionRead, v1.OperationTemperateServiceListDepartmentGrants, "View department role grants"},
+		{biz.PermissionActionGrant, v1.OperationTemperateServiceSetDepartmentGrant, "Set department role grants"},
+		{"revoke", v1.OperationTemperateServiceDeleteDepartmentGrant, "Revoke department role grants"},
+	} {
+		if _, err := r.ensurePermission(ctx, grantModule, op.action, op.operation, op.description, true); err != nil {
 			return nil, err
 		}
 	}
@@ -174,9 +190,13 @@ func (r *authRepo) FindUserByID(ctx context.Context, id int64) (*biz.User, error
 	return r.findUserByID(ctx, r.data.ReadEnt, id)
 }
 
-func (r *authRepo) findUserByID(ctx context.Context, client *ent.Client, id int64) (*biz.User, error) {
+func (r *authRepo) FindUserWithinOrganizations(ctx context.Context, id int64, organizationIDs []int64) (*biz.User, error) {
+	return r.findUserByID(ctx, r.data.WriteEnt, id, entuser.OrganizationUnitIDIn(intIDs(organizationIDs)...))
+}
+
+func (r *authRepo) findUserByID(ctx context.Context, client *ent.Client, id int64, filters ...predicate.User) (*biz.User, error) {
 	u, err := client.User.Query().
-		Where(entuser.ID(int(id))).
+		Where(entuser.ID(int(id))).Where(filters...).
 		WithRoles(withRoleEdges).
 		WithManager().
 		WithOrganizationUnit(func(query *ent.OrganizationUnitQuery) {
@@ -367,6 +387,9 @@ func (r *authRepo) UpsertExternalUser(ctx context.Context, username, displayName
 }
 
 func (r *authRepo) CreateUser(ctx context.Context, in *biz.CreateUser) (*biz.User, error) {
+	if _, err := r.manualOrganizationAssignment(ctx, 0, in.OrganizationUnitID); err != nil {
+		return nil, err
+	}
 	orgID, err := r.validOrganizationForAssignment(ctx, in.OrganizationUnitID)
 	if err != nil {
 		return nil, err
@@ -441,7 +464,18 @@ func (r *authRepo) ListUsersByOrganizations(ctx context.Context, page biz.Page, 
 	if len(organizationIDs) == 0 {
 		return []biz.User{}, 0, nil
 	}
-	query := r.data.ReadEnt.User.Query().Where(entuser.OrganizationUnitIDIn(intIDs(organizationIDs)...))
+	query := r.data.WriteEnt.User.Query().Where(entuser.OrganizationUnitIDIn(intIDs(organizationIDs)...))
+	if page.OrganizationUnitID > 0 {
+		if page.IncludeDescendants {
+			ids, err := r.organizationSubtreeIDs(ctx, page.OrganizationUnitID)
+			if err != nil {
+				return nil, 0, err
+			}
+			query = query.Where(entuser.OrganizationUnitIDIn(intIDs(ids)...))
+		} else {
+			query = query.Where(entuser.OrganizationUnitID(int(page.OrganizationUnitID)))
+		}
+	}
 	if page.Search != "" {
 		query = query.Where(entuser.Or(
 			entuser.UsernameContainsFold(page.Search),
@@ -472,11 +506,15 @@ func (r *authRepo) ListUsersByOrganizations(ctx context.Context, page biz.Page, 
 }
 
 func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.User, error) {
+	requestedOrg, err := r.manualOrganizationAssignment(ctx, in.ID, in.OrganizationUnitID)
+	if err != nil {
+		return nil, err
+	}
 	updater := r.data.WriteEnt.User.UpdateOneID(int(in.ID)).
 		SetDisplayName(in.DisplayName).
 		SetDisabled(in.Disabled)
-	if in.OrganizationUnitID > 0 {
-		orgID, err := r.validOrganizationForAssignment(ctx, in.OrganizationUnitID)
+	if requestedOrg > 0 {
+		orgID, err := r.validOrganizationForAssignment(ctx, requestedOrg)
 		if err != nil {
 			return nil, err
 		}
@@ -500,6 +538,9 @@ func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.Use
 }
 
 func (r *authRepo) AssignUserOrganization(ctx context.Context, userID, organizationUnitID int64) (*biz.User, error) {
+	if err := r.requireLocalOrganization(ctx); err != nil {
+		return nil, err
+	}
 	orgID, err := r.validOrganizationForAssignment(ctx, organizationUnitID)
 	if err != nil {
 		return nil, err
@@ -657,6 +698,9 @@ func (r *authRepo) AssignUserRoles(ctx context.Context, userID int64, roleIDs []
 }
 
 func (r *authRepo) CreateOrganizationUnit(ctx context.Context, in *biz.CreateOrganizationUnit) (*biz.OrganizationUnit, error) {
+	if err := r.requireLocalOrganization(ctx); err != nil {
+		return nil, err
+	}
 	if strings.TrimSpace(in.Name) == "" {
 		return nil, errors.BadRequest(bizReasonInvalidHierarchy, "organization name is required")
 	}
@@ -704,6 +748,9 @@ func (r *authRepo) CreateOrganizationUnit(ctx context.Context, in *biz.CreateOrg
 
 func (r *authRepo) ListOrganizationUnits(ctx context.Context, filter biz.OrganizationUnitFilter, page biz.Page) ([]biz.OrganizationUnit, int, error) {
 	query := r.data.ReadEnt.OrganizationUnit.Query()
+	if filter.AllowedIDs != nil {
+		query = r.data.WriteEnt.OrganizationUnit.Query().Where(entorganizationunit.IDIn(intIDs(filter.AllowedIDs)...))
+	}
 	if !filter.IncludeDisabled {
 		query = query.Where(entorganizationunit.Disabled(false))
 	}
@@ -720,8 +767,14 @@ func (r *authRepo) ListOrganizationUnits(ctx context.Context, filter biz.Organiz
 	if err != nil {
 		return nil, 0, err
 	}
+	if filter.AllowedIDs == nil {
+		query.WithChildren()
+	} else {
+		query.WithChildren(func(q *ent.OrganizationUnitQuery) {
+			q.Where(entorganizationunit.IDIn(intIDs(filter.AllowedIDs)...))
+		})
+	}
 	orgs, err := query.
-		WithChildren().
 		WithUsers().
 		WithLeaderUser().
 		Order(entorganizationunit.BySortOrder(sql.OrderAsc()), entorganizationunit.ByID(sql.OrderAsc())).
@@ -736,6 +789,9 @@ func (r *authRepo) ListOrganizationUnits(ctx context.Context, filter biz.Organiz
 
 func (r *authRepo) ListOrganizationTree(ctx context.Context, filter biz.OrganizationUnitFilter) ([]biz.OrganizationUnit, error) {
 	query := r.data.ReadEnt.OrganizationUnit.Query()
+	if filter.AllowedIDs != nil {
+		query = r.data.WriteEnt.OrganizationUnit.Query().Where(entorganizationunit.IDIn(intIDs(filter.AllowedIDs)...))
+	}
 	if !filter.IncludeDisabled {
 		query = query.Where(entorganizationunit.Disabled(false))
 	}
@@ -773,6 +829,9 @@ func (r *authRepo) GetOrganizationUnit(ctx context.Context, id int64) (*biz.Orga
 }
 
 func (r *authRepo) UpdateOrganizationUnit(ctx context.Context, in *biz.UpdateOrganizationUnit) (*biz.OrganizationUnit, error) {
+	if err := r.requireLocalOrganization(ctx); err != nil {
+		return nil, err
+	}
 	current, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(in.ID))
 	if ent.IsNotFound(err) {
 		return nil, errors.NotFound(bizReasonNotFound, "organization not found")
@@ -838,6 +897,9 @@ func (r *authRepo) UpdateOrganizationUnit(ctx context.Context, in *biz.UpdateOrg
 }
 
 func (r *authRepo) DeleteOrganizationUnit(ctx context.Context, id int64) error {
+	if err := r.requireLocalOrganization(ctx); err != nil {
+		return err
+	}
 	org, err := r.data.ReadEnt.OrganizationUnit.Get(ctx, int(id))
 	if ent.IsNotFound(err) {
 		return errors.NotFound(bizReasonNotFound, "organization not found")
@@ -872,6 +934,13 @@ func (r *authRepo) DeleteOrganizationUnit(ctx context.Context, id int64) error {
 	}
 	if scopeCount > 0 {
 		return errors.BadRequest(bizReasonOrganizationInUse, "organization has role scopes")
+	}
+	hasGrants, err := r.data.WriteEnt.DepartmentGrant.Query().Where(departmentgrant.OrganizationUnitID(int(id))).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if hasGrants {
+		return errors.BadRequest(bizReasonOrganizationInUse, "revoke department role grants before deleting the organization")
 	}
 	return r.data.WriteEnt.OrganizationUnit.DeleteOneID(int(id)).Exec(ctx)
 }
@@ -919,6 +988,13 @@ func (r *authRepo) AccessibleOrganizationIDs(ctx context.Context, userID int64, 
 			continue
 		}
 		ids[int64(scope.OrganizationUnitID)] = struct{}{}
+	}
+	departmentIDs, err := r.DepartmentOrganizationIDs(ctx, userID, operation)
+	if err != nil {
+		return nil, false, err
+	}
+	for _, id := range departmentIDs {
+		ids[id] = struct{}{}
 	}
 	result := make([]int64, 0, len(ids))
 	for id := range ids {
@@ -986,6 +1062,13 @@ func (r *authRepo) DeleteRole(ctx context.Context, roleID int64) error {
 	}
 	if role.System || role.Name == "Admin" {
 		return errors.Forbidden(bizReasonSystemProtected, "cannot delete system admin role")
+	}
+	hasGrants, err := r.data.WriteEnt.DepartmentGrant.Query().Where(departmentgrant.RoleID(int(roleID))).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	if hasGrants {
+		return errors.Conflict(bizReasonOrganizationInUse, "revoke department role grants before deleting the role")
 	}
 	return r.data.WriteEnt.Role.DeleteOneID(int(roleID)).Exec(ctx)
 }

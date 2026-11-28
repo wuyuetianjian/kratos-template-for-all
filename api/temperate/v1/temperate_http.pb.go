@@ -29,6 +29,7 @@ const OperationTemperateServiceCreateRole = "/temperate.v1.TemperateService/Crea
 const OperationTemperateServiceCreateSSOProvider = "/temperate.v1.TemperateService/CreateSSOProvider"
 const OperationTemperateServiceCreateServiceAccount = "/temperate.v1.TemperateService/CreateServiceAccount"
 const OperationTemperateServiceCreateUser = "/temperate.v1.TemperateService/CreateUser"
+const OperationTemperateServiceDeleteDepartmentGrant = "/temperate.v1.TemperateService/DeleteDepartmentGrant"
 const OperationTemperateServiceDeleteOrganizationUnit = "/temperate.v1.TemperateService/DeleteOrganizationUnit"
 const OperationTemperateServiceDeletePermission = "/temperate.v1.TemperateService/DeletePermission"
 const OperationTemperateServiceDeleteRole = "/temperate.v1.TemperateService/DeleteRole"
@@ -50,6 +51,7 @@ const OperationTemperateServiceGetUser = "/temperate.v1.TemperateService/GetUser
 const OperationTemperateServiceHealth = "/temperate.v1.TemperateService/Health"
 const OperationTemperateServiceKickSession = "/temperate.v1.TemperateService/KickSession"
 const OperationTemperateServiceListAuditLogs = "/temperate.v1.TemperateService/ListAuditLogs"
+const OperationTemperateServiceListDepartmentGrants = "/temperate.v1.TemperateService/ListDepartmentGrants"
 const OperationTemperateServiceListOrganizationTree = "/temperate.v1.TemperateService/ListOrganizationTree"
 const OperationTemperateServiceListOrganizationUnits = "/temperate.v1.TemperateService/ListOrganizationUnits"
 const OperationTemperateServiceListPermissionActions = "/temperate.v1.TemperateService/ListPermissionActions"
@@ -65,6 +67,7 @@ const OperationTemperateServiceLogin = "/temperate.v1.TemperateService/Login"
 const OperationTemperateServiceLogout = "/temperate.v1.TemperateService/Logout"
 const OperationTemperateServiceRegenerateServiceAccountToken = "/temperate.v1.TemperateService/RegenerateServiceAccountToken"
 const OperationTemperateServiceResetUserPassword = "/temperate.v1.TemperateService/ResetUserPassword"
+const OperationTemperateServiceSetDepartmentGrant = "/temperate.v1.TemperateService/SetDepartmentGrant"
 const OperationTemperateServiceSetRoleInheritances = "/temperate.v1.TemperateService/SetRoleInheritances"
 const OperationTemperateServiceSetUserRoleScopes = "/temperate.v1.TemperateService/SetUserRoleScopes"
 const OperationTemperateServiceSetup2FA = "/temperate.v1.TemperateService/Setup2FA"
@@ -91,6 +94,7 @@ type TemperateServiceHTTPServer interface {
 	CreateSSOProvider(context.Context, *CreateSSOProviderRequest) (*SSOProvider, error)
 	CreateServiceAccount(context.Context, *CreateServiceAccountRequest) (*ServiceAccountTokenReply, error)
 	CreateUser(context.Context, *CreateUserRequest) (*User, error)
+	DeleteDepartmentGrant(context.Context, *DeleteDepartmentGrantRequest) (*emptypb.Empty, error)
 	DeleteOrganizationUnit(context.Context, *DeleteOrganizationUnitRequest) (*emptypb.Empty, error)
 	DeletePermission(context.Context, *DeletePermissionRequest) (*emptypb.Empty, error)
 	DeleteRole(context.Context, *DeleteRoleRequest) (*emptypb.Empty, error)
@@ -113,6 +117,7 @@ type TemperateServiceHTTPServer interface {
 	Health(context.Context, *emptypb.Empty) (*GetMessageResponse, error)
 	KickSession(context.Context, *KickSessionRequest) (*emptypb.Empty, error)
 	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsReply, error)
+	ListDepartmentGrants(context.Context, *ListDepartmentGrantsRequest) (*ListDepartmentGrantsReply, error)
 	ListOrganizationTree(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationTreeReply, error)
 	ListOrganizationUnits(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationUnitsReply, error)
 	ListPermissionActions(context.Context, *emptypb.Empty) (*ListPermissionActionsReply, error)
@@ -130,6 +135,7 @@ type TemperateServiceHTTPServer interface {
 	Logout(context.Context, *LogoutRequest) (*LogoutReply, error)
 	RegenerateServiceAccountToken(context.Context, *RegenerateServiceAccountTokenRequest) (*ServiceAccountTokenReply, error)
 	ResetUserPassword(context.Context, *ResetUserPasswordRequest) (*ResetUserPasswordReply, error)
+	SetDepartmentGrant(context.Context, *SetDepartmentGrantRequest) (*emptypb.Empty, error)
 	SetRoleInheritances(context.Context, *SetRoleInheritancesRequest) (*Role, error)
 	SetUserRoleScopes(context.Context, *SetUserRoleScopesRequest) (*ListUserRoleScopesReply, error)
 	Setup2FA(context.Context, *emptypb.Empty) (*Setup2FAReply, error)
@@ -184,6 +190,9 @@ func RegisterTemperateServiceHTTPServer(s *http.Server, srv TemperateServiceHTTP
 	r.Handle("PATCH", "/v1/sso/providers/{id}", _TemperateService_UpdateSSOProvider0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/sso/providers/test", _TemperateService_TestSSOProvider0_HTTP_Handler(srv))
 	r.Handle("DELETE", "/v1/sso/providers/{id}", _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv))
+	r.Handle("GET", "/v1/organizations/{organization_unit_id}/role-grants", _TemperateService_ListDepartmentGrants0_HTTP_Handler(srv))
+	r.Handle("PUT", "/v1/organizations/{organization_unit_id}/role-grants/{role_id}", _TemperateService_SetDepartmentGrant0_HTTP_Handler(srv))
+	r.Handle("DELETE", "/v1/organizations/{organization_unit_id}/role-grants/{role_id}", _TemperateService_DeleteDepartmentGrant0_HTTP_Handler(srv))
 	r.Handle("POST", "/v1/organizations", _TemperateService_CreateOrganizationUnit0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/organizations", _TemperateService_ListOrganizationUnits0_HTTP_Handler(srv))
 	r.Handle("GET", "/v1/organizations/tree", _TemperateService_ListOrganizationTree0_HTTP_Handler(srv))
@@ -969,6 +978,72 @@ func _TemperateService_DeleteSSOProvider0_HTTP_Handler(srv TemperateServiceHTTPS
 	}
 }
 
+func _TemperateService_ListDepartmentGrants0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListDepartmentGrantsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceListDepartmentGrants)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListDepartmentGrants(ctx, req.(*ListDepartmentGrantsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListDepartmentGrantsReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_SetDepartmentGrant0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SetDepartmentGrantRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceSetDepartmentGrant)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SetDepartmentGrant(ctx, req.(*SetDepartmentGrantRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _TemperateService_DeleteDepartmentGrant0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteDepartmentGrantRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationTemperateServiceDeleteDepartmentGrant)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteDepartmentGrant(ctx, req.(*DeleteDepartmentGrantRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _TemperateService_CreateOrganizationUnit0_HTTP_Handler(srv TemperateServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateOrganizationUnitRequest
@@ -1445,6 +1520,7 @@ type TemperateServiceHTTPClient interface {
 	CreateSSOProvider(ctx context.Context, req *CreateSSOProviderRequest, opts ...http.CallOption) (rsp *SSOProvider, err error)
 	CreateServiceAccount(ctx context.Context, req *CreateServiceAccountRequest, opts ...http.CallOption) (rsp *ServiceAccountTokenReply, err error)
 	CreateUser(ctx context.Context, req *CreateUserRequest, opts ...http.CallOption) (rsp *User, err error)
+	DeleteDepartmentGrant(ctx context.Context, req *DeleteDepartmentGrantRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteOrganizationUnit(ctx context.Context, req *DeleteOrganizationUnitRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeletePermission(ctx context.Context, req *DeletePermissionRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	DeleteRole(ctx context.Context, req *DeleteRoleRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
@@ -1467,6 +1543,7 @@ type TemperateServiceHTTPClient interface {
 	Health(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *GetMessageResponse, err error)
 	KickSession(ctx context.Context, req *KickSessionRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	ListAuditLogs(ctx context.Context, req *ListAuditLogsRequest, opts ...http.CallOption) (rsp *ListAuditLogsReply, err error)
+	ListDepartmentGrants(ctx context.Context, req *ListDepartmentGrantsRequest, opts ...http.CallOption) (rsp *ListDepartmentGrantsReply, err error)
 	ListOrganizationTree(ctx context.Context, req *ListOrganizationUnitsRequest, opts ...http.CallOption) (rsp *ListOrganizationTreeReply, err error)
 	ListOrganizationUnits(ctx context.Context, req *ListOrganizationUnitsRequest, opts ...http.CallOption) (rsp *ListOrganizationUnitsReply, err error)
 	ListPermissionActions(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *ListPermissionActionsReply, err error)
@@ -1484,6 +1561,7 @@ type TemperateServiceHTTPClient interface {
 	Logout(ctx context.Context, req *LogoutRequest, opts ...http.CallOption) (rsp *LogoutReply, err error)
 	RegenerateServiceAccountToken(ctx context.Context, req *RegenerateServiceAccountTokenRequest, opts ...http.CallOption) (rsp *ServiceAccountTokenReply, err error)
 	ResetUserPassword(ctx context.Context, req *ResetUserPasswordRequest, opts ...http.CallOption) (rsp *ResetUserPasswordReply, err error)
+	SetDepartmentGrant(ctx context.Context, req *SetDepartmentGrantRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	SetRoleInheritances(ctx context.Context, req *SetRoleInheritancesRequest, opts ...http.CallOption) (rsp *Role, err error)
 	SetUserRoleScopes(ctx context.Context, req *SetUserRoleScopesRequest, opts ...http.CallOption) (rsp *ListUserRoleScopesReply, err error)
 	Setup2FA(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *Setup2FAReply, err error)
@@ -1688,6 +1766,22 @@ func (c *TemperateServiceHTTPClientImpl) CreateUser(ctx context.Context, in *Cre
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) DeleteDepartmentGrant(ctx context.Context, in *DeleteDepartmentGrantRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/v1/organizations/{organization_unit_id}/role-grants/{role_id}"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceDeleteDepartmentGrant),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -2034,6 +2128,22 @@ func (c *TemperateServiceHTTPClientImpl) ListAuditLogs(ctx context.Context, in *
 	return &out, nil
 }
 
+func (c *TemperateServiceHTTPClientImpl) ListDepartmentGrants(ctx context.Context, in *ListDepartmentGrantsRequest, opts ...http.CallOption) (*ListDepartmentGrantsReply, error) {
+	var out ListDepartmentGrantsReply
+	pattern := "/v1/organizations/{organization_unit_id}/role-grants"
+	path := http.BuildPath(pattern, in, http.WithQueryParams())
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.Operation(OperationTemperateServiceListDepartmentGrants),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *TemperateServiceHTTPClientImpl) ListOrganizationTree(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...http.CallOption) (*ListOrganizationTreeReply, error) {
 	var out ListOrganizationTreeReply
 	pattern := "/v1/organizations/tree"
@@ -2274,6 +2384,23 @@ func (c *TemperateServiceHTTPClientImpl) ResetUserPassword(ctx context.Context, 
 		http.PathTemplate(pattern),
 	}, opts...)
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *TemperateServiceHTTPClientImpl) SetDepartmentGrant(ctx context.Context, in *SetDepartmentGrantRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/v1/organizations/{organization_unit_id}/role-grants/{role_id}"
+	path := http.BuildPath(pattern, in)
+	opts = append([]http.CallOption{
+		http.Accept("application/protojson"),
+		http.ContentType("application/protojson"),
+		http.Operation(OperationTemperateServiceSetDepartmentGrant),
+		http.PathTemplate(pattern),
+	}, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

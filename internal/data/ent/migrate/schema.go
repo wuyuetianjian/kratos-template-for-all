@@ -27,6 +27,45 @@ var (
 		Columns:    AuditLogsColumns,
 		PrimaryKey: []*schema.Column{AuditLogsColumns[0]},
 	}
+	// DepartmentGrantsColumns holds the columns for the "department_grants" table.
+	DepartmentGrantsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "include_descendants", Type: field.TypeBool, Default: false},
+		{Name: "organization_unit_id", Type: field.TypeInt},
+		{Name: "role_id", Type: field.TypeInt},
+	}
+	// DepartmentGrantsTable holds the schema information for the "department_grants" table.
+	DepartmentGrantsTable = &schema.Table{
+		Name:       "department_grants",
+		Columns:    DepartmentGrantsColumns,
+		PrimaryKey: []*schema.Column{DepartmentGrantsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "department_grants_auth_organization_units_organization_unit",
+				Columns:    []*schema.Column{DepartmentGrantsColumns[2]},
+				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "department_grants_auth_roles_role",
+				Columns:    []*schema.Column{DepartmentGrantsColumns[3]},
+				RefColumns: []*schema.Column{AuthRolesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "departmentgrant_organization_unit_id_role_id",
+				Unique:  true,
+				Columns: []*schema.Column{DepartmentGrantsColumns[2], DepartmentGrantsColumns[3]},
+			},
+			{
+				Name:    "departmentgrant_role_id",
+				Unique:  false,
+				Columns: []*schema.Column{DepartmentGrantsColumns[3]},
+			},
+		},
+	}
 	// AuthModulesColumns holds the columns for the "auth_modules" table.
 	AuthModulesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -401,6 +440,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AuditLogsTable,
+		DepartmentGrantsTable,
 		AuthModulesTable,
 		AuthOrganizationUnitsTable,
 		AuthPermissionsTable,
@@ -422,6 +462,8 @@ func init() {
 	AuditLogsTable.Annotation = &entsql.Annotation{
 		Table: "audit_logs",
 	}
+	DepartmentGrantsTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
+	DepartmentGrantsTable.ForeignKeys[1].RefTable = AuthRolesTable
 	AuthModulesTable.Annotation = &entsql.Annotation{
 		Table: "auth_modules",
 	}

@@ -16,6 +16,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -35,6 +36,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// AuditLog is the client for interacting with the AuditLog builders.
 	AuditLog *AuditLogClient
+	// DepartmentGrant is the client for interacting with the DepartmentGrant builders.
+	DepartmentGrant *DepartmentGrantClient
 	// Module is the client for interacting with the Module builders.
 	Module *ModuleClient
 	// OrganizationUnit is the client for interacting with the OrganizationUnit builders.
@@ -67,6 +70,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AuditLog = NewAuditLogClient(c.config)
+	c.DepartmentGrant = NewDepartmentGrantClient(c.config)
 	c.Module = NewModuleClient(c.config)
 	c.OrganizationUnit = NewOrganizationUnitClient(c.config)
 	c.Permission = NewPermissionClient(c.config)
@@ -170,6 +174,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:              ctx,
 		config:           cfg,
 		AuditLog:         NewAuditLogClient(cfg),
+		DepartmentGrant:  NewDepartmentGrantClient(cfg),
 		Module:           NewModuleClient(cfg),
 		OrganizationUnit: NewOrganizationUnitClient(cfg),
 		Permission:       NewPermissionClient(cfg),
@@ -200,6 +205,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:              ctx,
 		config:           cfg,
 		AuditLog:         NewAuditLogClient(cfg),
+		DepartmentGrant:  NewDepartmentGrantClient(cfg),
 		Module:           NewModuleClient(cfg),
 		OrganizationUnit: NewOrganizationUnitClient(cfg),
 		Permission:       NewPermissionClient(cfg),
@@ -239,8 +245,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AuditLog, c.Module, c.OrganizationUnit, c.Permission, c.Role, c.SSOProvider,
-		c.ServiceAccount, c.SystemSetting, c.User, c.UserRoleScope, c.UserSession,
+		c.AuditLog, c.DepartmentGrant, c.Module, c.OrganizationUnit, c.Permission,
+		c.Role, c.SSOProvider, c.ServiceAccount, c.SystemSetting, c.User,
+		c.UserRoleScope, c.UserSession,
 	} {
 		n.Use(hooks...)
 	}
@@ -250,8 +257,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AuditLog, c.Module, c.OrganizationUnit, c.Permission, c.Role, c.SSOProvider,
-		c.ServiceAccount, c.SystemSetting, c.User, c.UserRoleScope, c.UserSession,
+		c.AuditLog, c.DepartmentGrant, c.Module, c.OrganizationUnit, c.Permission,
+		c.Role, c.SSOProvider, c.ServiceAccount, c.SystemSetting, c.User,
+		c.UserRoleScope, c.UserSession,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -262,6 +270,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AuditLogMutation:
 		return c.AuditLog.mutate(ctx, m)
+	case *DepartmentGrantMutation:
+		return c.DepartmentGrant.mutate(ctx, m)
 	case *ModuleMutation:
 		return c.Module.mutate(ctx, m)
 	case *OrganizationUnitMutation:
@@ -417,6 +427,171 @@ func (c *AuditLogClient) mutate(ctx context.Context, m *AuditLogMutation) (Value
 		return (&AuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AuditLog mutation op: %q", m.Op())
+	}
+}
+
+// DepartmentGrantClient is a client for the DepartmentGrant schema.
+type DepartmentGrantClient struct {
+	config
+}
+
+// NewDepartmentGrantClient returns a client for the DepartmentGrant from the given config.
+func NewDepartmentGrantClient(c config) *DepartmentGrantClient {
+	return &DepartmentGrantClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `departmentgrant.Hooks(f(g(h())))`.
+func (c *DepartmentGrantClient) Use(hooks ...Hook) {
+	c.hooks.DepartmentGrant = append(c.hooks.DepartmentGrant, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `departmentgrant.Intercept(f(g(h())))`.
+func (c *DepartmentGrantClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DepartmentGrant = append(c.inters.DepartmentGrant, interceptors...)
+}
+
+// Create returns a builder for creating a DepartmentGrant entity.
+func (c *DepartmentGrantClient) Create() *DepartmentGrantCreate {
+	mutation := newDepartmentGrantMutation(c.config, OpCreate)
+	return &DepartmentGrantCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DepartmentGrant entities.
+func (c *DepartmentGrantClient) CreateBulk(builders ...*DepartmentGrantCreate) *DepartmentGrantCreateBulk {
+	return &DepartmentGrantCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DepartmentGrantClient) MapCreateBulk(slice any, setFunc func(*DepartmentGrantCreate, int)) *DepartmentGrantCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DepartmentGrantCreateBulk{err: fmt.Errorf("calling to DepartmentGrantClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DepartmentGrantCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DepartmentGrantCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DepartmentGrant.
+func (c *DepartmentGrantClient) Update() *DepartmentGrantUpdate {
+	mutation := newDepartmentGrantMutation(c.config, OpUpdate)
+	return &DepartmentGrantUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DepartmentGrantClient) UpdateOne(_m *DepartmentGrant) *DepartmentGrantUpdateOne {
+	mutation := newDepartmentGrantMutation(c.config, OpUpdateOne, withDepartmentGrant(_m))
+	return &DepartmentGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DepartmentGrantClient) UpdateOneID(id int) *DepartmentGrantUpdateOne {
+	mutation := newDepartmentGrantMutation(c.config, OpUpdateOne, withDepartmentGrantID(id))
+	return &DepartmentGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DepartmentGrant.
+func (c *DepartmentGrantClient) Delete() *DepartmentGrantDelete {
+	mutation := newDepartmentGrantMutation(c.config, OpDelete)
+	return &DepartmentGrantDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DepartmentGrantClient) DeleteOne(_m *DepartmentGrant) *DepartmentGrantDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DepartmentGrantClient) DeleteOneID(id int) *DepartmentGrantDeleteOne {
+	builder := c.Delete().Where(departmentgrant.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DepartmentGrantDeleteOne{builder}
+}
+
+// Query returns a query builder for DepartmentGrant.
+func (c *DepartmentGrantClient) Query() *DepartmentGrantQuery {
+	return &DepartmentGrantQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDepartmentGrant},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DepartmentGrant entity by its id.
+func (c *DepartmentGrantClient) Get(ctx context.Context, id int) (*DepartmentGrant, error) {
+	return c.Query().Where(departmentgrant.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DepartmentGrantClient) GetX(ctx context.Context, id int) *DepartmentGrant {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOrganizationUnit queries the organization_unit edge of a DepartmentGrant.
+func (c *DepartmentGrantClient) QueryOrganizationUnit(_m *DepartmentGrant) *OrganizationUnitQuery {
+	query := (&OrganizationUnitClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(departmentgrant.Table, departmentgrant.FieldID, id),
+			sqlgraph.To(organizationunit.Table, organizationunit.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, departmentgrant.OrganizationUnitTable, departmentgrant.OrganizationUnitColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRole queries the role edge of a DepartmentGrant.
+func (c *DepartmentGrantClient) QueryRole(_m *DepartmentGrant) *RoleQuery {
+	query := (&RoleClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(departmentgrant.Table, departmentgrant.FieldID, id),
+			sqlgraph.To(role.Table, role.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, departmentgrant.RoleTable, departmentgrant.RoleColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *DepartmentGrantClient) Hooks() []Hook {
+	return c.hooks.DepartmentGrant
+}
+
+// Interceptors returns the client interceptors.
+func (c *DepartmentGrantClient) Interceptors() []Interceptor {
+	return c.inters.DepartmentGrant
+}
+
+func (c *DepartmentGrantClient) mutate(ctx context.Context, m *DepartmentGrantMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DepartmentGrantCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DepartmentGrantUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DepartmentGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DepartmentGrantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DepartmentGrant mutation op: %q", m.Op())
 	}
 }
 
@@ -2153,12 +2328,13 @@ func (c *UserSessionClient) mutate(ctx context.Context, m *UserSessionMutation) 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AuditLog, Module, OrganizationUnit, Permission, Role, SSOProvider,
-		ServiceAccount, SystemSetting, User, UserRoleScope, UserSession []ent.Hook
+		AuditLog, DepartmentGrant, Module, OrganizationUnit, Permission, Role,
+		SSOProvider, ServiceAccount, SystemSetting, User, UserRoleScope,
+		UserSession []ent.Hook
 	}
 	inters struct {
-		AuditLog, Module, OrganizationUnit, Permission, Role, SSOProvider,
-		ServiceAccount, SystemSetting, User, UserRoleScope,
+		AuditLog, DepartmentGrant, Module, OrganizationUnit, Permission, Role,
+		SSOProvider, ServiceAccount, SystemSetting, User, UserRoleScope,
 		UserSession []ent.Interceptor
 	}
 )

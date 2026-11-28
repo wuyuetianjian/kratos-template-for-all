@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -29,6 +30,12 @@ func init() {
 	auditlogDescCreatedAt := auditlogFields[7].Descriptor()
 	// auditlog.DefaultCreatedAt holds the default value on creation for the created_at field.
 	auditlog.DefaultCreatedAt = auditlogDescCreatedAt.Default.(func() time.Time)
+	departmentgrantFields := schema.DepartmentGrant{}.Fields()
+	_ = departmentgrantFields
+	// departmentgrantDescIncludeDescendants is the schema descriptor for include_descendants field.
+	departmentgrantDescIncludeDescendants := departmentgrantFields[2].Descriptor()
+	// departmentgrant.DefaultIncludeDescendants holds the default value on creation for the include_descendants field.
+	departmentgrant.DefaultIncludeDescendants = departmentgrantDescIncludeDescendants.Default.(bool)
 	moduleFields := schema.Module{}.Fields()
 	_ = moduleFields
 	// moduleDescName is the schema descriptor for name field.

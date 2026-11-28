@@ -66,6 +66,10 @@ func (s *IncidentService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.
 			User:         convertUser(result.User),
 		}, nil
 	}
+	user, err := s.signedInUser(ctx, result.User)
+	if err != nil {
+		return nil, err
+	}
 	ip, ua := requestMeta(ctx)
 	browser, os := biz.ParseUserAgent(ua)
 	tokenHash := biz.TokenHash(result.Token)
@@ -74,7 +78,7 @@ func (s *IncidentService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.
 		auditFieldsDetail("登录 "+userLabel(result.User), loginAuditFields(result.User, browser, os, false)))
 	return &v1.LoginReply{
 		Token:              result.Token,
-		User:               convertUser(result.User),
+		User:               user,
 		MustChangePassword: result.MustChangePassword,
 		InitialPassword:    result.InitialPassword,
 	}, nil
@@ -82,6 +86,10 @@ func (s *IncidentService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.
 
 func (s *IncidentService) VerifyTOTPLogin(ctx context.Context, req *v1.VerifyTOTPLoginRequest) (*v1.LoginReply, error) {
 	result, err := s.useCase.VerifyTOTPLogin(ctx, req.GetPreAuthToken(), req.GetTotpCode())
+	if err != nil {
+		return nil, err
+	}
+	user, err := s.signedInUser(ctx, result.User)
 	if err != nil {
 		return nil, err
 	}
@@ -93,7 +101,7 @@ func (s *IncidentService) VerifyTOTPLogin(ctx context.Context, req *v1.VerifyTOT
 		auditFieldsDetail("完成 2FA 登录 "+userLabel(result.User), loginAuditFields(result.User, browser, os, true)))
 	return &v1.LoginReply{
 		Token: result.Token,
-		User:  convertUser(result.User),
+		User:  user,
 	}, nil
 }
 
@@ -243,7 +251,7 @@ func (s *IncidentService) GetCurrentUser(ctx context.Context, _ *emptypb.Empty) 
 	if err != nil {
 		return nil, err
 	}
-	return convertUser(user), nil
+	return s.signedInUser(ctx, user)
 }
 
 func (s *IncidentService) UpdateCurrentUserTheme(ctx context.Context, req *v1.UpdateCurrentUserThemeRequest) (*v1.User, error) {
@@ -260,7 +268,7 @@ func (s *IncidentService) UpdateCurrentUserTheme(ctx context.Context, req *v1.Up
 	if err != nil {
 		return nil, err
 	}
-	return convertUser(user), nil
+	return s.signedInUser(ctx, user)
 }
 
 func (s *IncidentService) CreateUser(ctx context.Context, req *v1.CreateUserRequest) (*v1.User, error) {
@@ -296,7 +304,7 @@ func (s *IncidentService) ListUsers(ctx context.Context, req *v1.ListUsersReques
 }
 
 func (s *IncidentService) GetUser(ctx context.Context, req *v1.GetUserRequest) (*v1.User, error) {
-	user, err := s.useCase.CurrentUser(ctx, req.GetId())
+	user, err := s.useCase.GetManagedUser(ctx, req.GetId())
 	if err != nil {
 		return nil, err
 	}
@@ -729,7 +737,7 @@ func (s *IncidentService) GetOrganizationUnit(ctx context.Context, req *v1.GetOr
 }
 
 func (s *IncidentService) UpdateOrganizationUnit(ctx context.Context, req *v1.UpdateOrganizationUnitRequest) (*v1.OrganizationUnit, error) {
-	before, _ := s.useCase.GetOrganizationUnit(ctx, req.GetId())
+	before, _ := s.useCase.OrganizationUnitForAudit(ctx, req.GetId())
 	org, err := s.useCase.UpdateOrganizationUnit(ctx, &biz.UpdateOrganizationUnit{
 		ID:           req.GetId(),
 		ParentID:     req.GetParentId(),
@@ -750,7 +758,7 @@ func (s *IncidentService) UpdateOrganizationUnit(ctx context.Context, req *v1.Up
 }
 
 func (s *IncidentService) DeleteOrganizationUnit(ctx context.Context, req *v1.DeleteOrganizationUnitRequest) (*emptypb.Empty, error) {
-	org, _ := s.useCase.GetOrganizationUnit(ctx, req.GetId())
+	org, _ := s.useCase.OrganizationUnitForAudit(ctx, req.GetId())
 	if err := s.useCase.DeleteOrganizationUnit(ctx, req.GetId()); err != nil {
 		return nil, err
 	}
@@ -869,31 +877,36 @@ func (s *IncidentService) GetSystemSettings(ctx context.Context, _ *emptypb.Empt
 		return nil, err
 	}
 	return &v1.SystemSettingsReply{
-		AuditLogRetentionDays:   settings.AuditLogRetentionDays,
-		SessionLogRetentionDays: settings.SessionLogRetentionDays,
-		ServiceName:             settings.ServiceName,
-		SiteIcon:                settings.SiteIcon,
-		CornerIcon:              settings.CornerIcon,
-		TotpEnabled:             settings.TOTPEnabled,
-		DefaultThemePreset:      settings.DefaultThemePreset,
-		DefaultThemeMode:        settings.DefaultThemeMode,
-		DefaultThemeConfig:      settings.DefaultThemeConfig,
-		LocalAuthEnabled:        !settings.LocalAuthDisabled,
+		AuditLogRetentionDays:       settings.AuditLogRetentionDays,
+		SessionLogRetentionDays:     settings.SessionLogRetentionDays,
+		ServiceName:                 settings.ServiceName,
+		SiteIcon:                    settings.SiteIcon,
+		CornerIcon:                  settings.CornerIcon,
+		TotpEnabled:                 settings.TOTPEnabled,
+		DefaultThemePreset:          settings.DefaultThemePreset,
+		DefaultThemeMode:            settings.DefaultThemeMode,
+		DefaultThemeConfig:          settings.DefaultThemeConfig,
+		LocalAuthEnabled:            !settings.LocalAuthDisabled,
+		OrganizationExternalManaged: settings.IsOrganizationExternalManaged(),
 	}, nil
 }
 
 func (s *IncidentService) UpdateSystemSettings(ctx context.Context, req *v1.UpdateSystemSettingsRequest) (*v1.SystemSettingsReply, error) {
-	before, _ := s.useCase.GetSettings(ctx)
+	before, err := s.useCase.GetSettings(ctx)
+	if err != nil {
+		return nil, err
+	}
 	settings := &biz.SystemSettings{
-		AuditLogRetentionDays:   req.GetAuditLogRetentionDays(),
-		SessionLogRetentionDays: req.GetSessionLogRetentionDays(),
-		ServiceName:             req.GetServiceName(),
-		SiteIcon:                req.GetSiteIcon(),
-		CornerIcon:              req.GetCornerIcon(),
-		TOTPEnabled:             req.GetTotpEnabled(),
-		DefaultThemePreset:      req.GetDefaultThemePreset(),
-		DefaultThemeMode:        req.GetDefaultThemeMode(),
-		DefaultThemeConfig:      req.GetDefaultThemeConfig(),
+		AuditLogRetentionDays:       req.GetAuditLogRetentionDays(),
+		SessionLogRetentionDays:     req.GetSessionLogRetentionDays(),
+		ServiceName:                 req.GetServiceName(),
+		SiteIcon:                    req.GetSiteIcon(),
+		CornerIcon:                  req.GetCornerIcon(),
+		TOTPEnabled:                 req.GetTotpEnabled(),
+		DefaultThemePreset:          req.GetDefaultThemePreset(),
+		DefaultThemeMode:            req.GetDefaultThemeMode(),
+		DefaultThemeConfig:          req.GetDefaultThemeConfig(),
+		OrganizationExternalManaged: req.OrganizationExternalManaged,
 	}
 	if before != nil {
 		settings.LocalAuthDisabled = before.LocalAuthDisabled
@@ -904,19 +917,23 @@ func (s *IncidentService) UpdateSystemSettings(ctx context.Context, req *v1.Upda
 	if err := s.useCase.UpdateSettings(ctx, settings); err != nil {
 		return nil, err
 	}
+	if settings.OrganizationExternalManaged == nil && before != nil {
+		settings.OrganizationExternalManaged = before.OrganizationExternalManaged
+	}
 	ip, _ := requestMeta(ctx)
 	s.useCase.LogAuditEvent(ctx, "update", "settings", "system", ip, auditDiffDetail("更新系统设置", settingsAuditMap(before), settingsAuditMap(settings)))
 	return &v1.SystemSettingsReply{
-		AuditLogRetentionDays:   settings.AuditLogRetentionDays,
-		SessionLogRetentionDays: settings.SessionLogRetentionDays,
-		ServiceName:             settings.ServiceName,
-		SiteIcon:                settings.SiteIcon,
-		CornerIcon:              settings.CornerIcon,
-		TotpEnabled:             settings.TOTPEnabled,
-		DefaultThemePreset:      settings.DefaultThemePreset,
-		DefaultThemeMode:        settings.DefaultThemeMode,
-		DefaultThemeConfig:      settings.DefaultThemeConfig,
-		LocalAuthEnabled:        !settings.LocalAuthDisabled,
+		AuditLogRetentionDays:       settings.AuditLogRetentionDays,
+		SessionLogRetentionDays:     settings.SessionLogRetentionDays,
+		ServiceName:                 settings.ServiceName,
+		SiteIcon:                    settings.SiteIcon,
+		CornerIcon:                  settings.CornerIcon,
+		TotpEnabled:                 settings.TOTPEnabled,
+		DefaultThemePreset:          settings.DefaultThemePreset,
+		DefaultThemeMode:            settings.DefaultThemeMode,
+		DefaultThemeConfig:          settings.DefaultThemeConfig,
+		LocalAuthEnabled:            !settings.LocalAuthDisabled,
+		OrganizationExternalManaged: settings.IsOrganizationExternalManaged(),
 	}, nil
 }
 
@@ -1276,16 +1293,17 @@ func settingsAuditMap(settings *biz.SystemSettings) map[string]any {
 		return map[string]any{}
 	}
 	return map[string]any{
-		"audit_log_retention_days":   settings.AuditLogRetentionDays,
-		"session_log_retention_days": settings.SessionLogRetentionDays,
-		"service_name":               settings.ServiceName,
-		"site_icon":                  settings.SiteIcon,
-		"corner_icon":                settings.CornerIcon,
-		"totp_enabled":               settings.TOTPEnabled,
-		"default_theme_preset":       settings.DefaultThemePreset,
-		"default_theme_mode":         settings.DefaultThemeMode,
-		"default_theme_config":       settings.DefaultThemeConfig,
-		"local_auth_enabled":         !settings.LocalAuthDisabled,
+		"audit_log_retention_days":      settings.AuditLogRetentionDays,
+		"session_log_retention_days":    settings.SessionLogRetentionDays,
+		"service_name":                  settings.ServiceName,
+		"site_icon":                     settings.SiteIcon,
+		"corner_icon":                   settings.CornerIcon,
+		"totp_enabled":                  settings.TOTPEnabled,
+		"default_theme_preset":          settings.DefaultThemePreset,
+		"default_theme_mode":            settings.DefaultThemeMode,
+		"default_theme_config":          settings.DefaultThemeConfig,
+		"local_auth_enabled":            !settings.LocalAuthDisabled,
+		"organization_external_managed": settings.IsOrganizationExternalManaged(),
 	}
 }
 

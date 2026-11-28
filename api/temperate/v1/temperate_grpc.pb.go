@@ -57,6 +57,9 @@ const (
 	TemperateService_UpdateSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/UpdateSSOProvider"
 	TemperateService_TestSSOProvider_FullMethodName               = "/temperate.v1.TemperateService/TestSSOProvider"
 	TemperateService_DeleteSSOProvider_FullMethodName             = "/temperate.v1.TemperateService/DeleteSSOProvider"
+	TemperateService_ListDepartmentGrants_FullMethodName          = "/temperate.v1.TemperateService/ListDepartmentGrants"
+	TemperateService_SetDepartmentGrant_FullMethodName            = "/temperate.v1.TemperateService/SetDepartmentGrant"
+	TemperateService_DeleteDepartmentGrant_FullMethodName         = "/temperate.v1.TemperateService/DeleteDepartmentGrant"
 	TemperateService_CreateOrganizationUnit_FullMethodName        = "/temperate.v1.TemperateService/CreateOrganizationUnit"
 	TemperateService_ListOrganizationUnits_FullMethodName         = "/temperate.v1.TemperateService/ListOrganizationUnits"
 	TemperateService_ListOrganizationTree_FullMethodName          = "/temperate.v1.TemperateService/ListOrganizationTree"
@@ -125,6 +128,9 @@ type TemperateServiceClient interface {
 	UpdateSSOProvider(ctx context.Context, in *UpdateSSOProviderRequest, opts ...grpc.CallOption) (*SSOProvider, error)
 	TestSSOProvider(ctx context.Context, in *TestSSOProviderRequest, opts ...grpc.CallOption) (*TestSSOProviderReply, error)
 	DeleteSSOProvider(ctx context.Context, in *DeleteSSOProviderRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ListDepartmentGrants(ctx context.Context, in *ListDepartmentGrantsRequest, opts ...grpc.CallOption) (*ListDepartmentGrantsReply, error)
+	SetDepartmentGrant(ctx context.Context, in *SetDepartmentGrantRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	DeleteDepartmentGrant(ctx context.Context, in *DeleteDepartmentGrantRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	CreateOrganizationUnit(ctx context.Context, in *CreateOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error)
 	ListOrganizationUnits(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...grpc.CallOption) (*ListOrganizationUnitsReply, error)
 	ListOrganizationTree(ctx context.Context, in *ListOrganizationUnitsRequest, opts ...grpc.CallOption) (*ListOrganizationTreeReply, error)
@@ -529,6 +535,36 @@ func (c *temperateServiceClient) DeleteSSOProvider(ctx context.Context, in *Dele
 	return out, nil
 }
 
+func (c *temperateServiceClient) ListDepartmentGrants(ctx context.Context, in *ListDepartmentGrantsRequest, opts ...grpc.CallOption) (*ListDepartmentGrantsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDepartmentGrantsReply)
+	err := c.cc.Invoke(ctx, TemperateService_ListDepartmentGrants_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) SetDepartmentGrant(ctx context.Context, in *SetDepartmentGrantRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, TemperateService_SetDepartmentGrant_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *temperateServiceClient) DeleteDepartmentGrant(ctx context.Context, in *DeleteDepartmentGrantRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, TemperateService_DeleteDepartmentGrant_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *temperateServiceClient) CreateOrganizationUnit(ctx context.Context, in *CreateOrganizationUnitRequest, opts ...grpc.CallOption) (*OrganizationUnit, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OrganizationUnit)
@@ -802,6 +838,9 @@ type TemperateServiceServer interface {
 	UpdateSSOProvider(context.Context, *UpdateSSOProviderRequest) (*SSOProvider, error)
 	TestSSOProvider(context.Context, *TestSSOProviderRequest) (*TestSSOProviderReply, error)
 	DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error)
+	ListDepartmentGrants(context.Context, *ListDepartmentGrantsRequest) (*ListDepartmentGrantsReply, error)
+	SetDepartmentGrant(context.Context, *SetDepartmentGrantRequest) (*emptypb.Empty, error)
+	DeleteDepartmentGrant(context.Context, *DeleteDepartmentGrantRequest) (*emptypb.Empty, error)
 	CreateOrganizationUnit(context.Context, *CreateOrganizationUnitRequest) (*OrganizationUnit, error)
 	ListOrganizationUnits(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationUnitsReply, error)
 	ListOrganizationTree(context.Context, *ListOrganizationUnitsRequest) (*ListOrganizationTreeReply, error)
@@ -946,6 +985,15 @@ func (UnimplementedTemperateServiceServer) TestSSOProvider(context.Context, *Tes
 }
 func (UnimplementedTemperateServiceServer) DeleteSSOProvider(context.Context, *DeleteSSOProviderRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteSSOProvider not implemented")
+}
+func (UnimplementedTemperateServiceServer) ListDepartmentGrants(context.Context, *ListDepartmentGrantsRequest) (*ListDepartmentGrantsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDepartmentGrants not implemented")
+}
+func (UnimplementedTemperateServiceServer) SetDepartmentGrant(context.Context, *SetDepartmentGrantRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetDepartmentGrant not implemented")
+}
+func (UnimplementedTemperateServiceServer) DeleteDepartmentGrant(context.Context, *DeleteDepartmentGrantRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteDepartmentGrant not implemented")
 }
 func (UnimplementedTemperateServiceServer) CreateOrganizationUnit(context.Context, *CreateOrganizationUnitRequest) (*OrganizationUnit, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateOrganizationUnit not implemented")
@@ -1703,6 +1751,60 @@ func _TemperateService_DeleteSSOProvider_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _TemperateService_ListDepartmentGrants_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDepartmentGrantsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).ListDepartmentGrants(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_ListDepartmentGrants_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).ListDepartmentGrants(ctx, req.(*ListDepartmentGrantsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_SetDepartmentGrant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetDepartmentGrantRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).SetDepartmentGrant(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_SetDepartmentGrant_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).SetDepartmentGrant(ctx, req.(*SetDepartmentGrantRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _TemperateService_DeleteDepartmentGrant_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteDepartmentGrantRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TemperateServiceServer).DeleteDepartmentGrant(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: TemperateService_DeleteDepartmentGrant_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TemperateServiceServer).DeleteDepartmentGrant(ctx, req.(*DeleteDepartmentGrantRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _TemperateService_CreateOrganizationUnit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateOrganizationUnitRequest)
 	if err := dec(in); err != nil {
@@ -2271,6 +2373,18 @@ var TemperateService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteSSOProvider",
 			Handler:    _TemperateService_DeleteSSOProvider_Handler,
+		},
+		{
+			MethodName: "ListDepartmentGrants",
+			Handler:    _TemperateService_ListDepartmentGrants_Handler,
+		},
+		{
+			MethodName: "SetDepartmentGrant",
+			Handler:    _TemperateService_SetDepartmentGrant_Handler,
+		},
+		{
+			MethodName: "DeleteDepartmentGrant",
+			Handler:    _TemperateService_DeleteDepartmentGrant_Handler,
 		},
 		{
 			MethodName: "CreateOrganizationUnit",

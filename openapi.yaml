@@ -360,6 +360,69 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.OrganizationUnit'
+    /v1/organizations/{organizationUnitId}/role-grants:
+        get:
+            tags:
+                - TemperateService
+            operationId: TemperateService_ListDepartmentGrants
+            parameters:
+                - name: organizationUnitId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/temperate.v1.ListDepartmentGrantsReply'
+    /v1/organizations/{organizationUnitId}/role-grants/{roleId}:
+        put:
+            tags:
+                - TemperateService
+            operationId: TemperateService_SetDepartmentGrant
+            parameters:
+                - name: organizationUnitId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: roleId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/temperate.v1.SetDepartmentGrantRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        delete:
+            tags:
+                - TemperateService
+            operationId: TemperateService_DeleteDepartmentGrant
+            parameters:
+                - name: organizationUnitId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: roleId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /v1/permissions:
         get:
             tags:
@@ -1376,6 +1439,15 @@ components:
                     type: string
                 managerUserId:
                     type: string
+        temperate.v1.DepartmentGrant:
+            type: object
+            properties:
+                roleId:
+                    type: string
+                roleName:
+                    type: string
+                includeDescendants:
+                    type: boolean
         temperate.v1.Disable2FARequest:
             required:
                 - totpCode
@@ -1427,6 +1499,13 @@ components:
                 total:
                     type: integer
                     format: int32
+        temperate.v1.ListDepartmentGrantsReply:
+            type: object
+            properties:
+                grants:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/temperate.v1.DepartmentGrant'
         temperate.v1.ListOrganizationTreeReply:
             type: object
             properties:
@@ -1746,6 +1825,15 @@ components:
                     $ref: '#/components/schemas/temperate.v1.ServiceAccount'
                 token:
                     type: string
+        temperate.v1.SetDepartmentGrantRequest:
+            type: object
+            properties:
+                organizationUnitId:
+                    type: string
+                roleId:
+                    type: string
+                includeDescendants:
+                    type: boolean
         temperate.v1.SetRoleInheritancesRequest:
             required:
                 - roleId
@@ -1799,6 +1887,8 @@ components:
                 defaultThemeConfig:
                     type: string
                 localAuthEnabled:
+                    type: boolean
+                organizationExternalManaged:
                     type: boolean
         temperate.v1.TestSSOProviderReply:
             type: object
@@ -1938,6 +2028,9 @@ components:
                 localAuthEnabled:
                     type: boolean
                     description: Omitted keeps the current value.
+                organizationExternalManaged:
+                    type: boolean
+                    description: Omitted keeps the current value.
         temperate.v1.UpdateUserRequest:
             required:
                 - id
@@ -2012,6 +2105,12 @@ components:
                     $ref: '#/components/schemas/temperate.v1.User'
                 effectiveLeaderUserId:
                     type: string
+                departmentOperations:
+                    type: array
+                    items:
+                        type: string
+                organizationExternalManaged:
+                    type: boolean
         temperate.v1.UserRoleScope:
             type: object
             properties:

@@ -260,6 +260,21 @@ service TemperateService {
 
     // ── Organization structure ───────────────────────────────────────────────
 
+    rpc ListDepartmentGrants(ListDepartmentGrantsRequest) returns (ListDepartmentGrantsReply) {
+        option (google.api.http) = { get: "/v1/organizations/{organization_unit_id}/role-grants" };
+    }
+
+    rpc SetDepartmentGrant(SetDepartmentGrantRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            put: "/v1/organizations/{organization_unit_id}/role-grants/{role_id}"
+            body: "*"
+        };
+    }
+
+    rpc DeleteDepartmentGrant(DeleteDepartmentGrantRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = { delete: "/v1/organizations/{organization_unit_id}/role-grants/{role_id}" };
+    }
+
     rpc CreateOrganizationUnit(CreateOrganizationUnitRequest) returns (OrganizationUnit) {
         option (google.api.http) = {
             post: "/v1/organizations"
@@ -483,6 +498,8 @@ message User {
     User manager_user = 20;
     User effective_leader_user = 21;
     int64 effective_leader_user_id = 22;
+    repeated string department_operations = 25;
+    bool organization_external_managed = 26;
 }
 
 message Role {
@@ -760,6 +777,31 @@ message DeleteSSOProviderRequest {
 
 // ── Organization structure messages ─────────────────────────────────────────
 
+message DepartmentGrant {
+    int64 role_id = 1;
+    string role_name = 2;
+    bool include_descendants = 3;
+}
+
+message ListDepartmentGrantsRequest {
+    int64 organization_unit_id = 1;
+}
+
+message ListDepartmentGrantsReply {
+    repeated DepartmentGrant grants = 1;
+}
+
+message SetDepartmentGrantRequest {
+    int64 organization_unit_id = 1;
+    int64 role_id = 2;
+    bool include_descendants = 3;
+}
+
+message DeleteDepartmentGrantRequest {
+    int64 organization_unit_id = 1;
+    int64 role_id = 2;
+}
+
 message OrganizationUnit {
     int64 id = 1;
     int64 parent_id = 2;
@@ -909,6 +951,7 @@ message SystemSettingsReply {
     string default_theme_mode = 8;
     string default_theme_config = 9;
     bool local_auth_enabled = 10;
+    bool organization_external_managed = 11;
 }
 
 message UpdateSystemSettingsRequest {
@@ -923,6 +966,8 @@ message UpdateSystemSettingsRequest {
     string default_theme_config = 9;
     // Omitted keeps the current value.
     optional bool local_auth_enabled = 10;
+    // Omitted keeps the current value.
+    optional bool organization_external_managed = 11;
 }
 
 // ── Service account messages ──────────────────────────────────────────────────

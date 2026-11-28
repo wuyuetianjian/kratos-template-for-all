@@ -14,6 +14,8 @@ type Tx struct {
 	config
 	// AuditLog is the client for interacting with the AuditLog builders.
 	AuditLog *AuditLogClient
+	// DepartmentGrant is the client for interacting with the DepartmentGrant builders.
+	DepartmentGrant *DepartmentGrantClient
 	// Module is the client for interacting with the Module builders.
 	Module *ModuleClient
 	// OrganizationUnit is the client for interacting with the OrganizationUnit builders.
@@ -166,6 +168,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.AuditLog = NewAuditLogClient(tx.config)
+	tx.DepartmentGrant = NewDepartmentGrantClient(tx.config)
 	tx.Module = NewModuleClient(tx.config)
 	tx.OrganizationUnit = NewOrganizationUnitClient(tx.config)
 	tx.Permission = NewPermissionClient(tx.config)
