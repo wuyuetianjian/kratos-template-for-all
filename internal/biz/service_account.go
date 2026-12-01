@@ -4,8 +4,8 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
-	"encoding/binary"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/hex"
 	"time"
 
@@ -198,6 +198,7 @@ func (uc *UseCase) AuthorizeServiceAccount(ctx context.Context, token, operation
 		UserID:           svc.ID,
 		Username:         "svc:" + svc.Name,
 		IsServiceAccount: true,
+		CredentialHash:   hash,
 		Permissions:      permissions,
 		Roles:            roles,
 	}, nil

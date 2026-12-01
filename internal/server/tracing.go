@@ -2,8 +2,9 @@ package server
 
 import (
 	"context"
-	"log/slog"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
+	"log/slog"
+	"strings"
 	"time"
 
 	"go.opentelemetry.io/otel"
@@ -34,11 +35,13 @@ func NewTracing(data *conf.Data, logger *slog.Logger) (*Tracing, func(), error) 
 		endpoint = defaultTracingEndpoint
 	}
 
-	exporter, err := otlptracehttp.New(
-		context.Background(),
-		otlptracehttp.WithEndpoint(endpoint),
-		otlptracehttp.WithInsecure(),
-	)
+	var exporterOpts []otlptracehttp.Option
+	if strings.HasPrefix(endpoint, "https://") || strings.HasPrefix(endpoint, "http://") {
+		exporterOpts = append(exporterOpts, otlptracehttp.WithEndpointURL(endpoint))
+	} else {
+		exporterOpts = append(exporterOpts, otlptracehttp.WithEndpoint(endpoint), otlptracehttp.WithInsecure())
+	}
+	exporter, err := otlptracehttp.New(context.Background(), exporterOpts...)
 	if err != nil {
 		return nil, nil, err
 	}

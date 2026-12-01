@@ -1,0 +1,25 @@
+syntax = "proto3";
+package agent.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+service AIRuntimeSettingsService {
+  rpc GetAIRuntimeSettings(google.protobuf.Empty) returns (AIRuntimeSettings) {
+    option (google.api.http) = {get:"/v1/ai/settings"};
+  }
+  rpc UpdateAIRuntimeSettings(UpdateAIRuntimeSettingsRequest) returns (AIRuntimeSettings) {
+    option (google.api.http) = {put:"/v1/ai/settings" body:"*"};
+  }
+}
+message AIRuntimeSettings {
+  google.protobuf.Struct settings = 1;
+  repeated string configured_credentials = 2;
+  bool restart_required = 3;
+}
+message UpdateAIRuntimeSettingsRequest {
+  google.protobuf.Struct settings = 1;
+  map<string,string> credentials = 2;
+  bool validate_only = 3;
+}

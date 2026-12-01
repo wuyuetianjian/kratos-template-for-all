@@ -14,6 +14,116 @@ testing. Replace it with your own domain model when creating a real project.
 
 - Frontend: https://github.com/wuyuetianjian/front_vite_ant_temperate.git
 
+## AI Agent foundation / AI Agent 基础工程
+
+All Agents and their models share the user’s daily token allowance. Set the default in AI Settings or override it in User Management. [Agent runtime settings](docs/temperate-agent-p07.md)
+
+每个账号的所有 Agent 和所用模型共用每日 Token 总额度。可在 AI 设置调整默认额度，在用户管理单独设置个人额度。[Agent 运行配置](docs/temperate-agent-p07.md)
+
+Run `./scripts/stop-backend.sh --list` from the backend repository to list local Temperate listeners. Run it without arguments to force-stop them. [Local shutdown](docs/stop-local-backend.md)
+
+在后端仓库运行 `./scripts/stop-backend.sh --list` 查看本地后端进程，去掉 `--list` 即可强制关闭。[本地关闭说明](docs/stop-local-backend.md)
+
+English — Wire initializes the four AI centers. The AI switch defaults to off. Open **Admin → AI Settings** to save the current runtime configuration for P01–P08 to the database. Validated settings take effect immediately on the instance that saved them. Other replicas pick them up on the configured refresh interval.
+
+中文 — 四个 AI 中心由 Wire 初始化，AI 总开关默认关闭。P01–P08 的运行配置统一在**管理后台 → AI 设置**保存到数据库，校验通过后在处理保存的实例即时生效，其他副本按配置的间隔刷新。
+
+See the P01 interfaces and configuration. [P01 基础工程](docs/temperate-agent-p01.md) · [AI 配置热加载](docs/temperate-agent-ai-reload.md)
+
+## Model Center / 模型中心
+
+A local Ollama endpoint can use a literal loopback IP and explicit port with an isolated HTTP allowlist entry and a single-host CIDR. [Model Center setup](docs/temperate-agent-p02.md)
+
+本机 Ollama 支持回环地址。模型白名单需选择隔离区、允许 HTTP，并填写显式端口和单地址 CIDR。[模型中心配置](docs/temperate-agent-p02.md)
+
+English — Model Center manages LLM, Embedding and Rerank configurations, encrypted credentials, approvals, per-type defaults, and capability checks. Apply the Ent schema and configure the endpoint allowlist and credential key ring before enabling it.
+
+中文 — 模型中心管理大语言模型、向量嵌入与重排模型的配置、加密凭据、审批、分类默认项和能力检测。启用前应用 Ent 表结构，并配置出站端点与凭据密钥环。
+
+HTTP model capability checks use the external settings timeout configured in `server.http.external_settings_timeout`.
+
+HTTP 模型能力检测使用 `server.http.external_settings_timeout` 配置的外部连接验证时限。
+
+For VS Code debugging, load a local credential key from the ignored `.env` file before saving provider secrets.
+
+本地用 VS Code 调试时，先从 Git 忽略的 `.env` 文件加载凭据加密密钥，再保存外部服务的密钥。
+
+[P02 接口与部署配置](docs/temperate-agent-p02.md)
+
+## Agent chat / Agent 对话
+
+English — Agent chat provides authenticated streaming, owned conversation history, model selection, cancellation and provider-reported token usage. Apply the conversation schema and enable `ai.enabled` and `ai.chat.enabled` after approving an LLM for internal data.
+
+中文 — Agent 对话支持鉴权流式响应、本人会话历史、模型切换、停止生成和模型上报的 Token 用量。应用会话表结构并批准可处理内部数据的 LLM 后，启用 `ai.enabled` 和 `ai.chat.enabled`。
+
+[P03 接口与部署配置](docs/temperate-agent-p03.md)
+
+## Authorization Center / 权限中心
+
+English — Authorization Center provides source policy management, verified external identity bindings, dataset and resource ACLs, live source decisions, and one-time tool authorization. Apply the Ent schema before enabling `ai.authorization.enabled`.
+
+中文 — 权限中心提供来源策略管理、外部身份审核、数据集与资源 ACL、源端实时判定和一次性工具授权。应用 Ent 表结构后可启用 `ai.authorization.enabled`。
+
+[P04 配置示例、角色授权与 Provider 协议](docs/temperate-agent-p04.md#服务配置)
+
+## Knowledge Gateway / 知识入库
+
+English — Apply the Ent schema before starting the service. Enable Authorization and Knowledge Ingestion in AI Settings, configure the private MinIO bucket and register source policies. The API accepts inline text and Markdown and reports when content is ready for indexing.
+
+中文 — 启动前应用 Ent 表结构。在「AI 设置」启用权限中心和知识入库，配置私有 MinIO 桶及来源策略。入库 API 接收内联文本和 Markdown，任务处理完成后进入待索引状态。
+
+[P05 部署、配置校验和入库接口](docs/temperate-agent-p05.md)
+
+## Knowledge Retrieval / 知识检索
+
+English — P06 indexes authorized text and Markdown in Qdrant and provides dense, keyword, and hybrid retrieval over internal gRPC. Manage the vector connection, model profile, and index rebuilds in AI Settings.
+
+中文 — P06 将授权后的文本和 Markdown 写入 Qdrant，并通过内部 gRPC 提供稠密、关键词和混合检索。在「AI 设置」配置向量库和模型 Profile，并管理索引重建。
+
+[P06 部署与检索接口](docs/temperate-agent-p06.md)
+
+## Agent Runtime / Agent 运行
+
+English — Configure Agents, bind approved models, datasets and tools, and run authorized knowledge retrieval or approval-gated MCP tools. Configure Agent limits and encrypted MCP credentials in AI Settings.
+
+中文 — 在后台管理 Agent、已批准模型、数据集和工具绑定。Agent 可执行授权知识检索和需审批的 MCP 工具，运行限额和 MCP 凭据由「AI 设置」维护。
+
+[P07 配置、权限和接口](docs/temperate-agent-p07.md)
+
+## Built-in web search / 内置网页搜索
+
+When the model rewrites a search query, the approval uses the current user message if it fits the query limits. The approved text is the text sent to the search service.
+
+模型改写搜索词时，若本轮用户原文符合搜索长度限制，审批卡片会显示原文。批准后发送的就是这段文本。
+
+English — Configure Brave Web Search under **AI Settings → Web search** and bind the configured source and dataset and the built-in `web_search` tool to the Agent. Configuration verification checks that the target is an enabled dataset in an enabled local source. The user reviews the outbound query before it runs. Disable web search before clearing its API key.
+
+中文 — 在「AI 设置 → 网页搜索」验证并保存 Brave 搜索配置，再给 Agent 绑定同一来源和数据集，并为 `web_search` 授权。验证配置会检查目标是否为已启用的本地来源及数据集。用户审批后发送本轮消息中的搜索词，回答可显示网页引用。关闭网页搜索后可以清除密钥。[配置说明](docs/temperate-agent-web-search.md)
+
+## External Sources / 外部来源
+
+English — Configure Generic REST and Confluence Cloud connectors in AI Settings. Connectors use separate content and ACL accounts, durable incremental cursors, authenticated webhooks, and live permission checks.
+
+中文 — 在「AI 设置」配置通用 REST 和 Confluence Cloud。外部来源使用独立的内容与 ACL 同步账号、持久化增量游标、签名 Webhook 和实时权限复核。
+
+[P08 接入、配置与验收说明](docs/temperate-agent-p08.md)
+
+## AI Administration / AI 管理
+
+English — P09 provides an AI workspace, Agent and source management, dataset inventory, local file ACL editing, and personal token usage. Inventory requires a dataset-level `manage_knowledge` grant and the corresponding platform permissions. Audit events use the platform audit permission.
+
+中文 — P09 提供 AI 工作台、Agent 与来源管理、数据集库存、本地文件 ACL 编辑及个人 Token 统计。读取库存需同时具有平台权限和数据集的 `manage_knowledge` 授权。审计沿用平台审计权限。
+
+[P09 权限和接口](docs/temperate-agent-p09.md)
+
+## Production deployment and recovery / 生产部署与恢复
+
+English — P10 includes an isolated Compose deployment, Prometheus and OpenTelemetry configuration, and a recovery mode that disables active AI features while preserving saved settings. External integration and model settings are verified by the backend before persistence.
+
+中文 — P10 提供私网 Compose、Prometheus 与 OpenTelemetry 配置，以及保留数据库设置并关闭 AI 功能的恢复模式。外部系统和模型连接在保存前由后端验证。
+
+[部署、回滚、备份恢复与验收手册](docs/temperate-agent-p10.md)
+
 ## Create a New Project
 
 1. Copy or generate a repository from this template.
@@ -757,7 +867,7 @@ without a restart.
 
 ```bash
 docker build -t <your-image-name> .
-docker run --rm -p 8000:8000 -p 9000:9000 \
-  -v </path/to/your/configs>:/data/conf \
+docker run --rm -p 127.0.0.1:8000:8000 \
+  -v /path/to/config.yaml:/data/conf/config.yaml:ro \
   <your-image-name>
 ```

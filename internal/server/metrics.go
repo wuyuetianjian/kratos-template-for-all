@@ -1,9 +1,10 @@
 package server
 
 import (
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
+	"go.opentelemetry.io/otel"
 	"log/slog"
 	"net/http"
-	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 
 	kratosmetrics "github.com/go-kratos/kratos/contrib/otel/v3/metrics"
 	"github.com/go-kratos/kratos/v3/middleware"
@@ -36,6 +37,12 @@ func NewMetrics(data *conf.Data, logger *slog.Logger) *Metrics {
 
 	provider := sdkmetric.NewMeterProvider(
 		sdkmetric.WithReader(exporter),
+		sdkmetric.WithView(sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "temperate_ai_*", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{
+				Boundaries: []float64{0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30, 60, 120},
+			}},
+		)),
 		sdkmetric.WithView(kratosmetrics.DefaultSecondsHistogramView(kratosmetrics.DefaultServerSecondsHistogramName)),
 	)
 	meter := provider.Meter("temperate")
@@ -54,6 +61,7 @@ func NewMetrics(data *conf.Data, logger *slog.Logger) *Metrics {
 		return &Metrics{}
 	}
 
+	otel.SetMeterProvider(provider)
 	path := api.GetMetricsPath()
 	if path == "" {
 		path = defaultMetricsPath

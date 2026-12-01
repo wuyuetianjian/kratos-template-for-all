@@ -500,6 +500,7 @@ message User {
     int64 effective_leader_user_id = 22;
     repeated string department_operations = 25;
     bool organization_external_managed = 26;
+    uint32 daily_ai_token_budget = 27;
 }
 
 message Role {
@@ -558,6 +559,8 @@ message UpdateUserRequest {
     repeated int64 role_ids = 4;
     int64 organization_unit_id = 5;
     int64 manager_user_id = 6;
+    // Unset preserves the override. Zero restores the global default.
+    optional uint32 daily_ai_token_budget = 7;
 }
 
 message UpdateCurrentUserThemeRequest {

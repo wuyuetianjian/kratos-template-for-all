@@ -1,16 +1,16 @@
 package server
 
 import (
-	"log/slog"
+	aiv1 "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1"
+	knowledgev1 "github.com/wuyuetianjian/kratos-template-for-all/api/knowledge/v1"
 	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/service"
+	"log/slog"
 
-	oteltracing "github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/middleware/ratelimit"
-	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/transport/grpc"
 )
 
@@ -21,15 +21,20 @@ func NewGRPCServer(
 	metrics *Metrics,
 	tracing *Tracing,
 	auth *biz.UseCase,
-	service *service.IncidentService,
+	incident *service.IncidentService,
+	models *service.ModelService,
+	conversations *service.ConversationService,
+	agents *service.AgentRegistryService,
+	authorization *service.AuthorizationService,
+	knowledge *service.KnowledgeService,
+	indexes *service.KnowledgeIndexService,
+	retrieval *service.KnowledgeRetrievalService,
+	aiSettings *service.AIRuntimeSettingsService,
+	live *service.LiveAI,
+	connectors *service.ConnectorService,
 	logger *slog.Logger,
 ) *grpc.Server {
-	middlewares := []middleware.Middleware{
-		recovery.Recovery(),
-	}
-	if tracing.Enabled() {
-		middlewares = append(middlewares, oteltracing.Server())
-	}
+	middlewares := []middleware.Middleware{requestTelemetry(logger, tracing.Enabled())}
 	if metrics.Enabled() {
 		middlewares = append(middlewares, metrics.Middleware())
 	}
@@ -40,6 +45,7 @@ func NewGRPCServer(
 	if api.GetAuth() {
 		middlewares = append(middlewares, selectedAuthMiddleware(api.GetSigningMethod(), api.GetJwtKey(), auth, auth, auth))
 	}
+	middlewares = append(middlewares, live.Middleware())
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(middlewares...),
 	}
@@ -53,6 +59,15 @@ func NewGRPCServer(
 		opts = append(opts, grpc.Timeout(c.Grpc.Timeout.AsDuration()))
 	}
 	srv := grpc.NewServer(opts...)
-	v1.RegisterTemperateServiceServer(srv, service)
+	v1.RegisterTemperateServiceServer(srv, incident)
+	aiv1.RegisterModelCenterServiceServer(srv, models)
+	aiv1.RegisterAgentConversationServiceServer(srv, conversations)
+	aiv1.RegisterAgentRegistryServiceServer(srv, agents)
+	aiv1.RegisterAuthorizationServiceServer(srv, authorization)
+	knowledgev1.RegisterKnowledgeGatewayServiceServer(srv, knowledge)
+	knowledgev1.RegisterKnowledgeIndexServiceServer(srv, indexes)
+	knowledgev1.RegisterKnowledgeRetrievalServiceServer(srv, retrieval)
+	aiv1.RegisterAIRuntimeSettingsServiceServer(srv, aiSettings)
+	aiv1.RegisterConnectorServiceServer(srv, connectors)
 	return srv
 }

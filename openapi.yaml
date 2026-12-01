@@ -3,7 +3,7 @@
 
 openapi: 3.0.3
 info:
-    title: TemperateService API
+    title: ""
     version: 0.0.1
 paths:
     /health:
@@ -18,6 +18,846 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.GetMessageResponse'
+    /v1/ai/agents:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_ListAgents
+            parameters:
+                - name: afterId
+                  in: query
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListAgentsReply'
+        post:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_CreateAgent
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.SaveAgentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.AgentProfile'
+    /v1/ai/agents/tools/registered:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_ListRegisteredTools
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListToolsReply'
+    /v1/ai/agents/{id}:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_GetAgent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.AgentProfile'
+        delete:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_DeleteAgent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: revision
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        patch:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_UpdateAgent
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.SaveAgentRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.AgentProfile'
+    /v1/ai/authorization/batch-check:
+        post:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_BatchCheckPermissions
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.BatchCheckPermissionsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.BatchCheckPermissionsReply'
+    /v1/ai/authorization/check:
+        post:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_CheckPermission
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.CheckPermissionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.PermissionDecision'
+    /v1/ai/authorization/dataset-scope:
+        post:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_GetDatasetScope
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.GetDatasetScopeRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.GetDatasetScopeReply'
+    /v1/ai/authorization/sources:
+        get:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_ListSourcePolicies
+            parameters:
+                - name: afterId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListSourcePoliciesReply'
+    /v1/ai/authorization/sources/{sourceId}:
+        get:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_GetSourcePolicy
+            parameters:
+                - name: sourceId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.SourcePolicy'
+        put:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_PutSourcePolicy
+            parameters:
+                - name: sourceId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.PutSourcePolicyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.SourcePolicy'
+    /v1/ai/authorization/sources/{sourceId}/identities/{userId}:
+        get:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_GetIdentity
+            parameters:
+                - name: sourceId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.IdentityReview'
+        put:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_SubmitIdentity
+            parameters:
+                - name: sourceId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.SubmitIdentityRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.IdentityStatus'
+    /v1/ai/authorization/sources/{sourceId}/identities/{userId}/review:
+        post:
+            tags:
+                - AuthorizationService
+            operationId: AuthorizationService_ReviewIdentity
+            parameters:
+                - name: sourceId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.ReviewIdentityRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.IdentityStatus'
+    /v1/ai/chat/agents:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_ListAvailableAgents
+            parameters:
+                - name: afterId
+                  in: query
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListAgentsReply'
+    /v1/ai/chat/models:
+        get:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_ListChatModels
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListChatModelsReply'
+    /v1/ai/chat/status:
+        get:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_GetChatStatus
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ChatStatus'
+    /v1/ai/connectors:
+        get:
+            tags:
+                - ConnectorService
+            operationId: ConnectorService_ListConnectors
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListConnectorsReply'
+    /v1/ai/connectors/{id}/sync:
+        post:
+            tags:
+                - ConnectorService
+            operationId: ConnectorService_TriggerConnectorSync
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.TriggerConnectorSyncRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/ai/conversations:
+        get:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_ListConversations
+            parameters:
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: afterId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListConversationsReply'
+        post:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_CreateConversation
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.CreateConversationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Conversation'
+    /v1/ai/conversations/{id}:
+        get:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_GetConversation
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Conversation'
+        delete:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_DeleteConversation
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /v1/ai/conversations/{id}/messages:
+        get:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_ListMessages
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+                - name: beforeSequence
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListMessagesReply'
+    /v1/ai/models:
+        get:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_ListModels
+            parameters:
+                - name: kind
+                  in: query
+                  schema:
+                    type: string
+                - name: afterId
+                  in: query
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: uint32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListModelsReply'
+        post:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_CreateModel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.CreateModelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Model'
+    /v1/ai/models/{id}:
+        get:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_GetModel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Model'
+        delete:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_DeleteModel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: version
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+        patch:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_UpdateModel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.UpdateModelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Model'
+    /v1/ai/models/{id}/approval:
+        post:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_SetModelApproval
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.SetModelApprovalRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Model'
+    /v1/ai/models/{id}/check:
+        post:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_CheckModel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.CheckModelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.CheckModelReply'
+    /v1/ai/models/{id}/default:
+        post:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_SetDefaultModel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.SetDefaultModelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Model'
+    /v1/ai/models/{id}/rotate-key:
+        post:
+            tags:
+                - ModelCenterService
+            operationId: ModelCenterService_RotateModelKey
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.RotateModelKeyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.Model'
+    /v1/ai/runs/{id}:
+        get:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_GetRun
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ConversationRun'
+    /v1/ai/runs/{id}/approval:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_GetRunApproval
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.RunApproval'
+    /v1/ai/runs/{id}/approve:
+        post:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_ApproveRun
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.ApproveRunRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.RunApproval'
+    /v1/ai/runs/{id}/cancel:
+        post:
+            tags:
+                - AgentConversationService
+            operationId: AgentConversationService_CancelRun
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.CancelRunRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ConversationRun'
+    /v1/ai/runs/{id}/tools:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_ListToolExecutions
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListToolExecutionsReply'
+    /v1/ai/settings:
+        get:
+            tags:
+                - AIRuntimeSettingsService
+            operationId: AIRuntimeSettingsService_GetAIRuntimeSettings
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.AIRuntimeSettings'
+        put:
+            tags:
+                - AIRuntimeSettingsService
+            operationId: AIRuntimeSettingsService_UpdateAIRuntimeSettings
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.UpdateAIRuntimeSettingsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.AIRuntimeSettings'
+    /v1/ai/tools:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_ListTools
+            parameters:
+                - name: agentId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.ListToolsReply'
+    /v1/ai/usage:
+        get:
+            tags:
+                - AgentRegistryService
+            operationId: AgentRegistryService_GetAgentUsage
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.AgentUsage'
     /v1/audit-logs:
         get:
             tags:
@@ -218,6 +1058,471 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/temperate.v1.LoginReply'
+    /v1/knowledge/console/acl:
+        put:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_UpdateFileACL
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.FileACLRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.FileSummary'
+    /v1/knowledge/console/inventory:
+        get:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_ListInventory
+            parameters:
+                - name: systemId
+                  in: query
+                  schema:
+                    type: string
+                - name: datasetId
+                  in: query
+                  schema:
+                    type: string
+                - name: section
+                  in: query
+                  schema:
+                    type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.InventoryReply'
+    /v1/knowledge/datasets/{datasetId}/reindex:
+        post:
+            tags:
+                - KnowledgeIndexService
+            operationId: KnowledgeIndexService_Reindex
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.IndexRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.IndexStatus'
+    /v1/knowledge/groups/sync:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_SyncGroups
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.DirectoryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.DirectoryResult'
+    /v1/knowledge/identities/sync:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_SyncIdentities
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.DirectoryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.DirectoryResult'
+    /v1/knowledge/indexes:
+        get:
+            tags:
+                - KnowledgeIndexService
+            operationId: KnowledgeIndexService_ListIndexes
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.ListIndexesReply'
+    /v1/knowledge/indexes/{sourceId}/{datasetId}/status:
+        get:
+            tags:
+                - KnowledgeIndexService
+            operationId: KnowledgeIndexService_GetIndexStatus
+            parameters:
+                - name: sourceId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: rollback
+                  in: query
+                  schema:
+                    type: boolean
+                - name: cancel
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.IndexStatus'
+    /v1/knowledge/ingestions:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_Ingest
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.MutationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.IngestReply'
+    /v1/knowledge/ingestions/batch:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_BatchIngest
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.BatchRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.BatchReply'
+    /v1/knowledge/permissions/batch-check:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_BatchCheckPermissions
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.BatchCheckPermissionsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.BatchCheckPermissionsReply'
+    /v1/knowledge/permissions/check:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_CheckPermission
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/agent.v1.CheckPermissionRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/agent.v1.PermissionDecision'
+    /v1/knowledge/resources/acl:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_ReplaceACL
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.MutationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.Task'
+    /v1/knowledge/resources/acl/batch:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_BatchReplaceACL
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.BatchRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.BatchReply'
+    /v1/knowledge/resources/delete:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_DeleteResource
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.MutationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.Task'
+    /v1/knowledge/resources/move:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_Move
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.MutationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.Task'
+    /v1/knowledge/resources/revoke:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_Revoke
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.MutationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.Task'
+    /v1/knowledge/sync/checkpoint:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_CheckpointSync
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.SyncRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.SyncState'
+    /v1/knowledge/sync/complete:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_CompleteSync
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.SyncRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.SyncState'
+    /v1/knowledge/sync/start:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_StartSync
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.SyncRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.SyncState'
+    /v1/knowledge/sync/status:
+        get:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_GetSync
+            parameters:
+                - name: id
+                  in: query
+                  schema:
+                    type: string
+                - name: systemId
+                  in: query
+                  schema:
+                    type: string
+                - name: datasetId
+                  in: query
+                  schema:
+                    type: string
+                - name: mode
+                  in: query
+                  schema:
+                    type: string
+                - name: watermark
+                  in: query
+                  schema:
+                    type: string
+                - name: expectedCount
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+                - name: taskIds
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: finalPage
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.SyncState'
+    /v1/knowledge/tasks/{id}:
+        get:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_GetTask
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.Task'
+    /v1/knowledge/tasks/{id}/retry:
+        post:
+            tags:
+                - KnowledgeGatewayService
+            operationId: KnowledgeGatewayService_RetryTask
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/knowledge.v1.TaskRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/knowledge.v1.Task'
     /v1/organizations:
         get:
             tags:
@@ -1258,6 +2563,1222 @@ paths:
                                 $ref: '#/components/schemas/temperate.v1.User'
 components:
     schemas:
+        agent.v1.ACLRule:
+            type: object
+            properties:
+                subjectType:
+                    type: string
+                subjectId:
+                    type: string
+                action:
+                    type: string
+                effect:
+                    type: string
+                inherit:
+                    type: boolean
+        agent.v1.AIRuntimeSettings:
+            type: object
+            properties:
+                settings:
+                    type: object
+                configuredCredentials:
+                    type: array
+                    items:
+                        type: string
+                restartRequired:
+                    type: boolean
+        agent.v1.AgentProfile:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                systemPrompt:
+                    type: string
+                modelId:
+                    type: string
+                enabled:
+                    type: boolean
+                maxSteps:
+                    type: integer
+                    format: uint32
+                datasets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.DatasetBinding'
+                tools:
+                    type: array
+                    items:
+                        type: string
+        agent.v1.AgentToolScope:
+            type: object
+            properties:
+                agentId:
+                    type: string
+                tool:
+                    type: string
+                datasetId:
+                    type: string
+                actions:
+                    type: array
+                    items:
+                        type: string
+        agent.v1.AgentUsage:
+            type: object
+            properties:
+                day:
+                    type: string
+                reservedTokens:
+                    type: string
+                dailyLimit:
+                    type: string
+                activeRuns:
+                    type: integer
+                    format: int32
+                concurrencyLimit:
+                    type: integer
+                    format: int32
+                reportedInputTokens:
+                    type: string
+                reportedOutputTokens:
+                    type: string
+                reportedTotalTokens:
+                    type: string
+                runsReportingUsage:
+                    type: string
+                finishedRuns:
+                    type: string
+        agent.v1.ApproveRunRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                approvalId:
+                    type: string
+                digest:
+                    type: string
+                approve:
+                    type: boolean
+        agent.v1.BatchCheckPermissionsReply:
+            type: object
+            properties:
+                decisions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.PermissionDecision'
+        agent.v1.BatchCheckPermissionsRequest:
+            type: object
+            properties:
+                targets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.PermissionTarget'
+        agent.v1.CancelRunRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        agent.v1.ChatModelOption:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                isDefault:
+                    type: boolean
+        agent.v1.ChatStatus:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                messageMaxBytes:
+                    type: integer
+                    format: uint32
+        agent.v1.CheckModelReply:
+            type: object
+            properties:
+                capability:
+                    type: string
+                supported:
+                    type: boolean
+                dimensions:
+                    type: integer
+                    format: uint32
+        agent.v1.CheckModelRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                capability:
+                    type: string
+        agent.v1.CheckPermissionRequest:
+            type: object
+            properties:
+                target:
+                    $ref: '#/components/schemas/agent.v1.PermissionTarget'
+        agent.v1.ConnectorCapabilities:
+            type: object
+            properties:
+                incremental:
+                    type: boolean
+                liveAuthorization:
+                    type: boolean
+                userDelegation:
+                    type: boolean
+                nativeContent:
+                    type: boolean
+        agent.v1.ConnectorStatus:
+            type: object
+            properties:
+                id:
+                    type: string
+                kind:
+                    type: string
+                sourceId:
+                    type: string
+                datasetId:
+                    type: string
+                sequence:
+                    type: string
+                lastSuccessAt:
+                    type: string
+                    format: date-time
+                nextPollAt:
+                    type: string
+                    format: date-time
+                syncing:
+                    type: boolean
+                errorCode:
+                    type: string
+                capabilities:
+                    $ref: '#/components/schemas/agent.v1.ConnectorCapabilities'
+        agent.v1.Conversation:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                modelId:
+                    type: string
+                activeRunId:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+                agentId:
+                    type: string
+        agent.v1.ConversationMessage:
+            type: object
+            properties:
+                id:
+                    type: string
+                runId:
+                    type: string
+                sequence:
+                    type: integer
+                    format: int32
+                role:
+                    type: string
+                content:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                citations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.SourceCitation'
+        agent.v1.ConversationRun:
+            type: object
+            properties:
+                id:
+                    type: string
+                conversationId:
+                    type: string
+                modelId:
+                    type: string
+                modelVersion:
+                    type: integer
+                    format: int32
+                status:
+                    type: string
+                usage:
+                    $ref: '#/components/schemas/agent.v1.TokenUsage'
+                errorCode:
+                    type: string
+                startedAt:
+                    type: string
+                    format: date-time
+                finishedAt:
+                    type: string
+                    format: date-time
+                agentId:
+                    type: string
+                approvalId:
+                    type: string
+        agent.v1.CreateConversationRequest:
+            type: object
+            properties:
+                title:
+                    type: string
+                agentId:
+                    type: string
+        agent.v1.CreateModelRequest:
+            type: object
+            properties:
+                definition:
+                    $ref: '#/components/schemas/agent.v1.ModelDefinition'
+                apiKey:
+                    type: string
+                validateOnly:
+                    type: boolean
+        agent.v1.DatasetBinding:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                datasetId:
+                    type: string
+        agent.v1.DatasetPolicy:
+            type: object
+            properties:
+                id:
+                    type: string
+                enabled:
+                    type: boolean
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ACLRule'
+        agent.v1.GetDatasetScopeReply:
+            type: object
+            properties:
+                datasetIds:
+                    type: array
+                    items:
+                        type: string
+                securityEpoch:
+                    type: integer
+                    format: int32
+        agent.v1.GetDatasetScopeRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                datasetIds:
+                    type: array
+                    items:
+                        type: string
+        agent.v1.IdentityReview:
+            type: object
+            properties:
+                identity:
+                    $ref: '#/components/schemas/agent.v1.IdentityStatus'
+                subject:
+                    type: string
+                groups:
+                    type: array
+                    items:
+                        type: string
+                evidenceRef:
+                    type: string
+                submittedBy:
+                    type: string
+                reviewedBy:
+                    type: string
+        agent.v1.IdentityStatus:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                userId:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                status:
+                    type: string
+                securityEpoch:
+                    type: integer
+                    format: int32
+                verifiedUntil:
+                    type: string
+                    format: date-time
+        agent.v1.IngestionPolicy:
+            type: object
+            properties:
+                permissionMode:
+                    type: string
+                minClassification:
+                    type: string
+                allowRecreate:
+                    type: boolean
+                allowFullSync:
+                    type: boolean
+                identityDatasetId:
+                    type: string
+        agent.v1.ListAgentsReply:
+            type: object
+            properties:
+                agents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.AgentProfile'
+                nextAfterId:
+                    type: string
+        agent.v1.ListChatModelsReply:
+            type: object
+            properties:
+                models:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ChatModelOption'
+        agent.v1.ListConnectorsReply:
+            type: object
+            properties:
+                connectors:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ConnectorStatus'
+        agent.v1.ListConversationsReply:
+            type: object
+            properties:
+                conversations:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.Conversation'
+                nextAfterId:
+                    type: string
+        agent.v1.ListMessagesReply:
+            type: object
+            properties:
+                messages:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ConversationMessage'
+                nextBeforeSequence:
+                    type: integer
+                    format: int32
+        agent.v1.ListModelsReply:
+            type: object
+            properties:
+                models:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.Model'
+                nextAfterId:
+                    type: string
+        agent.v1.ListSourcePoliciesReply:
+            type: object
+            properties:
+                sourceIds:
+                    type: array
+                    items:
+                        type: string
+                nextAfterId:
+                    type: string
+        agent.v1.ListToolExecutionsReply:
+            type: object
+            properties:
+                executions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ToolExecutionStatus'
+        agent.v1.ListToolsReply:
+            type: object
+            properties:
+                tools:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ToolInfo'
+        agent.v1.Model:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                definition:
+                    $ref: '#/components/schemas/agent.v1.ModelDefinition'
+                hasApiKey:
+                    type: boolean
+                approvedClasses:
+                    type: array
+                    items:
+                        type: string
+                isDefault:
+                    type: boolean
+                endpointZone:
+                    type: string
+                deploymentRegion:
+                    type: string
+                retentionPolicy:
+                    type: string
+        agent.v1.ModelDefinition:
+            type: object
+            properties:
+                name:
+                    type: string
+                kind:
+                    type: string
+                provider:
+                    type: string
+                baseUrl:
+                    type: string
+                modelId:
+                    type: string
+                enabled:
+                    type: boolean
+                timeoutSeconds:
+                    type: integer
+                    format: uint32
+                temperature:
+                    type: number
+                    format: double
+                maxTokens:
+                    type: integer
+                    format: uint32
+                dimensions:
+                    type: integer
+                    format: uint32
+                reportStreamUsage:
+                    type: boolean
+        agent.v1.PermissionDecision:
+            type: object
+            properties:
+                allowed:
+                    type: boolean
+                securityEpoch:
+                    type: integer
+                    format: int32
+                permissionSetId:
+                    type: string
+        agent.v1.PermissionTarget:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                datasetId:
+                    type: string
+                resourceId:
+                    type: string
+                action:
+                    type: string
+                contentVersion:
+                    type: integer
+                    format: int32
+                aclVersion:
+                    type: integer
+                    format: int32
+                securityEpoch:
+                    type: integer
+                    format: int32
+        agent.v1.PutSourcePolicyRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                epoch:
+                    type: integer
+                    format: int32
+                policy:
+                    $ref: '#/components/schemas/agent.v1.SourcePolicy'
+        agent.v1.ResourcePolicy:
+            type: object
+            properties:
+                datasetId:
+                    type: string
+                id:
+                    type: string
+                parentId:
+                    type: string
+                kind:
+                    type: string
+                active:
+                    type: boolean
+                stopInheritance:
+                    type: boolean
+                contentVersion:
+                    type: integer
+                    format: int32
+                aclVersion:
+                    type: integer
+                    format: int32
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ACLRule'
+        agent.v1.ReviewIdentityRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                userId:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                decision:
+                    type: string
+        agent.v1.RotateModelKeyRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                apiKey:
+                    type: string
+                validateOnly:
+                    type: boolean
+        agent.v1.RunApproval:
+            type: object
+            properties:
+                id:
+                    type: string
+                runId:
+                    type: string
+                tool:
+                    type: string
+                digest:
+                    type: string
+                intent:
+                    type: string
+                status:
+                    type: string
+                expiresAt:
+                    type: string
+                    format: date-time
+        agent.v1.SaveAgentRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                revision:
+                    type: integer
+                    format: int32
+                profile:
+                    $ref: '#/components/schemas/agent.v1.AgentProfile'
+        agent.v1.SetDefaultModelRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                enabled:
+                    type: boolean
+        agent.v1.SetModelApprovalRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                dataClasses:
+                    type: array
+                    items:
+                        type: string
+        agent.v1.SimulatedGrant:
+            type: object
+            properties:
+                subject:
+                    type: string
+                datasetId:
+                    type: string
+                resourceId:
+                    type: string
+                action:
+                    type: string
+                contentVersion:
+                    type: integer
+                    format: int32
+                aclVersion:
+                    type: integer
+                    format: int32
+        agent.v1.SourceAccountScope:
+            type: object
+            properties:
+                accountId:
+                    type: string
+                datasetId:
+                    type: string
+                actions:
+                    type: array
+                    items:
+                        type: string
+        agent.v1.SourceCitation:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                datasetId:
+                    type: string
+                resourceId:
+                    type: string
+                chunkId:
+                    type: string
+                title:
+                    type: string
+                sourceUrl:
+                    type: string
+                contentVersion:
+                    type: integer
+                    format: int32
+                aclVersion:
+                    type: integer
+                    format: int32
+        agent.v1.SourcePolicy:
+            type: object
+            properties:
+                id:
+                    type: string
+                epoch:
+                    type: integer
+                    format: int32
+                mode:
+                    type: string
+                identityDomain:
+                    type: string
+                providerId:
+                    type: string
+                policyVersion:
+                    type: string
+                inheritance:
+                    type: string
+                enabled:
+                    type: boolean
+                datasets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.DatasetPolicy'
+                resources:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.ResourcePolicy'
+                accounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.SourceAccountScope'
+                agents:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.AgentToolScope'
+                simulatedGrants:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/agent.v1.SimulatedGrant'
+                ingestion:
+                    $ref: '#/components/schemas/agent.v1.IngestionPolicy'
+        agent.v1.SubmitIdentityRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                userId:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                subject:
+                    type: string
+                groups:
+                    type: array
+                    items:
+                        type: string
+                evidenceRef:
+                    type: string
+        agent.v1.TokenUsage:
+            type: object
+            properties:
+                inputTokens:
+                    type: string
+                outputTokens:
+                    type: string
+                totalTokens:
+                    type: string
+        agent.v1.ToolExecutionStatus:
+            type: object
+            properties:
+                id:
+                    type: string
+                tool:
+                    type: string
+                status:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+                finishedAt:
+                    type: string
+                    format: date-time
+        agent.v1.ToolInfo:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                inputSchema:
+                    type: string
+                approvalRequired:
+                    type: boolean
+                requiredDataset:
+                    allOf:
+                        - $ref: '#/components/schemas/agent.v1.DatasetBinding'
+                    description: Fixed target required by the tool, returned in the admin catalog.
+        agent.v1.TriggerConnectorSyncRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        agent.v1.UpdateAIRuntimeSettingsRequest:
+            type: object
+            properties:
+                settings:
+                    type: object
+                credentials:
+                    type: object
+                    additionalProperties:
+                        type: string
+                validateOnly:
+                    type: boolean
+        agent.v1.UpdateModelRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                version:
+                    type: integer
+                    format: int32
+                definition:
+                    $ref: '#/components/schemas/agent.v1.ModelDefinition'
+                updateMask:
+                    type: string
+                    description: Paths are relative to ModelDefinition.
+                    format: field-mask
+                apiKey:
+                    type: string
+                validateOnly:
+                    type: boolean
+        knowledge.v1.ACLRule:
+            type: object
+            properties:
+                subjectType:
+                    type: string
+                subjectId:
+                    type: string
+                actions:
+                    type: array
+                    items:
+                        type: string
+                effect:
+                    type: string
+                inherit:
+                    type: boolean
+        knowledge.v1.BatchItem:
+            type: object
+            properties:
+                itemIndex:
+                    type: integer
+                    format: int32
+                task:
+                    $ref: '#/components/schemas/knowledge.v1.Task'
+                code:
+                    type: string
+                taskId:
+                    type: string
+        knowledge.v1.BatchReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.BatchItem'
+        knowledge.v1.BatchRequest:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.MutationRequest'
+                requestId:
+                    type: string
+        knowledge.v1.DirectoryRequest:
+            type: object
+            properties:
+                systemId:
+                    type: string
+                datasetId:
+                    type: string
+                snapshotVersion:
+                    type: string
+                identities:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.Identity'
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.Group'
+        knowledge.v1.DirectoryResult:
+            type: object
+            properties:
+                snapshotVersion:
+                    type: string
+                securityEpoch:
+                    type: integer
+                    format: int32
+        knowledge.v1.Document:
+            type: object
+            properties:
+                title:
+                    type: string
+                contentType:
+                    type: string
+                content:
+                    type: string
+                language:
+                    type: string
+                contentHash:
+                    type: string
+                contentVersion:
+                    type: integer
+                    format: int32
+        knowledge.v1.FileACLRequest:
+            type: object
+            properties:
+                systemId:
+                    type: string
+                datasetId:
+                    type: string
+                resourceId:
+                    type: string
+                generation:
+                    type: integer
+                    format: int32
+                resourceEpoch:
+                    type: integer
+                    format: int32
+                sourceEpoch:
+                    type: integer
+                    format: int32
+                inheritParent:
+                    type: boolean
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.ACLRule'
+        knowledge.v1.FileSummary:
+            type: object
+            properties:
+                resourceId:
+                    type: string
+                resourceType:
+                    type: string
+                parentId:
+                    type: string
+                status:
+                    type: string
+                generation:
+                    type: integer
+                    format: int32
+                contentVersion:
+                    type: integer
+                    format: int32
+                aclVersion:
+                    type: integer
+                    format: int32
+                resourceEpoch:
+                    type: integer
+                    format: int32
+                sourceEpoch:
+                    type: integer
+                    format: int32
+                editable:
+                    type: boolean
+                inheritParent:
+                    type: boolean
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.ACLRule'
+        knowledge.v1.Group:
+            type: object
+            properties:
+                id:
+                    type: string
+                subjects:
+                    type: array
+                    items:
+                        type: string
+                groups:
+                    type: array
+                    items:
+                        type: string
+        knowledge.v1.Identity:
+            type: object
+            properties:
+                subject:
+                    type: string
+                issuer:
+                    type: string
+                active:
+                    type: boolean
+        knowledge.v1.IndexGeneration:
+            type: object
+            properties:
+                generation:
+                    type: integer
+                    format: int32
+                profileId:
+                    type: string
+                modelId:
+                    type: string
+                modelVersion:
+                    type: integer
+                    format: int32
+                dimensions:
+                    type: integer
+                    format: int32
+        knowledge.v1.IndexRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                datasetId:
+                    type: string
+                rollback:
+                    type: boolean
+                cancel:
+                    type: boolean
+        knowledge.v1.IndexStatus:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                datasetId:
+                    type: string
+                active:
+                    $ref: '#/components/schemas/knowledge.v1.IndexGeneration'
+                building:
+                    $ref: '#/components/schemas/knowledge.v1.IndexGeneration'
+                previous:
+                    $ref: '#/components/schemas/knowledge.v1.IndexGeneration'
+        knowledge.v1.IngestReply:
+            type: object
+            properties:
+                code:
+                    type: string
+                traceId:
+                    type: string
+                data:
+                    $ref: '#/components/schemas/knowledge.v1.Task'
+        knowledge.v1.InventoryReply:
+            type: object
+            properties:
+                files:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.FileSummary'
+                tasks:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.Task'
+                syncRuns:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.SyncState'
+                nextCursor:
+                    type: string
+                syncDetailsHidden:
+                    type: boolean
+        knowledge.v1.ListIndexesReply:
+            type: object
+            properties:
+                indexes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.IndexStatus'
+        knowledge.v1.Metadata:
+            type: object
+            properties:
+                tags:
+                    type: array
+                    items:
+                        type: string
+                sourceUpdatedAt:
+                    type: string
+                    format: date-time
+        knowledge.v1.MutationRequest:
+            type: object
+            properties:
+                requestId:
+                    type: string
+                idempotencyKey:
+                    type: string
+                eventVersion:
+                    type: string
+                source:
+                    $ref: '#/components/schemas/knowledge.v1.ResourceRef'
+                document:
+                    $ref: '#/components/schemas/knowledge.v1.Document'
+                permission:
+                    $ref: '#/components/schemas/knowledge.v1.PermissionSnapshot'
+                generation:
+                    type: integer
+                    format: int32
+                recreate:
+                    type: boolean
+                includeDescendants:
+                    type: boolean
+                newParentId:
+                    type: string
+                syncId:
+                    type: string
+                security:
+                    $ref: '#/components/schemas/knowledge.v1.Security'
+                metadata:
+                    $ref: '#/components/schemas/knowledge.v1.Metadata'
+                referenceVersion:
+                    type: integer
+                    format: int32
+        knowledge.v1.PermissionSnapshot:
+            type: object
+            properties:
+                mode:
+                    type: string
+                aclVersion:
+                    type: integer
+                    format: int32
+                reuseExisting:
+                    type: boolean
+                inheritParent:
+                    type: boolean
+                entries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/knowledge.v1.ACLRule'
+        knowledge.v1.ResourceRef:
+            type: object
+            properties:
+                systemId:
+                    type: string
+                datasetId:
+                    type: string
+                resourceId:
+                    type: string
+                resourceType:
+                    type: string
+                parentId:
+                    type: string
+                resourceUrl:
+                    type: string
+        knowledge.v1.Security:
+            type: object
+            properties:
+                classification:
+                    type: string
+                modelPolicyId:
+                    type: string
+        knowledge.v1.SyncRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                systemId:
+                    type: string
+                datasetId:
+                    type: string
+                mode:
+                    type: string
+                watermark:
+                    type: string
+                expectedCount:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                cursor:
+                    type: string
+                taskIds:
+                    type: array
+                    items:
+                        type: string
+                finalPage:
+                    type: boolean
+        knowledge.v1.SyncState:
+            type: object
+            properties:
+                id:
+                    type: string
+                status:
+                    type: string
+                watermark:
+                    type: string
+                page:
+                    type: integer
+                    format: int32
+                cursor:
+                    type: string
+                seenCount:
+                    type: integer
+                    format: int32
+                removedCount:
+                    type: integer
+                    format: int32
+        knowledge.v1.Task:
+            type: object
+            properties:
+                taskId:
+                    type: string
+                code:
+                    type: string
+                status:
+                    type: string
+                resourceId:
+                    type: string
+                generation:
+                    type: integer
+                    format: int32
+                contentVersion:
+                    type: integer
+                    format: int32
+                aclVersion:
+                    type: integer
+                    format: int32
+                indexVersion:
+                    type: integer
+                    format: int32
+                errorCode:
+                    type: string
+                attempts:
+                    type: integer
+                    format: int32
+                traceId:
+                    type: string
+        knowledge.v1.TaskRequest:
+            type: object
+            properties:
+                id:
+                    type: string
         temperate.v1.AdminResetUser2FARequest:
             required:
                 - userId
@@ -2050,6 +4571,10 @@ components:
                     type: string
                 managerUserId:
                     type: string
+                dailyAiTokenBudget:
+                    type: integer
+                    description: Unset preserves the override. Zero restores the global default.
+                    format: uint32
         temperate.v1.User:
             type: object
             properties:
@@ -2111,6 +4636,9 @@ components:
                         type: string
                 organizationExternalManaged:
                     type: boolean
+                dailyAiTokenBudget:
+                    type: integer
+                    format: uint32
         temperate.v1.UserRoleScope:
             type: object
             properties:
@@ -2184,4 +4712,12 @@ components:
                 totpCode:
                     type: string
 tags:
+    - name: AIRuntimeSettingsService
+    - name: AgentConversationService
+    - name: AgentRegistryService
+    - name: AuthorizationService
+    - name: ConnectorService
+    - name: KnowledgeGatewayService
+    - name: KnowledgeIndexService
+    - name: ModelCenterService
     - name: TemperateService

@@ -20,15 +20,16 @@ import (
 )
 
 // ProviderSet is data providers.
-var ProviderSet = wire.NewSet(NewData, NewCron, NewAuthRepo, NewSSOProviderRepo, NewSessionRepo, NewAuditLogRepo, NewSettingsRepo, NewServiceAccountRepo)
+var ProviderSet = wire.NewSet(NewData, NewCron, NewAuthRepo, NewSSOProviderRepo, NewSessionRepo, NewAuditLogRepo, NewSettingsRepo, NewServiceAccountRepo, NewModelRepo, NewConversationRepo, NewAuthorizationRepo, NewKnowledgeRepo, NewKnowledgeIndexRepo, NewAISettingsRepo, NewConnectorRepo)
 
 // Data .
 type Data struct {
-	log      *slog.Logger
-	cnf      *conf.Data
-	WriteEnt *ent.Client
-	ReadEnt  *ent.Client
-	Redis    *redis.Client
+	log          *slog.Logger
+	cnf          *conf.Data
+	WriteEnt     *ent.Client
+	sensitiveEnt *ent.Client
+	ReadEnt      *ent.Client
+	Redis        *redis.Client
 }
 
 // NewData .
@@ -36,9 +37,13 @@ func NewData(c *conf.Data, logger *slog.Logger) (*Data, func(), error) {
 	if logger == nil {
 		logger = log.Default()
 	}
-	writeEnt, err := newEntClient(c.GetDatabase(), c.GetDatabase().GetSource())
+	sensitiveEnt, err := newEntClient(c.GetDatabase(), c.GetDatabase().GetSource())
 	if err != nil {
 		return nil, nil, err
+	}
+	writeEnt := sensitiveEnt
+	if c.GetDatabase().GetDebug() {
+		writeEnt = writeEnt.Debug()
 	}
 	readEnt := writeEnt
 	readSources := c.GetDatabase().GetReadSources()
@@ -47,6 +52,9 @@ func NewData(c *conf.Data, logger *slog.Logger) (*Data, func(), error) {
 		if err != nil {
 			_ = writeEnt.Close()
 			return nil, nil, err
+		}
+		if c.GetDatabase().GetDebug() {
+			readEnt = readEnt.Debug()
 		}
 	}
 	if c.GetDatabase().GetAutoMigrate() {
@@ -80,11 +88,12 @@ func NewData(c *conf.Data, logger *slog.Logger) (*Data, func(), error) {
 		_ = writeEnt.Close()
 	}
 	return &Data{
-		log:      logger.With("module", "data"),
-		cnf:      c,
-		WriteEnt: writeEnt,
-		ReadEnt:  readEnt,
-		Redis:    redisClient,
+		log:          logger.With("module", "data"),
+		cnf:          c,
+		WriteEnt:     writeEnt,
+		sensitiveEnt: sensitiveEnt,
+		ReadEnt:      readEnt,
+		Redis:        redisClient,
 	}, cleanup, nil
 }
 
@@ -112,11 +121,7 @@ func newEntClient(c *conf.Data_Database, source string) (*ent.Client, error) {
 	if c.GetConnMaxLifetime() != nil {
 		db.SetConnMaxLifetime(c.GetConnMaxLifetime().AsDuration())
 	}
-	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialectName, db)))
-	if c.GetDebug() {
-		client = client.Debug()
-	}
-	return client, nil
+	return ent.NewClient(ent.Driver(entsql.OpenDB(dialectName, db))), nil
 }
 
 func databaseDriver(driver string) (string, string, error) {

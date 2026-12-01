@@ -7,7 +7,8 @@
 package main
 
 import (
-	"github.com/go-kratos/kratos/v3"
+	"github.com/google/wire"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/aiconfig"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data"
@@ -24,7 +25,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, confRegistry *conf.Registry, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, confRegistry *conf.Registry, seed aiconfig.Seed, logger *slog.Logger) (*application, func(), error) {
 	registrar, cleanup, err := registry.NewRegistrar(confRegistry)
 	if err != nil {
 		return nil, nil, err
@@ -63,12 +64,40 @@ func wireApp(confServer *conf.Server, confData *conf.Data, confRegistry *conf.Re
 		return nil, nil, err
 	}
 	incidentService := service.NewIncidentService(confData, useCase, policy, logger)
-	grpcServer := server.NewGRPCServer(confServer, confData, metrics, tracing, useCase, incidentService, logger)
-	httpServer := server.NewHTTPServer(confServer, confData, metrics, tracing, useCase, incidentService, policy, logger)
-	app := newApp(logger, registrar, dataData, grpcServer, httpServer)
-	return app, func() {
+	repository := data.NewAISettingsRepo(dataData)
+	center, err := aiconfig.NewCenter(repository, seed)
+	if err != nil {
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	liveAI, err := newLiveAI(center, confServer, dataData, useCase, auditLogRepo, logger)
+	if err != nil {
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	modelService := service.NewModelService(liveAI, useCase)
+	conversationService := service.NewConversationService(liveAI)
+	agentRegistryService := service.NewAgentRegistryService(liveAI)
+	authorizationService := service.NewAuthorizationService(liveAI)
+	knowledgeService := service.NewKnowledgeService(liveAI, authorizationService)
+	knowledgeIndexService := service.NewKnowledgeIndexService(liveAI)
+	knowledgeRetrievalService := service.NewKnowledgeRetrievalService(liveAI)
+	aiRuntimeSettingsService := service.NewAIRuntimeSettingsService(center, liveAI, useCase)
+	connectorService := service.NewConnectorService(liveAI)
+	grpcServer := server.NewGRPCServer(confServer, confData, metrics, tracing, useCase, incidentService, modelService, conversationService, agentRegistryService, authorizationService, knowledgeService, knowledgeIndexService, knowledgeRetrievalService, aiRuntimeSettingsService, liveAI, connectorService, logger)
+	httpServer := server.NewHTTPServer(confServer, confData, metrics, tracing, useCase, incidentService, modelService, conversationService, agentRegistryService, authorizationService, knowledgeService, knowledgeIndexService, aiRuntimeSettingsService, liveAI, connectorService, policy, logger)
+	mainApplication := newApp(logger, registrar, dataData, grpcServer, httpServer, liveAI)
+	return mainApplication, func() {
 		cleanup3()
 		cleanup2()
 		cleanup()
 	}, nil
 }
+
+// wire.go:
+
+var aiProviderSet = wire.NewSet(aiconfig.NewCenter, newLiveAI)

@@ -1,6 +1,8 @@
 package server
 
 import (
+	aiv1 "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1"
+	knowledgev1 "github.com/wuyuetianjian/kratos-template-for-all/api/knowledge/v1"
 	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/conf"
@@ -10,11 +12,8 @@ import (
 
 	"github.com/go-kratos/kratos/v3/log"
 	"github.com/go-kratos/kratos/v3/middleware"
-	"github.com/go-kratos/kratos/v3/middleware/logging"
 
-	oteltracing "github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3/middleware/ratelimit"
-	"github.com/go-kratos/kratos/v3/middleware/recovery"
 	"github.com/go-kratos/kratos/v3/middleware/validate"
 	"github.com/go-kratos/kratos/v3/transport/http"
 
@@ -29,20 +28,23 @@ func NewHTTPServer(
 	metrics *Metrics,
 	tracing *Tracing,
 	auth *biz.UseCase,
-	service *service.IncidentService,
+	incident *service.IncidentService,
+	models *service.ModelService,
+	conversations *service.ConversationService,
+	agents *service.AgentRegistryService,
+	authorization *service.AuthorizationService,
+	knowledge *service.KnowledgeService,
+	indexes *service.KnowledgeIndexService,
+	aiSettings *service.AIRuntimeSettingsService,
+	live *service.LiveAI,
+	connectors *service.ConnectorService,
 	origins *weborigin.Policy,
 	logger *slog.Logger,
 ) *http.Server {
 	if logger == nil {
 		logger = log.Default()
 	}
-	middlewares := []middleware.Middleware{
-		recovery.Recovery(),
-	}
-	if tracing.Enabled() {
-		middlewares = append(middlewares, oteltracing.Server())
-	}
-	middlewares = append(middlewares, logging.Server(logger))
+	middlewares := []middleware.Middleware{requestTelemetry(logger, tracing.Enabled())}
 	if metrics.Enabled() {
 		middlewares = append(middlewares, metrics.Middleware())
 	}
@@ -54,6 +56,8 @@ func NewHTTPServer(
 		middlewares = append(middlewares, selectedAuthMiddleware(api.GetSigningMethod(), api.GetJwtKey(), auth, auth, auth))
 	}
 	middlewares = append(middlewares,
+		externalSettingsDeadline(c.GetHttp().GetExternalSettingsTimeout().AsDuration()),
+		live.Middleware(),
 		validate.Validator(func(req any) error {
 			if msg, ok := req.(proto.Message); ok {
 				if err := fieldbehavior.ValidateRequiredFields(msg); err != nil {
@@ -65,7 +69,7 @@ func NewHTTPServer(
 	)
 	var opts = []http.ServerOption{
 		http.Middleware(middlewares...),
-		http.Filter(origins.CORSFilter),
+		http.Filter(origins.CORSFilter, retainChatConnection, retainExternalSettingsConnection, limitAuthorizationBody(authorization), knowledgeHTTP(knowledge)),
 	}
 	if c.Http.Network != "" {
 		opts = append(opts, http.Network(c.Http.Network))
@@ -80,7 +84,18 @@ func NewHTTPServer(
 	if metrics.Enabled() {
 		srv.Handle(metrics.Path(), metrics.Handler())
 	}
-	v1.RegisterTemperateServiceHTTPServer(srv, service)
+	v1.RegisterTemperateServiceHTTPServer(srv, incident)
+	aiv1.RegisterModelCenterServiceHTTPServer(srv, models)
+	aiv1.RegisterAgentConversationServiceHTTPServer(srv, conversations)
+	aiv1.RegisterAgentRegistryServiceHTTPServer(srv, agents)
+	aiv1.RegisterAuthorizationServiceHTTPServer(srv, authorization)
+	knowledgev1.RegisterKnowledgeGatewayServiceHTTPServer(srv, knowledge)
+	knowledgev1.RegisterKnowledgeIndexServiceHTTPServer(srv, indexes)
+	aiv1.RegisterAIRuntimeSettingsServiceHTTPServer(srv, aiSettings)
+	aiv1.RegisterConnectorServiceHTTPServer(srv, connectors)
+	srv.Route("").POST(connectorWebhook, connectorWebhookHandler(connectors, live))
+	srv.Route("").POST(chatStreamPath, chatStreamHandler(conversations, false))
+	srv.Route("").POST(resumeStreamPath, chatStreamHandler(conversations, true))
 	srv.HandlePrefix("/v1/sso/login/", newSSOLoginHandler(auth, origins))
 	srv.HandlePrefix("/v1/sso/callback/", newSSOCallbackHandler(auth, origins))
 	srv.HandlePrefix("/v1/sso/slo/", newSSOLogoutCallbackHandler(auth, origins))

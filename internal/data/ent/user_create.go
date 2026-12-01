@@ -78,6 +78,20 @@ func (_c *UserCreate) SetNillableDisabled(v *bool) *UserCreate {
 	return _c
 }
 
+// SetDailyAiTokenBudget sets the "daily_ai_token_budget" field.
+func (_c *UserCreate) SetDailyAiTokenBudget(v uint32) *UserCreate {
+	_c.mutation.SetDailyAiTokenBudget(v)
+	return _c
+}
+
+// SetNillableDailyAiTokenBudget sets the "daily_ai_token_budget" field if the given value is not nil.
+func (_c *UserCreate) SetNillableDailyAiTokenBudget(v *uint32) *UserCreate {
+	if v != nil {
+		_c.SetDailyAiTokenBudget(*v)
+	}
+	return _c
+}
+
 // SetSystem sets the "system" field.
 func (_c *UserCreate) SetSystem(v bool) *UserCreate {
 	_c.mutation.SetSystem(v)
@@ -390,6 +404,10 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultDisabled
 		_c.mutation.SetDisabled(v)
 	}
+	if _, ok := _c.mutation.DailyAiTokenBudget(); !ok {
+		v := user.DefaultDailyAiTokenBudget
+		_c.mutation.SetDailyAiTokenBudget(v)
+	}
 	if _, ok := _c.mutation.System(); !ok {
 		v := user.DefaultSystem
 		_c.mutation.SetSystem(v)
@@ -443,6 +461,9 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.Disabled(); !ok {
 		return &ValidationError{Name: "disabled", err: errors.New(`ent: missing required field "User.disabled"`)}
+	}
+	if _, ok := _c.mutation.DailyAiTokenBudget(); !ok {
+		return &ValidationError{Name: "daily_ai_token_budget", err: errors.New(`ent: missing required field "User.daily_ai_token_budget"`)}
 	}
 	if _, ok := _c.mutation.System(); !ok {
 		return &ValidationError{Name: "system", err: errors.New(`ent: missing required field "User.system"`)}
@@ -513,6 +534,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Disabled(); ok {
 		_spec.SetField(user.FieldDisabled, field.TypeBool, value)
 		_node.Disabled = value
+	}
+	if value, ok := _c.mutation.DailyAiTokenBudget(); ok {
+		_spec.SetField(user.FieldDailyAiTokenBudget, field.TypeUint32, value)
+		_node.DailyAiTokenBudget = value
 	}
 	if value, ok := _c.mutation.System(); ok {
 		_spec.SetField(user.FieldSystem, field.TypeBool, value)

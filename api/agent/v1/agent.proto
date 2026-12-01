@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+service AgentRegistryService {
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsReply) {
+    option (google.api.http) = {get: "/v1/ai/agents"};
+  }
+  rpc ListAvailableAgents(ListAgentsRequest) returns (ListAgentsReply) {
+    option (google.api.http) = {get: "/v1/ai/chat/agents"};
+  }
+  rpc GetAgent(GetAgentRequest) returns (AgentProfile) {
+    option (google.api.http) = {get: "/v1/ai/agents/{id}"};
+  }
+  rpc CreateAgent(SaveAgentRequest) returns (AgentProfile) {
+    option (google.api.http) = {post: "/v1/ai/agents" body: "*"};
+  }
+  rpc UpdateAgent(SaveAgentRequest) returns (AgentProfile) {
+    option (google.api.http) = {patch: "/v1/ai/agents/{id}" body: "*"};
+  }
+  rpc DeleteAgent(DeleteAgentRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/ai/agents/{id}"};
+  }
+  rpc ListTools(ListToolsRequest) returns (ListToolsReply) {
+    option (google.api.http) = {get: "/v1/ai/tools"};
+  }
+  rpc ListRegisteredTools(google.protobuf.Empty) returns (ListToolsReply) {
+    option (google.api.http) = {get: "/v1/ai/agents/tools/registered"};
+  }
+  rpc GetRunApproval(GetRunApprovalRequest) returns (RunApproval) {
+    option (google.api.http) = {get: "/v1/ai/runs/{id}/approval"};
+  }
+  rpc ApproveRun(ApproveRunRequest) returns (RunApproval) {
+    option (google.api.http) = {post: "/v1/ai/runs/{id}/approve" body: "*"};
+  }
+  rpc GetAgentUsage(google.protobuf.Empty) returns (AgentUsage) {
+    option (google.api.http) = {get: "/v1/ai/usage"};
+  }
+  rpc ListToolExecutions(GetRunApprovalRequest) returns (ListToolExecutionsReply) {
+    option (google.api.http) = {get: "/v1/ai/runs/{id}/tools"};
+  }
+}
+
+message DatasetBinding {
+  string source_id = 1;
+  string dataset_id = 2;
+}
+message AgentProfile {
+  string id = 1;
+  int32 revision = 2;
+  string name = 3;
+  string system_prompt = 4;
+  string model_id = 5;
+  bool enabled = 6;
+  uint32 max_steps = 7;
+  repeated DatasetBinding datasets = 8;
+  repeated string tools = 9;
+}
+message ListAgentsRequest {
+  string after_id = 1;
+  uint32 page_size = 2;
+}
+message ListAgentsReply {
+  repeated AgentProfile agents = 1;
+  string next_after_id = 2;
+}
+message GetAgentRequest { string id = 1; }
+message SaveAgentRequest {
+  string id = 1;
+  int32 revision = 2;
+  AgentProfile profile = 3;
+}
+message DeleteAgentRequest {
+  string id = 1;
+  int32 revision = 2;
+}
+message ListToolsRequest { string agent_id = 1; }
+message ToolInfo {
+  string name = 1;
+  string description = 2;
+  string input_schema = 3;
+  bool approval_required = 4;
+  // Fixed target required by the tool, returned in the admin catalog.
+  DatasetBinding required_dataset = 5;
+}
+message ListToolsReply { repeated ToolInfo tools = 1; }
+message GetRunApprovalRequest { string id = 1; }
+message ApproveRunRequest {
+  string id = 1;
+  string approval_id = 2;
+  string digest = 3;
+  bool approve = 4;
+}
+message ResumeRunRequest {
+  string approval_id = 1;
+}
+message RunApproval {
+  string id = 1;
+  string run_id = 2;
+  string tool = 3;
+  string digest = 4;
+  string intent = 5;
+  string status = 6;
+  google.protobuf.Timestamp expires_at = 7;
+}
+message ToolExecutionStatus {
+  string id = 1;
+  string tool = 2;
+  string status = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp finished_at = 5;
+}
+message ListToolExecutionsReply { repeated ToolExecutionStatus executions = 1; }
+message SourceCitation {
+  string source_id = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  string chunk_id = 4;
+  string title = 5;
+  string source_url = 6;
+  int32 content_version = 7;
+  int32 acl_version = 8;
+}
+
+
+message AgentUsage {
+  string day = 1;
+  int64 reserved_tokens = 2;
+  int64 daily_limit = 3;
+  int32 active_runs = 4;
+  int32 concurrency_limit = 5;
+  int64 reported_input_tokens = 6;
+  int64 reported_output_tokens = 7;
+  int64 reported_total_tokens = 8;
+  int64 runs_reporting_usage = 9;
+  int64 finished_runs = 10;
+}

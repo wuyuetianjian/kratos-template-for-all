@@ -165,6 +165,16 @@ func (uc *UseCase) CreateSSOSession(ctx context.Context, tokenHash, ip, browser,
 
 const sessionIdleTimeout = time.Hour
 
+// ValidateSessionActor reads the authoritative session without extending it.
+func (uc *UseCase) ValidateSessionActor(ctx context.Context, userID int64, hash string) (int64, error) {
+	session, err := uc.sessionRepo.FindSessionByTokenHash(ctx, hash)
+	if err != nil || session == nil || session.UserID != userID || session.Status != SessionStatusActive ||
+		time.Since(session.LastAccessAt) > sessionIdleTimeout {
+		return 0, ErrUnauthorized()
+	}
+	return session.ID, nil
+}
+
 func (uc *UseCase) CheckSession(ctx context.Context, tokenHash string) error {
 	session, err := uc.sessionRepo.FindSessionByTokenHash(ctx, tokenHash)
 	if err != nil {

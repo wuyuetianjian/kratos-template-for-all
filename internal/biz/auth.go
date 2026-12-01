@@ -105,6 +105,7 @@ type Page struct {
 
 type User struct {
 	ID                  int64
+	DailyAITokenBudget  uint32
 	Username            string
 	PasswordHash        string
 	DisplayName         string
@@ -200,6 +201,7 @@ type CreateUser struct {
 
 type UpdateUser struct {
 	ID                 int64
+	DailyAITokenBudget *uint32
 	DisplayName        string
 	Disabled           bool
 	RoleIDs            []int64
@@ -291,11 +293,13 @@ type InitialPasswordResult struct {
 }
 
 type AuthContext struct {
-	UserID           int64
-	Username         string
-	IsServiceAccount bool
-	Permissions      []Permission
-	Roles            []Role
+	UserID              int64
+	Username            string
+	IsServiceAccount    bool
+	CredentialHash      string
+	CredentialExpiresAt time.Time
+	Permissions         []Permission
+	Roles               []Role
 }
 
 type authContextKey struct{}
@@ -783,6 +787,12 @@ func randomPassword() (string, error) {
 		return "", err
 	}
 	return base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+// HasOperation checks global permissions from the verified authentication context.
+func HasOperation(ctx context.Context, operation string) bool {
+	auth, ok := AuthFromContext(ctx)
+	return ok && auth != nil && hasPermission(auth.Roles, auth.Permissions, operation)
 }
 
 func hasPermission(roles []Role, permissions []Permission, operation string) bool {

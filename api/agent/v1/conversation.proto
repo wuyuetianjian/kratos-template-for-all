@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "google/api/annotations.proto";
+import "api/agent/v1/agent.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+service AgentConversationService {
+  rpc GetChatStatus(google.protobuf.Empty) returns (ChatStatus) {
+    option (google.api.http) = {get: "/v1/ai/chat/status"};
+  }
+  rpc ListChatModels(google.protobuf.Empty) returns (ListChatModelsReply) {
+    option (google.api.http) = {get: "/v1/ai/chat/models"};
+  }
+  rpc CreateConversation(CreateConversationRequest) returns (Conversation) {
+    option (google.api.http) = {post: "/v1/ai/conversations" body: "*"};
+  }
+  rpc ListConversations(ListConversationsRequest) returns (ListConversationsReply) {
+    option (google.api.http) = {get: "/v1/ai/conversations"};
+  }
+  rpc GetConversation(GetConversationRequest) returns (Conversation) {
+    option (google.api.http) = {get: "/v1/ai/conversations/{id}"};
+  }
+  rpc DeleteConversation(DeleteConversationRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/ai/conversations/{id}"};
+  }
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesReply) {
+    option (google.api.http) = {get: "/v1/ai/conversations/{id}/messages"};
+  }
+  rpc GetRun(GetRunRequest) returns (ConversationRun) {
+    option (google.api.http) = {get: "/v1/ai/runs/{id}"};
+  }
+  rpc CancelRun(CancelRunRequest) returns (ConversationRun) {
+    option (google.api.http) = {post: "/v1/ai/runs/{id}/cancel" body: "*"};
+  }
+}
+
+message ChatStatus {
+  bool enabled = 1;
+  uint32 message_max_bytes = 2;
+}
+message ChatModelOption {
+  string id = 1;
+  string name = 2;
+  bool is_default = 3;
+}
+message ListChatModelsReply { repeated ChatModelOption models = 1; }
+message Conversation {
+  string id = 1;
+  string title = 2;
+  string model_id = 3;
+  string active_run_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+  string agent_id = 7;
+}
+message ConversationMessage {
+  string id = 1;
+  string run_id = 2;
+  int32 sequence = 3;
+  string role = 4;
+  string content = 5;
+  google.protobuf.Timestamp created_at = 6;
+  repeated SourceCitation citations = 7;
+}
+message TokenUsage {
+  int64 input_tokens = 1;
+  int64 output_tokens = 2;
+  int64 total_tokens = 3;
+}
+message ConversationRun {
+  string id = 1;
+  string conversation_id = 2;
+  string model_id = 3;
+  int32 model_version = 4;
+  string status = 5;
+  TokenUsage usage = 6;
+  string error_code = 7;
+  google.protobuf.Timestamp started_at = 8;
+  google.protobuf.Timestamp finished_at = 9;
+  string agent_id = 10;
+  string approval_id = 11;
+}
+message CreateConversationRequest {
+  string title = 1;
+  string agent_id = 2;
+}
+message ListConversationsRequest {
+  uint32 page_size = 1;
+  string after_id = 2;
+}
+message ListConversationsReply {
+  repeated Conversation conversations = 1;
+  string next_after_id = 2;
+}
+message GetConversationRequest { string id = 1; }
+message DeleteConversationRequest { string id = 1; }
+message ListMessagesRequest {
+  string id = 1;
+  uint32 page_size = 2;
+  int32 before_sequence = 3;
+}
+message ListMessagesReply {
+  repeated ConversationMessage messages = 1;
+  int32 next_before_sequence = 2;
+}
+message GetRunRequest { string id = 1; }
+message CancelRunRequest { string id = 1; }
+
+// POST /v1/ai/chat accepts this message and returns a text/event-stream.
+message ChatRequest {
+  string conversation_id = 1;
+  string model_id = 2;
+  string message = 3;
+  string client_request_id = 4;
+  string page_context = 5;
+}

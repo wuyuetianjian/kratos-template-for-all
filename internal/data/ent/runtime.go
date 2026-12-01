@@ -5,8 +5,28 @@ package ent
 import (
 	"time"
 
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiagent"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiapproval"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiconversation"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aimessage"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aimodel"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airun"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airunquota"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airuntimesetting"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aitoolexecution"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/authorizationsource"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/connectorcursor"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/connectorwebhookreceipt"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/externalidentity"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeindexjob"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeoutbox"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeresource"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgerevision"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgesync"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgetask"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgevectorroute"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -24,18 +44,504 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	aiagentFields := schema.AIAgent{}.Fields()
+	_ = aiagentFields
+	// aiagentDescRevision is the schema descriptor for revision field.
+	aiagentDescRevision := aiagentFields[1].Descriptor()
+	// aiagent.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	aiagent.RevisionValidator = aiagentDescRevision.Validators[0].(func(int32) error)
+	// aiagentDescEnabled is the schema descriptor for enabled field.
+	aiagentDescEnabled := aiagentFields[2].Descriptor()
+	// aiagent.DefaultEnabled holds the default value on creation for the enabled field.
+	aiagent.DefaultEnabled = aiagentDescEnabled.Default.(bool)
+	// aiagentDescID is the schema descriptor for id field.
+	aiagentDescID := aiagentFields[0].Descriptor()
+	// aiagent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aiagent.IDValidator = aiagentDescID.Validators[0].(func(string) error)
+	aiapprovalFields := schema.AIApproval{}.Fields()
+	_ = aiapprovalFields
+	// aiapprovalDescStatus is the schema descriptor for status field.
+	aiapprovalDescStatus := aiapprovalFields[1].Descriptor()
+	// aiapproval.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	aiapproval.StatusValidator = aiapprovalDescStatus.Validators[0].(func(string) error)
+	// aiapprovalDescID is the schema descriptor for id field.
+	aiapprovalDescID := aiapprovalFields[0].Descriptor()
+	// aiapproval.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aiapproval.IDValidator = aiapprovalDescID.Validators[0].(func(string) error)
+	aiconversationFields := schema.AIConversation{}.Fields()
+	_ = aiconversationFields
+	// aiconversationDescOwnerID is the schema descriptor for owner_id field.
+	aiconversationDescOwnerID := aiconversationFields[1].Descriptor()
+	// aiconversation.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	aiconversation.OwnerIDValidator = aiconversationDescOwnerID.Validators[0].(func(int64) error)
+	// aiconversationDescAgentID is the schema descriptor for agent_id field.
+	aiconversationDescAgentID := aiconversationFields[2].Descriptor()
+	// aiconversation.DefaultAgentID holds the default value on creation for the agent_id field.
+	aiconversation.DefaultAgentID = aiconversationDescAgentID.Default.(string)
+	// aiconversation.AgentIDValidator is a validator for the "agent_id" field. It is called by the builders before save.
+	aiconversation.AgentIDValidator = aiconversationDescAgentID.Validators[0].(func(string) error)
+	// aiconversationDescTitle is the schema descriptor for title field.
+	aiconversationDescTitle := aiconversationFields[3].Descriptor()
+	// aiconversation.DefaultTitle holds the default value on creation for the title field.
+	aiconversation.DefaultTitle = aiconversationDescTitle.Default.(string)
+	// aiconversation.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	aiconversation.TitleValidator = aiconversationDescTitle.Validators[0].(func(string) error)
+	// aiconversationDescModelID is the schema descriptor for model_id field.
+	aiconversationDescModelID := aiconversationFields[4].Descriptor()
+	// aiconversation.DefaultModelID holds the default value on creation for the model_id field.
+	aiconversation.DefaultModelID = aiconversationDescModelID.Default.(string)
+	// aiconversation.ModelIDValidator is a validator for the "model_id" field. It is called by the builders before save.
+	aiconversation.ModelIDValidator = aiconversationDescModelID.Validators[0].(func(string) error)
+	// aiconversationDescActiveRunID is the schema descriptor for active_run_id field.
+	aiconversationDescActiveRunID := aiconversationFields[5].Descriptor()
+	// aiconversation.ActiveRunIDValidator is a validator for the "active_run_id" field. It is called by the builders before save.
+	aiconversation.ActiveRunIDValidator = aiconversationDescActiveRunID.Validators[0].(func(string) error)
+	// aiconversationDescSequence is the schema descriptor for sequence field.
+	aiconversationDescSequence := aiconversationFields[6].Descriptor()
+	// aiconversation.DefaultSequence holds the default value on creation for the sequence field.
+	aiconversation.DefaultSequence = aiconversationDescSequence.Default.(int32)
+	// aiconversation.SequenceValidator is a validator for the "sequence" field. It is called by the builders before save.
+	aiconversation.SequenceValidator = aiconversationDescSequence.Validators[0].(func(int32) error)
+	// aiconversationDescArchived is the schema descriptor for archived field.
+	aiconversationDescArchived := aiconversationFields[7].Descriptor()
+	// aiconversation.DefaultArchived holds the default value on creation for the archived field.
+	aiconversation.DefaultArchived = aiconversationDescArchived.Default.(bool)
+	// aiconversationDescCreatedAt is the schema descriptor for created_at field.
+	aiconversationDescCreatedAt := aiconversationFields[8].Descriptor()
+	// aiconversation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	aiconversation.DefaultCreatedAt = aiconversationDescCreatedAt.Default.(func() time.Time)
+	// aiconversationDescUpdatedAt is the schema descriptor for updated_at field.
+	aiconversationDescUpdatedAt := aiconversationFields[9].Descriptor()
+	// aiconversation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	aiconversation.DefaultUpdatedAt = aiconversationDescUpdatedAt.Default.(func() time.Time)
+	// aiconversation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	aiconversation.UpdateDefaultUpdatedAt = aiconversationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// aiconversationDescID is the schema descriptor for id field.
+	aiconversationDescID := aiconversationFields[0].Descriptor()
+	// aiconversation.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aiconversation.IDValidator = aiconversationDescID.Validators[0].(func(string) error)
+	aimessageFields := schema.AIMessage{}.Fields()
+	_ = aimessageFields
+	// aimessageDescConversationID is the schema descriptor for conversation_id field.
+	aimessageDescConversationID := aimessageFields[1].Descriptor()
+	// aimessage.ConversationIDValidator is a validator for the "conversation_id" field. It is called by the builders before save.
+	aimessage.ConversationIDValidator = aimessageDescConversationID.Validators[0].(func(string) error)
+	// aimessageDescRunID is the schema descriptor for run_id field.
+	aimessageDescRunID := aimessageFields[2].Descriptor()
+	// aimessage.RunIDValidator is a validator for the "run_id" field. It is called by the builders before save.
+	aimessage.RunIDValidator = aimessageDescRunID.Validators[0].(func(string) error)
+	// aimessageDescSequence is the schema descriptor for sequence field.
+	aimessageDescSequence := aimessageFields[3].Descriptor()
+	// aimessage.SequenceValidator is a validator for the "sequence" field. It is called by the builders before save.
+	aimessage.SequenceValidator = aimessageDescSequence.Validators[0].(func(int32) error)
+	// aimessageDescInContext is the schema descriptor for in_context field.
+	aimessageDescInContext := aimessageFields[7].Descriptor()
+	// aimessage.DefaultInContext holds the default value on creation for the in_context field.
+	aimessage.DefaultInContext = aimessageDescInContext.Default.(bool)
+	// aimessageDescCreatedAt is the schema descriptor for created_at field.
+	aimessageDescCreatedAt := aimessageFields[8].Descriptor()
+	// aimessage.DefaultCreatedAt holds the default value on creation for the created_at field.
+	aimessage.DefaultCreatedAt = aimessageDescCreatedAt.Default.(func() time.Time)
+	// aimessageDescID is the schema descriptor for id field.
+	aimessageDescID := aimessageFields[0].Descriptor()
+	// aimessage.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aimessage.IDValidator = aimessageDescID.Validators[0].(func(string) error)
+	aimodelFields := schema.AIModel{}.Fields()
+	_ = aimodelFields
+	// aimodelDescVersion is the schema descriptor for version field.
+	aimodelDescVersion := aimodelFields[4].Descriptor()
+	// aimodel.DefaultVersion holds the default value on creation for the version field.
+	aimodel.DefaultVersion = aimodelDescVersion.Default.(int32)
+	// aimodel.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	aimodel.VersionValidator = aimodelDescVersion.Validators[0].(func(int32) error)
+	// aimodelDescApprovalPolicy is the schema descriptor for approval_policy field.
+	aimodelDescApprovalPolicy := aimodelFields[6].Descriptor()
+	// aimodel.ApprovalPolicyValidator is a validator for the "approval_policy" field. It is called by the builders before save.
+	aimodel.ApprovalPolicyValidator = aimodelDescApprovalPolicy.Validators[0].(func(string) error)
+	// aimodelDescDeleted is the schema descriptor for deleted field.
+	aimodelDescDeleted := aimodelFields[8].Descriptor()
+	// aimodel.DefaultDeleted holds the default value on creation for the deleted field.
+	aimodel.DefaultDeleted = aimodelDescDeleted.Default.(bool)
+	// aimodelDescCreatedAt is the schema descriptor for created_at field.
+	aimodelDescCreatedAt := aimodelFields[9].Descriptor()
+	// aimodel.DefaultCreatedAt holds the default value on creation for the created_at field.
+	aimodel.DefaultCreatedAt = aimodelDescCreatedAt.Default.(func() time.Time)
+	// aimodelDescUpdatedAt is the schema descriptor for updated_at field.
+	aimodelDescUpdatedAt := aimodelFields[10].Descriptor()
+	// aimodel.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	aimodel.DefaultUpdatedAt = aimodelDescUpdatedAt.Default.(func() time.Time)
+	// aimodel.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	aimodel.UpdateDefaultUpdatedAt = aimodelDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// aimodelDescID is the schema descriptor for id field.
+	aimodelDescID := aimodelFields[0].Descriptor()
+	// aimodel.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aimodel.IDValidator = func() func(string) error {
+		validators := aimodelDescID.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(id string) error {
+			for _, fn := range fns {
+				if err := fn(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	airunFields := schema.AIRun{}.Fields()
+	_ = airunFields
+	// airunDescOwnerID is the schema descriptor for owner_id field.
+	airunDescOwnerID := airunFields[1].Descriptor()
+	// airun.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	airun.OwnerIDValidator = airunDescOwnerID.Validators[0].(func(int64) error)
+	// airunDescConversationID is the schema descriptor for conversation_id field.
+	airunDescConversationID := airunFields[2].Descriptor()
+	// airun.ConversationIDValidator is a validator for the "conversation_id" field. It is called by the builders before save.
+	airun.ConversationIDValidator = airunDescConversationID.Validators[0].(func(string) error)
+	// airunDescAgentID is the schema descriptor for agent_id field.
+	airunDescAgentID := airunFields[3].Descriptor()
+	// airun.DefaultAgentID holds the default value on creation for the agent_id field.
+	airun.DefaultAgentID = airunDescAgentID.Default.(string)
+	// airun.AgentIDValidator is a validator for the "agent_id" field. It is called by the builders before save.
+	airun.AgentIDValidator = airunDescAgentID.Validators[0].(func(string) error)
+	// airunDescAgentRevision is the schema descriptor for agent_revision field.
+	airunDescAgentRevision := airunFields[4].Descriptor()
+	// airun.DefaultAgentRevision holds the default value on creation for the agent_revision field.
+	airun.DefaultAgentRevision = airunDescAgentRevision.Default.(int32)
+	// airun.AgentRevisionValidator is a validator for the "agent_revision" field. It is called by the builders before save.
+	airun.AgentRevisionValidator = airunDescAgentRevision.Validators[0].(func(int32) error)
+	// airunDescTokenBudget is the schema descriptor for token_budget field.
+	airunDescTokenBudget := airunFields[5].Descriptor()
+	// airun.DefaultTokenBudget holds the default value on creation for the token_budget field.
+	airun.DefaultTokenBudget = airunDescTokenBudget.Default.(uint32)
+	// airunDescSessionHash is the schema descriptor for session_hash field.
+	airunDescSessionHash := airunFields[6].Descriptor()
+	// airun.DefaultSessionHash holds the default value on creation for the session_hash field.
+	airun.DefaultSessionHash = airunDescSessionHash.Default.(string)
+	// airun.SessionHashValidator is a validator for the "session_hash" field. It is called by the builders before save.
+	airun.SessionHashValidator = airunDescSessionHash.Validators[0].(func(string) error)
+	// airunDescStateLock is the schema descriptor for state_lock field.
+	airunDescStateLock := airunFields[8].Descriptor()
+	// airun.DefaultStateLock holds the default value on creation for the state_lock field.
+	airun.DefaultStateLock = airunDescStateLock.Default.(int32)
+	// airun.StateLockValidator is a validator for the "state_lock" field. It is called by the builders before save.
+	airun.StateLockValidator = airunDescStateLock.Validators[0].(func(int32) error)
+	// airunDescApprovalID is the schema descriptor for approval_id field.
+	airunDescApprovalID := airunFields[9].Descriptor()
+	// airun.DefaultApprovalID holds the default value on creation for the approval_id field.
+	airun.DefaultApprovalID = airunDescApprovalID.Default.(string)
+	// airun.ApprovalIDValidator is a validator for the "approval_id" field. It is called by the builders before save.
+	airun.ApprovalIDValidator = airunDescApprovalID.Validators[0].(func(string) error)
+	// airunDescModelID is the schema descriptor for model_id field.
+	airunDescModelID := airunFields[10].Descriptor()
+	// airun.ModelIDValidator is a validator for the "model_id" field. It is called by the builders before save.
+	airun.ModelIDValidator = airunDescModelID.Validators[0].(func(string) error)
+	// airunDescModelVersion is the schema descriptor for model_version field.
+	airunDescModelVersion := airunFields[11].Descriptor()
+	// airun.ModelVersionValidator is a validator for the "model_version" field. It is called by the builders before save.
+	airun.ModelVersionValidator = airunDescModelVersion.Validators[0].(func(int32) error)
+	// airunDescClientRequestID is the schema descriptor for client_request_id field.
+	airunDescClientRequestID := airunFields[12].Descriptor()
+	// airun.ClientRequestIDValidator is a validator for the "client_request_id" field. It is called by the builders before save.
+	airun.ClientRequestIDValidator = airunDescClientRequestID.Validators[0].(func(string) error)
+	// airunDescRequestDigest is the schema descriptor for request_digest field.
+	airunDescRequestDigest := airunFields[13].Descriptor()
+	// airun.RequestDigestValidator is a validator for the "request_digest" field. It is called by the builders before save.
+	airun.RequestDigestValidator = airunDescRequestDigest.Validators[0].(func(string) error)
+	// airunDescErrorCode is the schema descriptor for error_code field.
+	airunDescErrorCode := airunFields[15].Descriptor()
+	// airun.DefaultErrorCode holds the default value on creation for the error_code field.
+	airun.DefaultErrorCode = airunDescErrorCode.Default.(string)
+	// airun.ErrorCodeValidator is a validator for the "error_code" field. It is called by the builders before save.
+	airun.ErrorCodeValidator = airunDescErrorCode.Validators[0].(func(string) error)
+	// airunDescInputTokens is the schema descriptor for input_tokens field.
+	airunDescInputTokens := airunFields[16].Descriptor()
+	// airun.InputTokensValidator is a validator for the "input_tokens" field. It is called by the builders before save.
+	airun.InputTokensValidator = airunDescInputTokens.Validators[0].(func(int64) error)
+	// airunDescOutputTokens is the schema descriptor for output_tokens field.
+	airunDescOutputTokens := airunFields[17].Descriptor()
+	// airun.OutputTokensValidator is a validator for the "output_tokens" field. It is called by the builders before save.
+	airun.OutputTokensValidator = airunDescOutputTokens.Validators[0].(func(int64) error)
+	// airunDescTotalTokens is the schema descriptor for total_tokens field.
+	airunDescTotalTokens := airunFields[18].Descriptor()
+	// airun.TotalTokensValidator is a validator for the "total_tokens" field. It is called by the builders before save.
+	airun.TotalTokensValidator = airunDescTotalTokens.Validators[0].(func(int64) error)
+	// airunDescStartedAt is the schema descriptor for started_at field.
+	airunDescStartedAt := airunFields[19].Descriptor()
+	// airun.DefaultStartedAt holds the default value on creation for the started_at field.
+	airun.DefaultStartedAt = airunDescStartedAt.Default.(func() time.Time)
+	// airunDescID is the schema descriptor for id field.
+	airunDescID := airunFields[0].Descriptor()
+	// airun.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	airun.IDValidator = airunDescID.Validators[0].(func(string) error)
+	airunquotaFields := schema.AIRunQuota{}.Fields()
+	_ = airunquotaFields
+	// airunquotaDescDay is the schema descriptor for day field.
+	airunquotaDescDay := airunquotaFields[1].Descriptor()
+	// airunquota.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	airunquota.DayValidator = airunquotaDescDay.Validators[0].(func(string) error)
+	// airunquotaDescReservedTokens is the schema descriptor for reserved_tokens field.
+	airunquotaDescReservedTokens := airunquotaFields[2].Descriptor()
+	// airunquota.ReservedTokensValidator is a validator for the "reserved_tokens" field. It is called by the builders before save.
+	airunquota.ReservedTokensValidator = airunquotaDescReservedTokens.Validators[0].(func(int64) error)
+	// airunquotaDescLock is the schema descriptor for lock field.
+	airunquotaDescLock := airunquotaFields[3].Descriptor()
+	// airunquota.DefaultLock holds the default value on creation for the lock field.
+	airunquota.DefaultLock = airunquotaDescLock.Default.(int64)
+	// airunquota.LockValidator is a validator for the "lock" field. It is called by the builders before save.
+	airunquota.LockValidator = airunquotaDescLock.Validators[0].(func(int64) error)
+	// airunquotaDescID is the schema descriptor for id field.
+	airunquotaDescID := airunquotaFields[0].Descriptor()
+	// airunquota.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	airunquota.IDValidator = airunquotaDescID.Validators[0].(func(int64) error)
+	airuntimesettingFields := schema.AIRuntimeSetting{}.Fields()
+	_ = airuntimesettingFields
+	// airuntimesettingDescID is the schema descriptor for id field.
+	airuntimesettingDescID := airuntimesettingFields[0].Descriptor()
+	// airuntimesetting.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	airuntimesetting.IDValidator = airuntimesettingDescID.Validators[0].(func(string) error)
+	aitoolexecutionFields := schema.AIToolExecution{}.Fields()
+	_ = aitoolexecutionFields
+	// aitoolexecutionDescRunID is the schema descriptor for run_id field.
+	aitoolexecutionDescRunID := aitoolexecutionFields[1].Descriptor()
+	// aitoolexecution.RunIDValidator is a validator for the "run_id" field. It is called by the builders before save.
+	aitoolexecution.RunIDValidator = aitoolexecutionDescRunID.Validators[0].(func(string) error)
+	// aitoolexecutionDescOwnerID is the schema descriptor for owner_id field.
+	aitoolexecutionDescOwnerID := aitoolexecutionFields[2].Descriptor()
+	// aitoolexecution.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	aitoolexecution.OwnerIDValidator = aitoolexecutionDescOwnerID.Validators[0].(func(int64) error)
+	// aitoolexecutionDescStatus is the schema descriptor for status field.
+	aitoolexecutionDescStatus := aitoolexecutionFields[3].Descriptor()
+	// aitoolexecution.StatusValidator is a validator for the "status" field. It is called by the builders before save.
+	aitoolexecution.StatusValidator = aitoolexecutionDescStatus.Validators[0].(func(string) error)
+	// aitoolexecutionDescID is the schema descriptor for id field.
+	aitoolexecutionDescID := aitoolexecutionFields[0].Descriptor()
+	// aitoolexecution.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	aitoolexecution.IDValidator = aitoolexecutionDescID.Validators[0].(func(string) error)
 	auditlogFields := schema.AuditLog{}.Fields()
 	_ = auditlogFields
 	// auditlogDescCreatedAt is the schema descriptor for created_at field.
 	auditlogDescCreatedAt := auditlogFields[7].Descriptor()
 	// auditlog.DefaultCreatedAt holds the default value on creation for the created_at field.
 	auditlog.DefaultCreatedAt = auditlogDescCreatedAt.Default.(func() time.Time)
+	authorizationsourceFields := schema.AuthorizationSource{}.Fields()
+	_ = authorizationsourceFields
+	// authorizationsourceDescEpoch is the schema descriptor for epoch field.
+	authorizationsourceDescEpoch := authorizationsourceFields[1].Descriptor()
+	// authorizationsource.EpochValidator is a validator for the "epoch" field. It is called by the builders before save.
+	authorizationsource.EpochValidator = authorizationsourceDescEpoch.Validators[0].(func(int32) error)
+	// authorizationsourceDescUpdatedAt is the schema descriptor for updated_at field.
+	authorizationsourceDescUpdatedAt := authorizationsourceFields[3].Descriptor()
+	// authorizationsource.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	authorizationsource.DefaultUpdatedAt = authorizationsourceDescUpdatedAt.Default.(func() time.Time)
+	// authorizationsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	authorizationsource.UpdateDefaultUpdatedAt = authorizationsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// authorizationsourceDescID is the schema descriptor for id field.
+	authorizationsourceDescID := authorizationsourceFields[0].Descriptor()
+	// authorizationsource.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	authorizationsource.IDValidator = authorizationsourceDescID.Validators[0].(func(string) error)
+	connectorcursorFields := schema.ConnectorCursor{}.Fields()
+	_ = connectorcursorFields
+	// connectorcursorDescScopeKey is the schema descriptor for scope_key field.
+	connectorcursorDescScopeKey := connectorcursorFields[1].Descriptor()
+	// connectorcursor.ScopeKeyValidator is a validator for the "scope_key" field. It is called by the builders before save.
+	connectorcursor.ScopeKeyValidator = connectorcursorDescScopeKey.Validators[0].(func(string) error)
+	// connectorcursorDescCursor is the schema descriptor for cursor field.
+	connectorcursorDescCursor := connectorcursorFields[2].Descriptor()
+	// connectorcursor.DefaultCursor holds the default value on creation for the cursor field.
+	connectorcursor.DefaultCursor = connectorcursorDescCursor.Default.(string)
+	// connectorcursor.CursorValidator is a validator for the "cursor" field. It is called by the builders before save.
+	connectorcursor.CursorValidator = connectorcursorDescCursor.Validators[0].(func(string) error)
+	// connectorcursorDescWake is the schema descriptor for wake field.
+	connectorcursorDescWake := connectorcursorFields[3].Descriptor()
+	// connectorcursor.DefaultWake holds the default value on creation for the wake field.
+	connectorcursor.DefaultWake = connectorcursorDescWake.Default.(int64)
+	// connectorcursor.WakeValidator is a validator for the "wake" field. It is called by the builders before save.
+	connectorcursor.WakeValidator = connectorcursorDescWake.Validators[0].(func(int64) error)
+	// connectorcursorDescSequence is the schema descriptor for sequence field.
+	connectorcursorDescSequence := connectorcursorFields[4].Descriptor()
+	// connectorcursor.DefaultSequence holds the default value on creation for the sequence field.
+	connectorcursor.DefaultSequence = connectorcursorDescSequence.Default.(int64)
+	// connectorcursor.SequenceValidator is a validator for the "sequence" field. It is called by the builders before save.
+	connectorcursor.SequenceValidator = connectorcursorDescSequence.Validators[0].(func(int64) error)
+	// connectorcursorDescLeaseToken is the schema descriptor for lease_token field.
+	connectorcursorDescLeaseToken := connectorcursorFields[5].Descriptor()
+	// connectorcursor.DefaultLeaseToken holds the default value on creation for the lease_token field.
+	connectorcursor.DefaultLeaseToken = connectorcursorDescLeaseToken.Default.(string)
+	// connectorcursor.LeaseTokenValidator is a validator for the "lease_token" field. It is called by the builders before save.
+	connectorcursor.LeaseTokenValidator = connectorcursorDescLeaseToken.Validators[0].(func(string) error)
+	// connectorcursorDescErrorCode is the schema descriptor for error_code field.
+	connectorcursorDescErrorCode := connectorcursorFields[9].Descriptor()
+	// connectorcursor.DefaultErrorCode holds the default value on creation for the error_code field.
+	connectorcursor.DefaultErrorCode = connectorcursorDescErrorCode.Default.(string)
+	// connectorcursor.ErrorCodeValidator is a validator for the "error_code" field. It is called by the builders before save.
+	connectorcursor.ErrorCodeValidator = connectorcursorDescErrorCode.Validators[0].(func(string) error)
+	// connectorcursorDescID is the schema descriptor for id field.
+	connectorcursorDescID := connectorcursorFields[0].Descriptor()
+	// connectorcursor.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	connectorcursor.IDValidator = connectorcursorDescID.Validators[0].(func(string) error)
+	connectorwebhookreceiptFields := schema.ConnectorWebhookReceipt{}.Fields()
+	_ = connectorwebhookreceiptFields
+	// connectorwebhookreceiptDescID is the schema descriptor for id field.
+	connectorwebhookreceiptDescID := connectorwebhookreceiptFields[0].Descriptor()
+	// connectorwebhookreceipt.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	connectorwebhookreceipt.IDValidator = connectorwebhookreceiptDescID.Validators[0].(func(string) error)
 	departmentgrantFields := schema.DepartmentGrant{}.Fields()
 	_ = departmentgrantFields
 	// departmentgrantDescIncludeDescendants is the schema descriptor for include_descendants field.
 	departmentgrantDescIncludeDescendants := departmentgrantFields[2].Descriptor()
 	// departmentgrant.DefaultIncludeDescendants holds the default value on creation for the include_descendants field.
 	departmentgrant.DefaultIncludeDescendants = departmentgrantDescIncludeDescendants.Default.(bool)
+	externalidentityFields := schema.ExternalIdentity{}.Fields()
+	_ = externalidentityFields
+	// externalidentityDescSourceID is the schema descriptor for source_id field.
+	externalidentityDescSourceID := externalidentityFields[0].Descriptor()
+	// externalidentity.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	externalidentity.SourceIDValidator = externalidentityDescSourceID.Validators[0].(func(string) error)
+	// externalidentityDescUserID is the schema descriptor for user_id field.
+	externalidentityDescUserID := externalidentityFields[1].Descriptor()
+	// externalidentity.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	externalidentity.UserIDValidator = externalidentityDescUserID.Validators[0].(func(int64) error)
+	// externalidentityDescVersion is the schema descriptor for version field.
+	externalidentityDescVersion := externalidentityFields[2].Descriptor()
+	// externalidentity.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	externalidentity.VersionValidator = externalidentityDescVersion.Validators[0].(func(int32) error)
+	// externalidentityDescSubjectHash is the schema descriptor for subject_hash field.
+	externalidentityDescSubjectHash := externalidentityFields[3].Descriptor()
+	// externalidentity.SubjectHashValidator is a validator for the "subject_hash" field. It is called by the builders before save.
+	externalidentity.SubjectHashValidator = externalidentityDescSubjectHash.Validators[0].(func(string) error)
+	// externalidentityDescUpdatedAt is the schema descriptor for updated_at field.
+	externalidentityDescUpdatedAt := externalidentityFields[5].Descriptor()
+	// externalidentity.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	externalidentity.DefaultUpdatedAt = externalidentityDescUpdatedAt.Default.(func() time.Time)
+	// externalidentity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	externalidentity.UpdateDefaultUpdatedAt = externalidentityDescUpdatedAt.UpdateDefault.(func() time.Time)
+	knowledgeindexjobFields := schema.KnowledgeIndexJob{}.Fields()
+	_ = knowledgeindexjobFields
+	// knowledgeindexjobDescScope is the schema descriptor for scope field.
+	knowledgeindexjobDescScope := knowledgeindexjobFields[1].Descriptor()
+	// knowledgeindexjob.ScopeValidator is a validator for the "scope" field. It is called by the builders before save.
+	knowledgeindexjob.ScopeValidator = knowledgeindexjobDescScope.Validators[0].(func(string) error)
+	// knowledgeindexjobDescLeaseToken is the schema descriptor for lease_token field.
+	knowledgeindexjobDescLeaseToken := knowledgeindexjobFields[5].Descriptor()
+	// knowledgeindexjob.DefaultLeaseToken holds the default value on creation for the lease_token field.
+	knowledgeindexjob.DefaultLeaseToken = knowledgeindexjobDescLeaseToken.Default.(string)
+	// knowledgeindexjob.LeaseTokenValidator is a validator for the "lease_token" field. It is called by the builders before save.
+	knowledgeindexjob.LeaseTokenValidator = knowledgeindexjobDescLeaseToken.Validators[0].(func(string) error)
+	// knowledgeindexjobDescAttempts is the schema descriptor for attempts field.
+	knowledgeindexjobDescAttempts := knowledgeindexjobFields[6].Descriptor()
+	// knowledgeindexjob.DefaultAttempts holds the default value on creation for the attempts field.
+	knowledgeindexjob.DefaultAttempts = knowledgeindexjobDescAttempts.Default.(int32)
+	// knowledgeindexjob.AttemptsValidator is a validator for the "attempts" field. It is called by the builders before save.
+	knowledgeindexjob.AttemptsValidator = knowledgeindexjobDescAttempts.Validators[0].(func(int32) error)
+	// knowledgeindexjobDescFailure is the schema descriptor for failure field.
+	knowledgeindexjobDescFailure := knowledgeindexjobFields[7].Descriptor()
+	// knowledgeindexjob.DefaultFailure holds the default value on creation for the failure field.
+	knowledgeindexjob.DefaultFailure = knowledgeindexjobDescFailure.Default.(string)
+	// knowledgeindexjob.FailureValidator is a validator for the "failure" field. It is called by the builders before save.
+	knowledgeindexjob.FailureValidator = knowledgeindexjobDescFailure.Validators[0].(func(string) error)
+	// knowledgeindexjobDescID is the schema descriptor for id field.
+	knowledgeindexjobDescID := knowledgeindexjobFields[0].Descriptor()
+	// knowledgeindexjob.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgeindexjob.IDValidator = knowledgeindexjobDescID.Validators[0].(func(string) error)
+	knowledgeoutboxFields := schema.KnowledgeOutbox{}.Fields()
+	_ = knowledgeoutboxFields
+	// knowledgeoutboxDescLeaseToken is the schema descriptor for lease_token field.
+	knowledgeoutboxDescLeaseToken := knowledgeoutboxFields[1].Descriptor()
+	// knowledgeoutbox.DefaultLeaseToken holds the default value on creation for the lease_token field.
+	knowledgeoutbox.DefaultLeaseToken = knowledgeoutboxDescLeaseToken.Default.(string)
+	// knowledgeoutbox.LeaseTokenValidator is a validator for the "lease_token" field. It is called by the builders before save.
+	knowledgeoutbox.LeaseTokenValidator = knowledgeoutboxDescLeaseToken.Validators[0].(func(string) error)
+	// knowledgeoutboxDescAttempts is the schema descriptor for attempts field.
+	knowledgeoutboxDescAttempts := knowledgeoutboxFields[2].Descriptor()
+	// knowledgeoutbox.DefaultAttempts holds the default value on creation for the attempts field.
+	knowledgeoutbox.DefaultAttempts = knowledgeoutboxDescAttempts.Default.(int32)
+	// knowledgeoutbox.AttemptsValidator is a validator for the "attempts" field. It is called by the builders before save.
+	knowledgeoutbox.AttemptsValidator = knowledgeoutboxDescAttempts.Validators[0].(func(int32) error)
+	// knowledgeoutboxDescAvailableAt is the schema descriptor for available_at field.
+	knowledgeoutboxDescAvailableAt := knowledgeoutboxFields[3].Descriptor()
+	// knowledgeoutbox.DefaultAvailableAt holds the default value on creation for the available_at field.
+	knowledgeoutbox.DefaultAvailableAt = knowledgeoutboxDescAvailableAt.Default.(func() time.Time)
+	// knowledgeoutboxDescLeaseUntil is the schema descriptor for lease_until field.
+	knowledgeoutboxDescLeaseUntil := knowledgeoutboxFields[4].Descriptor()
+	// knowledgeoutbox.DefaultLeaseUntil holds the default value on creation for the lease_until field.
+	knowledgeoutbox.DefaultLeaseUntil = knowledgeoutboxDescLeaseUntil.Default.(func() time.Time)
+	// knowledgeoutboxDescDone is the schema descriptor for done field.
+	knowledgeoutboxDescDone := knowledgeoutboxFields[5].Descriptor()
+	// knowledgeoutbox.DefaultDone holds the default value on creation for the done field.
+	knowledgeoutbox.DefaultDone = knowledgeoutboxDescDone.Default.(bool)
+	// knowledgeoutboxDescID is the schema descriptor for id field.
+	knowledgeoutboxDescID := knowledgeoutboxFields[0].Descriptor()
+	// knowledgeoutbox.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgeoutbox.IDValidator = knowledgeoutboxDescID.Validators[0].(func(string) error)
+	knowledgeresourceFields := schema.KnowledgeResource{}.Fields()
+	_ = knowledgeresourceFields
+	// knowledgeresourceDescSourceID is the schema descriptor for source_id field.
+	knowledgeresourceDescSourceID := knowledgeresourceFields[1].Descriptor()
+	// knowledgeresource.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	knowledgeresource.SourceIDValidator = knowledgeresourceDescSourceID.Validators[0].(func(string) error)
+	// knowledgeresourceDescDatasetID is the schema descriptor for dataset_id field.
+	knowledgeresourceDescDatasetID := knowledgeresourceFields[2].Descriptor()
+	// knowledgeresource.DatasetIDValidator is a validator for the "dataset_id" field. It is called by the builders before save.
+	knowledgeresource.DatasetIDValidator = knowledgeresourceDescDatasetID.Validators[0].(func(string) error)
+	// knowledgeresourceDescID is the schema descriptor for id field.
+	knowledgeresourceDescID := knowledgeresourceFields[0].Descriptor()
+	// knowledgeresource.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgeresource.IDValidator = knowledgeresourceDescID.Validators[0].(func(string) error)
+	knowledgerevisionFields := schema.KnowledgeRevision{}.Fields()
+	_ = knowledgerevisionFields
+	// knowledgerevisionDescSourceID is the schema descriptor for source_id field.
+	knowledgerevisionDescSourceID := knowledgerevisionFields[1].Descriptor()
+	// knowledgerevision.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	knowledgerevision.SourceIDValidator = knowledgerevisionDescSourceID.Validators[0].(func(string) error)
+	// knowledgerevisionDescDatasetID is the schema descriptor for dataset_id field.
+	knowledgerevisionDescDatasetID := knowledgerevisionFields[2].Descriptor()
+	// knowledgerevision.DatasetIDValidator is a validator for the "dataset_id" field. It is called by the builders before save.
+	knowledgerevision.DatasetIDValidator = knowledgerevisionDescDatasetID.Validators[0].(func(string) error)
+	// knowledgerevisionDescID is the schema descriptor for id field.
+	knowledgerevisionDescID := knowledgerevisionFields[0].Descriptor()
+	// knowledgerevision.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgerevision.IDValidator = knowledgerevisionDescID.Validators[0].(func(string) error)
+	knowledgesyncFields := schema.KnowledgeSync{}.Fields()
+	_ = knowledgesyncFields
+	// knowledgesyncDescSourceID is the schema descriptor for source_id field.
+	knowledgesyncDescSourceID := knowledgesyncFields[1].Descriptor()
+	// knowledgesync.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	knowledgesync.SourceIDValidator = knowledgesyncDescSourceID.Validators[0].(func(string) error)
+	// knowledgesyncDescDatasetID is the schema descriptor for dataset_id field.
+	knowledgesyncDescDatasetID := knowledgesyncFields[2].Descriptor()
+	// knowledgesync.DatasetIDValidator is a validator for the "dataset_id" field. It is called by the builders before save.
+	knowledgesync.DatasetIDValidator = knowledgesyncDescDatasetID.Validators[0].(func(string) error)
+	// knowledgesyncDescID is the schema descriptor for id field.
+	knowledgesyncDescID := knowledgesyncFields[0].Descriptor()
+	// knowledgesync.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgesync.IDValidator = knowledgesyncDescID.Validators[0].(func(string) error)
+	knowledgetaskFields := schema.KnowledgeTask{}.Fields()
+	_ = knowledgetaskFields
+	// knowledgetaskDescSourceID is the schema descriptor for source_id field.
+	knowledgetaskDescSourceID := knowledgetaskFields[1].Descriptor()
+	// knowledgetask.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	knowledgetask.SourceIDValidator = knowledgetaskDescSourceID.Validators[0].(func(string) error)
+	// knowledgetaskDescDatasetID is the schema descriptor for dataset_id field.
+	knowledgetaskDescDatasetID := knowledgetaskFields[2].Descriptor()
+	// knowledgetask.DatasetIDValidator is a validator for the "dataset_id" field. It is called by the builders before save.
+	knowledgetask.DatasetIDValidator = knowledgetaskDescDatasetID.Validators[0].(func(string) error)
+	// knowledgetaskDescID is the schema descriptor for id field.
+	knowledgetaskDescID := knowledgetaskFields[0].Descriptor()
+	// knowledgetask.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgetask.IDValidator = knowledgetaskDescID.Validators[0].(func(string) error)
+	knowledgevectorrouteFields := schema.KnowledgeVectorRoute{}.Fields()
+	_ = knowledgevectorrouteFields
+	// knowledgevectorrouteDescRevision is the schema descriptor for revision field.
+	knowledgevectorrouteDescRevision := knowledgevectorrouteFields[1].Descriptor()
+	// knowledgevectorroute.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	knowledgevectorroute.RevisionValidator = knowledgevectorrouteDescRevision.Validators[0].(func(int32) error)
+	// knowledgevectorrouteDescID is the schema descriptor for id field.
+	knowledgevectorrouteDescID := knowledgevectorrouteFields[0].Descriptor()
+	// knowledgevectorroute.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	knowledgevectorroute.IDValidator = knowledgevectorrouteDescID.Validators[0].(func(string) error)
 	moduleFields := schema.Module{}.Fields()
 	_ = moduleFields
 	// moduleDescName is the schema descriptor for name field.
@@ -204,40 +710,44 @@ func init() {
 	userDescDisabled := userFields[4].Descriptor()
 	// user.DefaultDisabled holds the default value on creation for the disabled field.
 	user.DefaultDisabled = userDescDisabled.Default.(bool)
+	// userDescDailyAiTokenBudget is the schema descriptor for daily_ai_token_budget field.
+	userDescDailyAiTokenBudget := userFields[5].Descriptor()
+	// user.DefaultDailyAiTokenBudget holds the default value on creation for the daily_ai_token_budget field.
+	user.DefaultDailyAiTokenBudget = userDescDailyAiTokenBudget.Default.(uint32)
 	// userDescSystem is the schema descriptor for system field.
-	userDescSystem := userFields[5].Descriptor()
+	userDescSystem := userFields[6].Descriptor()
 	// user.DefaultSystem holds the default value on creation for the system field.
 	user.DefaultSystem = userDescSystem.Default.(bool)
 	// userDescInitialPasswordUsed is the schema descriptor for initial_password_used field.
-	userDescInitialPasswordUsed := userFields[6].Descriptor()
+	userDescInitialPasswordUsed := userFields[7].Descriptor()
 	// user.DefaultInitialPasswordUsed holds the default value on creation for the initial_password_used field.
 	user.DefaultInitialPasswordUsed = userDescInitialPasswordUsed.Default.(bool)
 	// userDescTotpEnabled is the schema descriptor for totp_enabled field.
-	userDescTotpEnabled := userFields[8].Descriptor()
+	userDescTotpEnabled := userFields[9].Descriptor()
 	// user.DefaultTotpEnabled holds the default value on creation for the totp_enabled field.
 	user.DefaultTotpEnabled = userDescTotpEnabled.Default.(bool)
 	// userDescSource is the schema descriptor for source field.
-	userDescSource := userFields[9].Descriptor()
+	userDescSource := userFields[10].Descriptor()
 	// user.DefaultSource holds the default value on creation for the source field.
 	user.DefaultSource = userDescSource.Default.(string)
 	// userDescThemePreset is the schema descriptor for theme_preset field.
-	userDescThemePreset := userFields[11].Descriptor()
+	userDescThemePreset := userFields[12].Descriptor()
 	// user.DefaultThemePreset holds the default value on creation for the theme_preset field.
 	user.DefaultThemePreset = userDescThemePreset.Default.(string)
 	// userDescThemeMode is the schema descriptor for theme_mode field.
-	userDescThemeMode := userFields[12].Descriptor()
+	userDescThemeMode := userFields[13].Descriptor()
 	// user.DefaultThemeMode holds the default value on creation for the theme_mode field.
 	user.DefaultThemeMode = userDescThemeMode.Default.(string)
 	// userDescThemeConfig is the schema descriptor for theme_config field.
-	userDescThemeConfig := userFields[13].Descriptor()
+	userDescThemeConfig := userFields[14].Descriptor()
 	// user.DefaultThemeConfig holds the default value on creation for the theme_config field.
 	user.DefaultThemeConfig = userDescThemeConfig.Default.(string)
 	// userDescCreatedAt is the schema descriptor for created_at field.
-	userDescCreatedAt := userFields[16].Descriptor()
+	userDescCreatedAt := userFields[17].Descriptor()
 	// user.DefaultCreatedAt holds the default value on creation for the created_at field.
 	user.DefaultCreatedAt = userDescCreatedAt.Default.(func() time.Time)
 	// userDescUpdatedAt is the schema descriptor for updated_at field.
-	userDescUpdatedAt := userFields[17].Descriptor()
+	userDescUpdatedAt := userFields[18].Descriptor()
 	// user.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	user.DefaultUpdatedAt = userDescUpdatedAt.Default.(func() time.Time)
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.

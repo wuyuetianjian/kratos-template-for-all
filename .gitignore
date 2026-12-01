@@ -23,6 +23,7 @@ go.work.sum
 
 # Local environment
 .env
+/configs/config.local.yaml
 
 # OS files
 Thumbs.db

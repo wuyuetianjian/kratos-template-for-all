@@ -10,6 +10,190 @@ message Bootstrap {
   Data data = 2;
   Registry registry = 3;
   Config config = 4;
+  AI ai = 5;
+}
+
+message AI {
+  bool enabled = 1;
+  ModelCenter model_center = 2;
+  AgentChat chat = 3;
+  AuthorizationCenter authorization = 4;
+  KnowledgeGateway knowledge = 5;
+  KnowledgeSearch retrieval = 6;
+  AgentRuntime runtime = 7;
+  ConnectorSettings connectors = 8;
+  WebSearch web_search = 9;
+}
+
+message WebSearch {
+  bool enabled = 1;
+  string endpoint = 2;
+  repeated string cidrs = 3;
+  string source_id = 4;
+  string dataset_id = 5;
+  uint32 max_results = 6;
+  string api_key = 7;
+}
+
+message ConnectorSettings {
+  message Connector {
+    string id = 1;
+    string kind = 2;
+    string source_id = 3;
+    string dataset_id = 4;
+    string identity_domain = 5;
+    string policy_version = 6;
+    string feed_url = 7;
+    repeated string feed_cidrs = 8;
+    string authorization_url = 9;
+    repeated string authorization_cidrs = 10;
+    string native_url = 11;
+    repeated string native_cidrs = 12;
+    string space_id = 13;
+    string broker_url = 14;
+    repeated string broker_cidrs = 15;
+    string classification = 16;
+    string feed_token = 17;
+    string authorization_token = 18;
+    string content_account_token = 19;
+    string acl_account_token = 20;
+    string webhook_secret = 21;
+    string native_token = 22;
+    string broker_token = 23;
+    string delegation_secret = 24;
+    string model_policy_id = 25;
+  }
+  bool enabled = 1;
+  google.protobuf.Duration poll_interval = 2;
+  google.protobuf.Duration request_timeout = 3;
+  google.protobuf.Duration lease = 4;
+  google.protobuf.Duration webhook_window = 5;
+  uint32 page_size = 6;
+  uint32 response_max_bytes = 7;
+  repeated Connector instances = 8;
+  uint32 native_parallelism = 9;
+}
+
+message AgentRuntime {
+  message MCPTool {
+    string name = 1;
+    string remote_name = 2;
+    string endpoint = 3;
+    repeated string cidrs = 4;
+    string description = 5;
+    string input_schema = 6;
+    string source_id = 7;
+    string dataset_id = 8;
+    string resource_id = 9;
+    string classification = 10;
+    string access_token = 11;
+  }
+  bool enabled = 1;
+  uint32 max_steps = 2;
+  uint32 max_concurrent_runs = 3;
+  uint32 daily_token_budget = 4;
+  uint32 max_run_tokens = 5;
+  google.protobuf.Duration tool_timeout = 6;
+  google.protobuf.Duration approval_ttl = 7;
+  uint32 tool_result_max_bytes = 8;
+  repeated MCPTool mcp_tools = 9;
+}
+
+message KnowledgeSearch {
+  message Scope {
+    string source_id = 1;
+    string dataset_id = 2;
+    string max_classification = 3;
+    string model_policy_id = 4;
+  }
+  bool enabled = 1;
+  string vector_url = 2;
+  repeated string vector_cidrs = 3;
+  string vector_api_key = 4;
+  string embedding_model_id = 5;
+  int32 embedding_model_version = 6;
+  uint32 dimensions = 7;
+  uint32 chunk_chars = 8;
+  uint32 overlap_chars = 9;
+  uint32 candidate_limit = 10;
+  uint32 result_limit = 11;
+  uint32 scope_limit = 12;
+  uint32 rrf_constant = 13;
+  string rerank_model_id = 14;
+  int32 rerank_model_version = 15;
+  repeated Scope scopes = 16;
+  google.protobuf.Duration request_timeout = 17;
+  google.protobuf.Duration worker_interval = 18;
+}
+
+message KnowledgeGateway {
+  bool enabled = 1;
+  uint32 max_inline_bytes = 2;
+  uint32 max_request_bytes = 3;
+  uint32 max_batch = 4;
+  uint32 max_sync_items = 5;
+  uint32 max_attempts = 6;
+  google.protobuf.Duration poll_interval = 7;
+  google.protobuf.Duration lease = 8;
+  google.protobuf.Duration operation_timeout = 9;
+  google.protobuf.Duration retry_delay = 10;
+  string object_endpoint = 11;
+  string bucket = 12;
+  string region = 13;
+  string access_key_env = 14;
+  string secret_key_env = 15;
+  bool object_tls = 16;
+  repeated string object_cidrs = 17;
+  string storage_access_key = 18;
+  string storage_secret_key = 19;
+}
+
+message AuthorizationCenter {
+  message Provider {
+    string id = 1;
+    string url = 2;
+    repeated string cidrs = 3;
+    string token_env = 4;
+    string runtime_token = 5;
+  }
+  bool enabled = 1;
+  bool enable_simulated = 2;
+  uint32 max_batch = 3;
+  uint32 max_policy_bytes = 4;
+  uint32 max_provider_response_bytes = 5;
+  google.protobuf.Duration provider_timeout = 6;
+  google.protobuf.Duration permit_ttl = 7;
+  repeated Provider providers = 8;
+  google.protobuf.Duration identity_ttl = 9;
+}
+
+message AgentChat {
+  bool enabled = 1;
+  uint32 message_max_bytes = 2;
+  uint32 response_max_bytes = 3;
+  uint32 context_turns = 4;
+  google.protobuf.Duration run_timeout = 5;
+  google.protobuf.Duration storage_timeout = 6;
+  google.protobuf.Duration cancel_poll = 7;
+  google.protobuf.Duration heartbeat = 8;
+}
+
+message ModelCenter {
+  message Endpoint {
+    string base_url = 1;
+    repeated string cidrs = 2;
+    // external, internal or isolated
+    string zone = 3;
+    string region = 4;
+    string retention_policy = 5;
+    bool allow_insecure_http = 6;
+  }
+  repeated Endpoint endpoints = 1;
+  // Maps key IDs to environment variable names holding base64 AES-256 keys.
+  map<string, string> credential_key_env = 2;
+  string active_credential_key_id = 3;
+  uint32 max_timeout_seconds = 4;
+  uint32 max_response_bytes = 5;
 }
 
 message Server {
@@ -19,6 +203,7 @@ message Server {
     google.protobuf.Duration timeout = 3;
     string public_url = 4;
     repeated string allowed_origins = 5;
+    google.protobuf.Duration external_settings_timeout = 6;
   }
   message GRPC {
     string network = 1;
@@ -27,6 +212,7 @@ message Server {
   }
   HTTP http = 1;
   GRPC grpc = 2;
+  google.protobuf.Duration ai_settings_refresh_interval = 3;
 }
 
 message Data {

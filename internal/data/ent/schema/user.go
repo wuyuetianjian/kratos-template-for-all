@@ -23,6 +23,7 @@ func (User) Fields() []ent.Field {
 		field.String("display_name").Optional(),
 		field.String("email").Optional(),
 		field.Bool("disabled").Default(false),
+		field.Uint32("daily_ai_token_budget").Default(0),
 		field.Bool("system").Default(false),
 		field.Bool("initial_password_used").Default(true),
 		field.String("totp_secret").Optional().Sensitive(),

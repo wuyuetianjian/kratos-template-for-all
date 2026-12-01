@@ -1,5 +1,31 @@
 # Kratos 项目模板
 
+在「用户管理」为账号设置个人每日 Agent Token 总额度，留空时使用 AI 设置的全局默认值。[Agent 运行配置](docs/temperate-agent-p07.md)
+
+网页搜索的审批卡片展示最终发出的搜索词。模型改写搜索词时，若本轮用户原文符合搜索长度限制，则使用原文。
+
+本机 Ollama 支持回环地址。模型白名单需选择隔离区、允许 HTTP，并填写显式端口和单地址 CIDR。[模型中心配置](docs/temperate-agent-p02.md)
+
+在后端仓库运行 `./scripts/stop-backend.sh --list` 查看本地后端进程，去掉 `--list` 即可强制关闭。[本地关闭说明](docs/stop-local-backend.md)
+
+在外部来源登记并启用网页搜索使用的本地来源和数据集，再验证网页搜索配置并在 Agent 中绑定同一对 ID。关闭网页搜索后可以清除密钥。配置、Agent 绑定和审批流程见 [网页搜索说明](docs/temperate-agent-web-search.md)。
+
+AI Agent 基础工程由 Wire 初始化四个中心。AI 总开关默认关闭。P01–P08 的运行配置在「AI 设置」保存至数据库，校验通过后即时应用，其他副本按配置间隔刷新。[P01 基础工程](docs/temperate-agent-p01.md) · [AI 配置热加载](docs/temperate-agent-ai-reload.md)
+
+模型中心支持模型配置、凭据加密与轮换、分级审批、分类默认模型及能力检测。启用前应用 Ent 表结构并配置出站规则和密钥环。HTTP 模型能力检测使用 `server.http.external_settings_timeout`。本地 VS Code 调试需从 Git 忽略的 `.env` 加载凭据加密密钥。[P02 接口与部署配置](docs/temperate-agent-p02.md)
+
+Agent 对话支持鉴权流式响应、本人历史、模型切换、取消和 Token 用量。启用前应用会话表结构，并为 LLM 批准内部数据。[P03 接口与部署配置](docs/temperate-agent-p03.md)
+
+权限中心提供外部身份审核、数据集与资源 ACL、源端实时判定和一次性工具授权。应用 Ent 表结构后可启用 `ai.authorization.enabled`。[P04 配置示例、角色授权与 Provider 协议](docs/temperate-agent-p04.md#服务配置)
+
+知识入库支持标准 HTTP 与 gRPC 接口、ACL 和身份同步、Outbox 任务及私有 MinIO，处理完成的资源进入待索引状态。[P05 配置与接口](docs/temperate-agent-p05.md)
+
+知识检索使用 Qdrant、稠密与稀疏双路过滤和权威发布复核，并通过内部 gRPC 提供检索与授权读取。[P06 配置与接口](docs/temperate-agent-p06.md)
+
+Agent 支持模型、数据集和工具绑定、权限复核、授权引用、MCP 单次审批和运行配额。[P07 运行配置](docs/temperate-agent-p07.md)
+
+外部来源支持通用 REST 和 Confluence Cloud、签名 Webhook、增量轮询、委托身份与原生文件权限复核。[P08 接入说明](docs/temperate-agent-p08.md)
+
 [English](README.md) | 简体中文
 
 这是一个用于创建 Kratos 服务的项目模板，内置 HTTP 和 gRPC 传输、protobuf
@@ -653,11 +679,15 @@ before/after 对比。TOTP 密钥、二维码地址和一次性验证码不会�
 例如 `login`、`create`、`update`、`delete`、`kick`、`setup_2fa`、
 `enable_2fa`、`disable_2fa`、`admin_reset_2fa`。
 
+## 生产部署与恢复
+
+生产数据库、对象存储、向量库和采集端点走私网。恢复模式暂停 AI 功能与后台 Worker，保留数据库设置。外部系统和模型连接需通过服务端验证后才会保存。查看 [P10 部署、回滚与恢复](docs/temperate-agent-p10.md)。
+
 ## Docker
 
 ```bash
 docker build -t <your-image-name> .
-docker run --rm -p 8000:8000 -p 9000:9000 \
-  -v </path/to/your/configs>:/data/conf \
+docker run --rm -p 127.0.0.1:8000:8000 \
+  -v /path/to/config.yaml:/data/conf/config.yaml:ro \
   <your-image-name>
 ```

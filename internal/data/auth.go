@@ -6,7 +6,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/agent"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/biz"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/connector"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent"
 	entmodule "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	entorganizationunit "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
@@ -15,12 +17,17 @@ import (
 	entuser "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/user"
 	entuserrolescope "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/userrolescope"
 	entusersession "github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/usersession"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/knowledge"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/go-kratos/kratos/v3/errors"
+	aiv1 "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1"
+	knowledgev1 "github.com/wuyuetianjian/kratos-template-for-all/api/knowledge/v1"
 	v1 "github.com/wuyuetianjian/kratos-template-for-all/api/temperate/v1"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/authorization"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/predicate"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/modelcenter"
 )
 
 type authRepo struct {
@@ -77,7 +84,216 @@ func NewAuthRepo(data *Data) biz.AuthRepo {
 	return &authRepo{data: data}
 }
 
+func (r *authRepo) ensureModelPermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_models", "AI model center", true)
+	if err != nil {
+		return err
+	}
+	for _, permission := range []struct{ action, operation, description string }{
+		{"list", aiv1.OperationModelCenterServiceListModels, "List models"},
+		{"get", aiv1.OperationModelCenterServiceGetModel, "View a model"},
+		{"create", aiv1.OperationModelCenterServiceCreateModel, "Create a model"},
+		{"update", aiv1.OperationModelCenterServiceUpdateModel, "Edit or enable a model"},
+		{"delete", aiv1.OperationModelCenterServiceDeleteModel, "Delete a model"},
+		{"rotate_key", aiv1.OperationModelCenterServiceRotateModelKey, "Rotate model credentials"},
+		{"approve", aiv1.OperationModelCenterServiceSetModelApproval, "Approve or revoke model data classes"},
+		{"set_default", aiv1.OperationModelCenterServiceSetDefaultModel, "Set a default model"},
+		{"check", aiv1.OperationModelCenterServiceCheckModel, "Check model capabilities"},
+		{"use", modelcenter.UseOperation, "Use approved models"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, permission.action, permission.operation, permission.description, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *authRepo) ensureConversationPermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_conversations", "AI assistant conversations", true)
+	if err != nil {
+		return err
+	}
+	for _, permission := range []struct{ action, operation, description string }{
+		{"status", aiv1.OperationAgentConversationServiceGetChatStatus, "View assistant availability"},
+		{"models", aiv1.OperationAgentConversationServiceListChatModels, "List assistant models"},
+		{"list", aiv1.OperationAgentConversationServiceListConversations, "List own conversations"},
+		{"get", aiv1.OperationAgentConversationServiceGetConversation, "View own conversation"},
+		{"create", aiv1.OperationAgentConversationServiceCreateConversation, "Create a conversation"},
+		{"archive", aiv1.OperationAgentConversationServiceDeleteConversation, "Archive own conversation"},
+		{"history", aiv1.OperationAgentConversationServiceListMessages, "Read own conversation history"},
+		{"chat", aiv1.OperationAgentConversationServiceChat, "Start a conversation run"},
+		{"run", aiv1.OperationAgentConversationServiceGetRun, "Read own run status"},
+		{"cancel", aiv1.OperationAgentConversationServiceCancelRun, "Cancel own run"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, permission.action, permission.operation, permission.description, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *authRepo) ensureAuthorizationPermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_authorization", "AI authorization center", true)
+	if err != nil {
+		return err
+	}
+	for _, permission := range []struct{ action, operation, description string }{
+		{"check", aiv1.OperationAuthorizationServiceCheckPermission, "Check own authorization"},
+		{"batch", aiv1.OperationAuthorizationServiceBatchCheckPermissions, "Check own authorization in batch"},
+		{"scope", aiv1.OperationAuthorizationServiceGetDatasetScope, "View own dataset scope"},
+		{"list_policies", aiv1.OperationAuthorizationServiceListSourcePolicies, "List source policies"},
+		{"read_policy", aiv1.OperationAuthorizationServiceGetSourcePolicy, "Read source policy"},
+		{"write_policy", aiv1.OperationAuthorizationServicePutSourcePolicy, "Write source policy"},
+		{"submit_identity", aiv1.OperationAuthorizationServiceSubmitIdentity, "Submit evidence for external identity"},
+		{"read_identity", aiv1.OperationAuthorizationServiceGetIdentity, "Inspect external identity evidence"},
+		{"review_identity", aiv1.OperationAuthorizationServiceReviewIdentity, "Review or revoke external identity"},
+		{"knowledge_read", string(authorization.ReadKnowledge), "Read authorized knowledge"},
+		{"knowledge_ingest", string(authorization.Ingest), "Ingest within authorized source scope"},
+		{"acl_publish", string(authorization.PublishACL), "Publish ACL within authorized source scope"},
+		{"run_agent", string(authorization.RunAgent), "Use an authorized agent run"},
+		{"execute_tool", authorization.ToolOperation, "Execute authorized agent tools"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, permission.action, permission.operation, permission.description, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *authRepo) ensureAISettingsPermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_runtime_settings", "AI runtime settings", true)
+	if err != nil {
+		return err
+	}
+	if _, err := r.ensurePermission(ctx, module, "read", aiv1.OperationAIRuntimeSettingsServiceGetAIRuntimeSettings, "Read AI runtime settings", true); err != nil {
+		return err
+	}
+	_, err = r.ensurePermission(ctx, module, "write", aiv1.OperationAIRuntimeSettingsServiceUpdateAIRuntimeSettings, "Update AI runtime settings", true)
+	return err
+}
+
+func (r *authRepo) ensureKnowledgePermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_knowledge_gateway", "AI knowledge gateway", true)
+	if err != nil {
+		return err
+	}
+	for _, permission := range []struct{ action, operation, description string }{
+		{"inventory", knowledgev1.OperationKnowledgeGatewayServiceListInventory, "List metadata within authorized datasets"},
+		{"inventory_scope", authorization.ManageKnowledgeOperation, "Access knowledge console within authorized datasets"},
+		{"file_acl", knowledgev1.OperationKnowledgeGatewayServiceUpdateFileACL, "Manage local file ACLs within authorized datasets"},
+		{"ingest", knowledgev1.OperationKnowledgeGatewayServiceIngest, "Ingest"},
+		{"batch_ingest", knowledgev1.OperationKnowledgeGatewayServiceBatchIngest, "Batch ingest"},
+		{"replace_acl", knowledgev1.OperationKnowledgeGatewayServiceReplaceACL, "Replace acl"},
+		{"batch_replace_acl", knowledgev1.OperationKnowledgeGatewayServiceBatchReplaceACL, "Batch replace acl"},
+		{"revoke", knowledgev1.OperationKnowledgeGatewayServiceRevoke, "Revoke"},
+		{"delete_resource", knowledgev1.OperationKnowledgeGatewayServiceDeleteResource, "Delete resource"},
+		{"move", knowledgev1.OperationKnowledgeGatewayServiceMove, "Move"},
+		{"retry_task", knowledgev1.OperationKnowledgeGatewayServiceRetryTask, "Retry task"},
+		{"get_task", knowledgev1.OperationKnowledgeGatewayServiceGetTask, "Get task"},
+		{"sync_identities", knowledgev1.OperationKnowledgeGatewayServiceSyncIdentities, "Sync identities"},
+		{"sync_groups", knowledgev1.OperationKnowledgeGatewayServiceSyncGroups, "Sync groups"},
+		{"start_sync", knowledgev1.OperationKnowledgeGatewayServiceStartSync, "Start sync"},
+		{"checkpoint_sync", knowledgev1.OperationKnowledgeGatewayServiceCheckpointSync, "Checkpoint sync"},
+		{"complete_sync", knowledgev1.OperationKnowledgeGatewayServiceCompleteSync, "Complete sync"},
+		{"get_sync", knowledgev1.OperationKnowledgeGatewayServiceGetSync, "Get sync"},
+		{"check_permission", knowledgev1.OperationKnowledgeGatewayServiceCheckPermission, "Check permission"},
+		{"batch_check_permissions", knowledgev1.OperationKnowledgeGatewayServiceBatchCheckPermissions, "Batch check permissions"},
+		{"scope_delete", authorization.IngestionOperation(authorization.ActionDelete), "Authorize delete within a source and dataset"},
+		{"scope_move", authorization.IngestionOperation(authorization.ActionMove), "Authorize move within a source and dataset"},
+		{"scope_revoke", authorization.IngestionOperation(authorization.ActionRevoke), "Authorize revoke within a source and dataset"},
+		{"scope_identity_sync", authorization.IngestionOperation(authorization.ActionIdentitySync), "Authorize identity sync within a source and dataset"},
+		{"scope_group_sync", authorization.IngestionOperation(authorization.ActionGroupSync), "Authorize group sync within a source and dataset"},
+		{"scope_task_read", authorization.IngestionOperation(authorization.ActionTaskRead), "Authorize task read within a source and dataset"},
+		{"scope_sync", authorization.IngestionOperation(authorization.ActionSync), "Authorize sync within a source and dataset"},
+		{"index_manage", knowledge.ManageIndexOperation, "Manage indexes within authorized datasets"},
+		{"reindex", knowledgev1.OperationKnowledgeIndexServiceReindex, "Request or cancel a dataset index build"},
+		{"list_indexes", knowledgev1.OperationKnowledgeIndexServiceListIndexes, "List authorized indexes"},
+		{"get_index_status", knowledgev1.OperationKnowledgeIndexServiceGetIndexStatus, "Read authorized index status"},
+		{"search", knowledgev1.KnowledgeRetrievalService_Search_FullMethodName, "Use authorized knowledge retrieval"},
+		{"keyword_search", knowledgev1.KnowledgeRetrievalService_KeywordSearch_FullMethodName, "Use authorized knowledge retrieval"},
+		{"hybrid_search", knowledgev1.KnowledgeRetrievalService_HybridSearch_FullMethodName, "Use authorized knowledge retrieval"},
+		{"get_document", knowledgev1.KnowledgeRetrievalService_GetDocument_FullMethodName, "Use authorized knowledge retrieval"},
+		{"get_chunk", knowledgev1.KnowledgeRetrievalService_GetChunk_FullMethodName, "Use authorized knowledge retrieval"},
+		{"get_citation", knowledgev1.KnowledgeRetrievalService_GetCitation_FullMethodName, "Use authorized knowledge retrieval"},
+		{"list_datasets", knowledgev1.KnowledgeRetrievalService_ListDatasets_FullMethodName, "Use authorized knowledge retrieval"},
+		{"retrieval_check", knowledgev1.KnowledgeRetrievalService_CheckPermission_FullMethodName, "Use authorized knowledge retrieval"},
+		{"retrieval_batch_check", knowledgev1.KnowledgeRetrievalService_BatchCheckPermissions_FullMethodName, "Use authorized knowledge retrieval"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, permission.action, permission.operation, permission.description, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *authRepo) ensureAgentPermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_agents", "Agent runtime", true)
+	if err != nil {
+		return err
+	}
+	for _, entry := range []struct{ action, operation, description string }{
+		{"manage", agent.ManageAgentOperation, "Manage Agent profiles"},
+		{"approve", agent.ApproveOperation, "Approve owned Agent tool executions"},
+		{"list_agents", aiv1.OperationAgentRegistryServiceListAgents, "List agents"},
+		{"list_available", aiv1.OperationAgentRegistryServiceListAvailableAgents, "List available"},
+		{"get_agent", aiv1.OperationAgentRegistryServiceGetAgent, "Get agent"},
+		{"create_agent", aiv1.OperationAgentRegistryServiceCreateAgent, "Create agent"},
+		{"update_agent", aiv1.OperationAgentRegistryServiceUpdateAgent, "Update agent"},
+		{"delete_agent", aiv1.OperationAgentRegistryServiceDeleteAgent, "Delete agent"},
+		{"list_tools", aiv1.OperationAgentRegistryServiceListTools, "List tools"},
+		{"list_registered_tools", aiv1.OperationAgentRegistryServiceListRegisteredTools, "List registered tools"},
+		{"get_approval", aiv1.OperationAgentRegistryServiceGetRunApproval, "Get approval"},
+		{"approve_run", aiv1.OperationAgentRegistryServiceApproveRun, "Approve run"},
+		{"resume_run", aiv1.OperationAgentRegistryServiceResumeRun, "Resume run"},
+		{"list_executions", aiv1.OperationAgentRegistryServiceListToolExecutions, "List executions"},
+		{"get_usage", aiv1.OperationAgentRegistryServiceGetAgentUsage, "Read own Agent usage"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, entry.action, entry.operation, entry.description, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *authRepo) ensureConnectorPermissions(ctx context.Context) error {
+	module, err := r.ensureModule(ctx, "ai_connectors", "External source connectors", true)
+	if err != nil {
+		return err
+	}
+	for _, item := range []struct{ action, operation, description string }{
+		{"manage", connector.ManageOperation, "Manage external source connectors"},
+		{"list", aiv1.OperationConnectorServiceListConnectors, "List connector synchronization status"},
+		{"sync", aiv1.OperationConnectorServiceTriggerConnectorSync, "Request an incremental connector pull"},
+	} {
+		if _, err := r.ensurePermission(ctx, module, item.action, item.operation, item.description, true); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (r *authRepo) BootstrapAdmin(ctx context.Context, passwordHash string) (*biz.User, error) {
+	if err := r.ensureConnectorPermissions(ctx); err != nil {
+		return nil, err
+	}
+	if err := r.ensureAgentPermissions(ctx); err != nil {
+		return nil, err
+	}
+	if err := r.ensureAISettingsPermissions(ctx); err != nil {
+		return nil, err
+	}
+	if err := r.ensureKnowledgePermissions(ctx); err != nil {
+		return nil, err
+	}
+	if err := r.ensureAuthorizationPermissions(ctx); err != nil {
+		return nil, err
+	}
+	if err := r.ensureConversationPermissions(ctx); err != nil {
+		return nil, err
+	}
+	if err := r.ensureModelPermissions(ctx); err != nil {
+		return nil, err
+	}
 	module, err := r.ensureModule(ctx, "system", "System permissions", true)
 	if err != nil {
 		return nil, err
@@ -512,7 +728,8 @@ func (r *authRepo) UpdateUser(ctx context.Context, in *biz.UpdateUser) (*biz.Use
 	}
 	updater := r.data.WriteEnt.User.UpdateOneID(int(in.ID)).
 		SetDisplayName(in.DisplayName).
-		SetDisabled(in.Disabled)
+		SetDisabled(in.Disabled).
+		SetNillableDailyAiTokenBudget(in.DailyAITokenBudget)
 	if requestedOrg > 0 {
 		orgID, err := r.validOrganizationForAssignment(ctx, requestedOrg)
 		if err != nil {
@@ -1514,6 +1731,7 @@ func toBizUser(user *ent.User) *biz.User {
 	}
 	return &biz.User{
 		ID:                  int64(user.ID),
+		DailyAITokenBudget:  user.DailyAiTokenBudget,
 		Username:            user.Username,
 		PasswordHash:        user.PasswordHash,
 		DisplayName:         user.DisplayName,

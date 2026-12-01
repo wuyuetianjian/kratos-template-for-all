@@ -1,0 +1,182 @@
+syntax = "proto3";
+package knowledge.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "api/agent/v1/authorization.proto";
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/knowledge/v1;v1";
+
+service KnowledgeGatewayService {
+  rpc ListInventory(InventoryRequest) returns (InventoryReply) { option (google.api.http) = {get:"/v1/knowledge/console/inventory"}; }
+  rpc UpdateFileACL(FileACLRequest) returns (FileSummary) { option (google.api.http) = {put:"/v1/knowledge/console/acl" body:"*"}; }
+  rpc Ingest(MutationRequest) returns (IngestReply) { option (google.api.http) = {post:"/v1/knowledge/ingestions" body:"*"}; }
+  rpc BatchIngest(BatchRequest) returns (BatchReply) { option (google.api.http) = {post:"/v1/knowledge/ingestions/batch" body:"*"}; }
+  rpc ReplaceACL(MutationRequest) returns (Task) { option (google.api.http) = {post:"/v1/knowledge/resources/acl" body:"*"}; }
+  rpc BatchReplaceACL(BatchRequest) returns (BatchReply) { option (google.api.http) = {post:"/v1/knowledge/resources/acl/batch" body:"*"}; }
+  rpc Revoke(MutationRequest) returns (Task) { option (google.api.http) = {post:"/v1/knowledge/resources/revoke" body:"*"}; }
+  rpc DeleteResource(MutationRequest) returns (Task) { option (google.api.http) = {post:"/v1/knowledge/resources/delete" body:"*"}; }
+  rpc Move(MutationRequest) returns (Task) { option (google.api.http) = {post:"/v1/knowledge/resources/move" body:"*"}; }
+  rpc RetryTask(TaskRequest) returns (Task) { option (google.api.http) = {post:"/v1/knowledge/tasks/{id}/retry" body:"*"}; }
+  rpc GetTask(TaskRequest) returns (Task) { option (google.api.http) = {get:"/v1/knowledge/tasks/{id}"}; }
+  rpc SyncIdentities(DirectoryRequest) returns (DirectoryResult) { option (google.api.http) = {post:"/v1/knowledge/identities/sync" body:"*"}; }
+  rpc SyncGroups(DirectoryRequest) returns (DirectoryResult) { option (google.api.http) = {post:"/v1/knowledge/groups/sync" body:"*"}; }
+  rpc StartSync(SyncRequest) returns (SyncState) { option (google.api.http) = {post:"/v1/knowledge/sync/start" body:"*"}; }
+  rpc CheckpointSync(SyncRequest) returns (SyncState) { option (google.api.http) = {post:"/v1/knowledge/sync/checkpoint" body:"*"}; }
+  rpc CompleteSync(SyncRequest) returns (SyncState) { option (google.api.http) = {post:"/v1/knowledge/sync/complete" body:"*"}; }
+  rpc GetSync(SyncRequest) returns (SyncState) { option (google.api.http) = {get:"/v1/knowledge/sync/status"}; }
+  rpc CheckPermission(agent.v1.CheckPermissionRequest) returns (agent.v1.PermissionDecision) { option (google.api.http) = {post:"/v1/knowledge/permissions/check" body:"*"}; }
+  rpc BatchCheckPermissions(agent.v1.BatchCheckPermissionsRequest) returns (agent.v1.BatchCheckPermissionsReply) { option (google.api.http) = {post:"/v1/knowledge/permissions/batch-check" body:"*"}; }
+}
+
+message ResourceRef {
+  string system_id = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  string resource_type = 4;
+  string parent_id = 5;
+  string resource_url = 6;
+}
+message Document {
+  string title = 1;
+  string content_type = 2;
+  string content = 3;
+  string language = 4;
+  string content_hash = 5;
+  int32 content_version = 6;
+}
+message Security {
+  string classification = 1;
+  string model_policy_id = 2;
+}
+message Metadata {
+  repeated string tags = 1;
+  google.protobuf.Timestamp source_updated_at = 2;
+}
+message ACLRule {
+  string subject_type = 1;
+  string subject_id = 2;
+  repeated string actions = 3;
+  string effect = 4;
+  bool inherit = 5;
+}
+message PermissionSnapshot {
+  string mode = 1;
+  int32 acl_version = 2;
+  bool reuse_existing = 3;
+  bool inherit_parent = 4;
+  repeated ACLRule entries = 5;
+}
+message MutationRequest {
+  string request_id = 1;
+  string idempotency_key = 2;
+  int64 event_version = 3;
+  ResourceRef source = 4;
+  Document document = 5;
+  PermissionSnapshot permission = 6;
+  int32 generation = 7;
+  bool recreate = 8;
+  bool include_descendants = 9;
+  optional string new_parent_id = 10;
+  string sync_id = 11;
+  Security security = 12;
+  Metadata metadata = 13;
+  int32 reference_version = 14;
+}
+message BatchRequest {
+  repeated MutationRequest items = 1;
+  string request_id = 2;
+}
+message BatchItem {
+  int32 item_index = 1;
+  Task task = 2;
+  string code = 3;
+  string task_id = 4;
+}
+message BatchReply { repeated BatchItem items = 1; }
+message TaskRequest { string id = 1; }
+message IngestReply {
+  string code = 1;
+  string trace_id = 2;
+  Task data = 3;
+}
+message Task {
+  string task_id = 1;
+  string code = 2;
+  string status = 3;
+  string resource_id = 4;
+  int32 generation = 5;
+  int32 content_version = 6;
+  int32 acl_version = 7;
+  int32 index_version = 8;
+  string error_code = 9;
+  int32 attempts = 10;
+  string trace_id = 11;
+}
+message Identity { string subject = 1; string issuer = 2; bool active = 3; }
+message Group { string id = 1; repeated string subjects = 2; repeated string groups = 3; }
+message DirectoryRequest {
+  string system_id = 1;
+  string dataset_id = 2;
+  int64 snapshot_version = 3;
+  repeated Identity identities = 4;
+  repeated Group groups = 5;
+}
+message DirectoryResult { int64 snapshot_version = 1; int32 security_epoch = 2; }
+message SyncRequest {
+  string id = 1;
+  string system_id = 2;
+  string dataset_id = 3;
+  string mode = 4;
+  int64 watermark = 5;
+  int32 expected_count = 6;
+  int32 page = 7;
+  string cursor = 8;
+  repeated string task_ids = 9;
+  bool final_page = 10;
+}
+message SyncState {
+  string id = 1;
+  string status = 2;
+  int64 watermark = 3;
+  int32 page = 4;
+  string cursor = 5;
+  int32 seen_count = 6;
+  int32 removed_count = 7;
+}
+
+message InventoryRequest {
+  string system_id = 1;
+  string dataset_id = 2;
+  string section = 3;
+  string cursor = 4;
+}
+message InventoryReply {
+  repeated FileSummary files = 1;
+  repeated Task tasks = 2;
+  repeated SyncState sync_runs = 3;
+  string next_cursor = 4;
+  bool sync_details_hidden = 5;
+}
+message FileSummary {
+  string resource_id = 1;
+  string resource_type = 2;
+  string parent_id = 3;
+  string status = 4;
+  int32 generation = 5;
+  int32 content_version = 6;
+  int32 acl_version = 7;
+  int32 resource_epoch = 8;
+  int32 source_epoch = 9;
+  bool editable = 10;
+  bool inherit_parent = 11;
+  repeated ACLRule rules = 12;
+}
+message FileACLRequest {
+  string system_id = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  int32 generation = 4;
+  int32 resource_epoch = 5;
+  int32 source_epoch = 6;
+  bool inherit_parent = 7;
+  repeated ACLRule rules = 8;
+}

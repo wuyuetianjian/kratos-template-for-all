@@ -25,7 +25,7 @@ import (
 )
 
 // ProviderSet is service providers.
-var ProviderSet = wire.NewSet(NewIncidentService)
+var ProviderSet = wire.NewSet(NewIncidentService, NewModelService, NewConversationService, NewAgentRegistryService, NewAuthorizationService, NewKnowledgeService, NewKnowledgeRetrievalService, NewKnowledgeIndexService, NewAIRuntimeSettingsService, NewConnectorService)
 
 type IncidentService struct {
 	v1.UnimplementedTemperateServiceServer
@@ -315,6 +315,7 @@ func (s *IncidentService) UpdateUser(ctx context.Context, req *v1.UpdateUserRequ
 	before, _ := s.useCase.CurrentUser(ctx, req.GetId())
 	user, err := s.useCase.UpdateUser(ctx, &biz.UpdateUser{
 		ID:                 req.GetId(),
+		DailyAITokenBudget: req.DailyAiTokenBudget,
 		DisplayName:        req.GetDisplayName(),
 		Disabled:           req.GetDisabled(),
 		RoleIDs:            req.RoleIds,
@@ -1148,14 +1149,15 @@ func userAuditMap(user *biz.User) map[string]any {
 		return map[string]any{}
 	}
 	return map[string]any{
-		"username":             user.Username,
-		"display_name":         user.DisplayName,
-		"disabled":             user.Disabled,
-		"organization_unit_id": user.OrganizationUnitID,
-		"organization":         organizationLabel(user.OrganizationUnit),
-		"manager_user_id":      user.ManagerUserID,
-		"effective_leader_id":  user.EffectiveLeaderID,
-		"roles":                roleNames(user.Roles),
+		"username":              user.Username,
+		"display_name":          user.DisplayName,
+		"disabled":              user.Disabled,
+		"organization_unit_id":  user.OrganizationUnitID,
+		"organization":          organizationLabel(user.OrganizationUnit),
+		"manager_user_id":       user.ManagerUserID,
+		"effective_leader_id":   user.EffectiveLeaderID,
+		"roles":                 roleNames(user.Roles),
+		"daily_ai_token_budget": user.DailyAITokenBudget,
 	}
 }
 
@@ -1397,6 +1399,7 @@ func convertUser(user *biz.User) *v1.User {
 	}
 	return &v1.User{
 		Id:                    user.ID,
+		DailyAiTokenBudget:    user.DailyAITokenBudget,
 		Username:              user.Username,
 		DisplayName:           user.DisplayName,
 		Email:                 user.Email,

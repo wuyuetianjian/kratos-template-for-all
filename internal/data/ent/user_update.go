@@ -115,6 +115,27 @@ func (_u *UserUpdate) SetNillableDisabled(v *bool) *UserUpdate {
 	return _u
 }
 
+// SetDailyAiTokenBudget sets the "daily_ai_token_budget" field.
+func (_u *UserUpdate) SetDailyAiTokenBudget(v uint32) *UserUpdate {
+	_u.mutation.ResetDailyAiTokenBudget()
+	_u.mutation.SetDailyAiTokenBudget(v)
+	return _u
+}
+
+// SetNillableDailyAiTokenBudget sets the "daily_ai_token_budget" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableDailyAiTokenBudget(v *uint32) *UserUpdate {
+	if v != nil {
+		_u.SetDailyAiTokenBudget(*v)
+	}
+	return _u
+}
+
+// AddDailyAiTokenBudget adds value to the "daily_ai_token_budget" field.
+func (_u *UserUpdate) AddDailyAiTokenBudget(v int32) *UserUpdate {
+	_u.mutation.AddDailyAiTokenBudget(v)
+	return _u
+}
+
 // SetSystem sets the "system" field.
 func (_u *UserUpdate) SetSystem(v bool) *UserUpdate {
 	_u.mutation.SetSystem(v)
@@ -603,6 +624,12 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Disabled(); ok {
 		_spec.SetField(user.FieldDisabled, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.DailyAiTokenBudget(); ok {
+		_spec.SetField(user.FieldDailyAiTokenBudget, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.AddedDailyAiTokenBudget(); ok {
+		_spec.AddField(user.FieldDailyAiTokenBudget, field.TypeUint32, value)
+	}
 	if value, ok := _u.mutation.System(); ok {
 		_spec.SetField(user.FieldSystem, field.TypeBool, value)
 	}
@@ -1029,6 +1056,27 @@ func (_u *UserUpdateOne) SetNillableDisabled(v *bool) *UserUpdateOne {
 	if v != nil {
 		_u.SetDisabled(*v)
 	}
+	return _u
+}
+
+// SetDailyAiTokenBudget sets the "daily_ai_token_budget" field.
+func (_u *UserUpdateOne) SetDailyAiTokenBudget(v uint32) *UserUpdateOne {
+	_u.mutation.ResetDailyAiTokenBudget()
+	_u.mutation.SetDailyAiTokenBudget(v)
+	return _u
+}
+
+// SetNillableDailyAiTokenBudget sets the "daily_ai_token_budget" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableDailyAiTokenBudget(v *uint32) *UserUpdateOne {
+	if v != nil {
+		_u.SetDailyAiTokenBudget(*v)
+	}
+	return _u
+}
+
+// AddDailyAiTokenBudget adds value to the "daily_ai_token_budget" field.
+func (_u *UserUpdateOne) AddDailyAiTokenBudget(v int32) *UserUpdateOne {
+	_u.mutation.AddDailyAiTokenBudget(v)
 	return _u
 }
 
@@ -1549,6 +1597,12 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if value, ok := _u.mutation.Disabled(); ok {
 		_spec.SetField(user.FieldDisabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.DailyAiTokenBudget(); ok {
+		_spec.SetField(user.FieldDailyAiTokenBudget, field.TypeUint32, value)
+	}
+	if value, ok := _u.mutation.AddedDailyAiTokenBudget(); ok {
+		_spec.AddField(user.FieldDailyAiTokenBudget, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.System(); ok {
 		_spec.SetField(user.FieldSystem, field.TypeBool, value)

@@ -80,6 +80,11 @@ func Disabled(v bool) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldDisabled, v))
 }
 
+// DailyAiTokenBudget applies equality check predicate on the "daily_ai_token_budget" field. It's identical to DailyAiTokenBudgetEQ.
+func DailyAiTokenBudget(v uint32) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldDailyAiTokenBudget, v))
+}
+
 // System applies equality check predicate on the "system" field. It's identical to SystemEQ.
 func System(v bool) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldSystem, v))
@@ -428,6 +433,46 @@ func DisabledEQ(v bool) predicate.User {
 // DisabledNEQ applies the NEQ predicate on the "disabled" field.
 func DisabledNEQ(v bool) predicate.User {
 	return predicate.User(sql.FieldNEQ(FieldDisabled, v))
+}
+
+// DailyAiTokenBudgetEQ applies the EQ predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetEQ(v uint32) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldDailyAiTokenBudget, v))
+}
+
+// DailyAiTokenBudgetNEQ applies the NEQ predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetNEQ(v uint32) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldDailyAiTokenBudget, v))
+}
+
+// DailyAiTokenBudgetIn applies the In predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetIn(vs ...uint32) predicate.User {
+	return predicate.User(sql.FieldIn(FieldDailyAiTokenBudget, vs...))
+}
+
+// DailyAiTokenBudgetNotIn applies the NotIn predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetNotIn(vs ...uint32) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldDailyAiTokenBudget, vs...))
+}
+
+// DailyAiTokenBudgetGT applies the GT predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetGT(v uint32) predicate.User {
+	return predicate.User(sql.FieldGT(FieldDailyAiTokenBudget, v))
+}
+
+// DailyAiTokenBudgetGTE applies the GTE predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetGTE(v uint32) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldDailyAiTokenBudget, v))
+}
+
+// DailyAiTokenBudgetLT applies the LT predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetLT(v uint32) predicate.User {
+	return predicate.User(sql.FieldLT(FieldDailyAiTokenBudget, v))
+}
+
+// DailyAiTokenBudgetLTE applies the LTE predicate on the "daily_ai_token_budget" field.
+func DailyAiTokenBudgetLTE(v uint32) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldDailyAiTokenBudget, v))
 }
 
 // SystemEQ applies the EQ predicate on the "system" field.

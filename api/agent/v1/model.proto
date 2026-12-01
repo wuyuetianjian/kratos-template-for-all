@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+service ModelCenterService {
+  rpc ListModels(ListModelsRequest) returns (ListModelsReply) {
+    option (google.api.http) = {get: "/v1/ai/models"};
+  }
+  rpc GetModel(GetModelRequest) returns (Model) {
+    option (google.api.http) = {get: "/v1/ai/models/{id}"};
+  }
+  rpc CreateModel(CreateModelRequest) returns (Model) {
+    option (google.api.http) = {post: "/v1/ai/models" body: "*"};
+  }
+  rpc UpdateModel(UpdateModelRequest) returns (Model) {
+    option (google.api.http) = {patch: "/v1/ai/models/{id}" body: "*"};
+  }
+  rpc DeleteModel(DeleteModelRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {delete: "/v1/ai/models/{id}"};
+  }
+  rpc RotateModelKey(RotateModelKeyRequest) returns (Model) {
+    option (google.api.http) = {post: "/v1/ai/models/{id}/rotate-key" body: "*"};
+  }
+  rpc SetModelApproval(SetModelApprovalRequest) returns (Model) {
+    option (google.api.http) = {post: "/v1/ai/models/{id}/approval" body: "*"};
+  }
+  rpc SetDefaultModel(SetDefaultModelRequest) returns (Model) {
+    option (google.api.http) = {post: "/v1/ai/models/{id}/default" body: "*"};
+  }
+  rpc CheckModel(CheckModelRequest) returns (CheckModelReply) {
+    option (google.api.http) = {post: "/v1/ai/models/{id}/check" body: "*"};
+  }
+}
+
+message ModelDefinition {
+  string name = 1;
+  string kind = 2;
+  string provider = 3;
+  string base_url = 4;
+  string model_id = 5;
+  optional bool enabled = 6;
+  uint32 timeout_seconds = 7;
+  optional double temperature = 8;
+  uint32 max_tokens = 9;
+  uint32 dimensions = 10;
+  bool report_stream_usage = 11;
+}
+
+message Model {
+  string id = 1;
+  int32 version = 2;
+  ModelDefinition definition = 3;
+  bool has_api_key = 4;
+  repeated string approved_classes = 5;
+  bool is_default = 6;
+  string endpoint_zone = 7;
+  string deployment_region = 8;
+  string retention_policy = 9;
+}
+
+message ListModelsRequest {
+  string kind = 1;
+  string after_id = 2;
+  uint32 page_size = 3;
+}
+message ListModelsReply {
+  repeated Model models = 1;
+  string next_after_id = 2;
+}
+message GetModelRequest { string id = 1; }
+message CreateModelRequest {
+  ModelDefinition definition = 1;
+  string api_key = 2;
+  bool validate_only = 3;
+}
+message UpdateModelRequest {
+  string id = 1;
+  int32 version = 2;
+  ModelDefinition definition = 3;
+  // Paths are relative to ModelDefinition.
+  google.protobuf.FieldMask update_mask = 4;
+  optional string api_key = 5;
+  bool validate_only = 6;
+}
+message DeleteModelRequest {
+  string id = 1;
+  int32 version = 2;
+}
+message RotateModelKeyRequest {
+  string id = 1;
+  int32 version = 2;
+  string api_key = 3;
+  bool validate_only = 4;
+}
+message SetModelApprovalRequest {
+  string id = 1;
+  int32 version = 2;
+  repeated string data_classes = 3;
+}
+message SetDefaultModelRequest {
+  string id = 1;
+  int32 version = 2;
+  bool enabled = 3;
+}
+message CheckModelRequest {
+  string id = 1;
+  int32 version = 2;
+  string capability = 3;
+}
+message CheckModelReply {
+  string capability = 1;
+  bool supported = 2;
+  uint32 dimensions = 3;
+}

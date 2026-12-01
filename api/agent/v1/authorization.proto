@@ -1,0 +1,172 @@
+syntax = "proto3";
+package agent.v1;
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+service AuthorizationService {
+  rpc CheckPermission(CheckPermissionRequest) returns (PermissionDecision) {
+    option (google.api.http) = {post: "/v1/ai/authorization/check" body: "*"};
+  }
+  rpc BatchCheckPermissions(BatchCheckPermissionsRequest) returns (BatchCheckPermissionsReply) {
+    option (google.api.http) = {post: "/v1/ai/authorization/batch-check" body: "*"};
+  }
+  rpc GetDatasetScope(GetDatasetScopeRequest) returns (GetDatasetScopeReply) {
+    option (google.api.http) = {post: "/v1/ai/authorization/dataset-scope" body: "*"};
+  }
+  rpc ListSourcePolicies(ListSourcePoliciesRequest) returns (ListSourcePoliciesReply) {
+    option (google.api.http) = {get: "/v1/ai/authorization/sources"};
+  }
+  rpc GetSourcePolicy(GetSourcePolicyRequest) returns (SourcePolicy) {
+    option (google.api.http) = {get: "/v1/ai/authorization/sources/{source_id}"};
+  }
+  rpc PutSourcePolicy(PutSourcePolicyRequest) returns (SourcePolicy) {
+    option (google.api.http) = {put: "/v1/ai/authorization/sources/{source_id}" body: "*"};
+  }
+  rpc SubmitIdentity(SubmitIdentityRequest) returns (IdentityStatus) {
+    option (google.api.http) = {put: "/v1/ai/authorization/sources/{source_id}/identities/{user_id}" body: "*"};
+  }
+  rpc GetIdentity(GetIdentityRequest) returns (IdentityReview) {
+    option (google.api.http) = {get: "/v1/ai/authorization/sources/{source_id}/identities/{user_id}"};
+  }
+  rpc ReviewIdentity(ReviewIdentityRequest) returns (IdentityStatus) {
+    option (google.api.http) = {post: "/v1/ai/authorization/sources/{source_id}/identities/{user_id}/review" body: "*"};
+  }
+}
+message PermissionTarget {
+  string source_id = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  string action = 4;
+  int32 content_version = 5;
+  int32 acl_version = 6;
+  int32 security_epoch = 7;
+}
+message CheckPermissionRequest { PermissionTarget target = 1; }
+message BatchCheckPermissionsRequest { repeated PermissionTarget targets = 1; }
+message PermissionDecision {
+  bool allowed = 1;
+  int32 security_epoch = 2;
+  string permission_set_id = 3;
+}
+message BatchCheckPermissionsReply { repeated PermissionDecision decisions = 1; }
+message GetDatasetScopeRequest {
+  string source_id = 1;
+  repeated string dataset_ids = 2;
+}
+message GetDatasetScopeReply {
+  repeated string dataset_ids = 1;
+  int32 security_epoch = 2;
+}
+message ACLRule {
+  string subject_type = 1;
+  string subject_id = 2;
+  string action = 3;
+  string effect = 4;
+  bool inherit = 5;
+}
+message DatasetPolicy {
+  string id = 1;
+  bool enabled = 2;
+  repeated ACLRule rules = 3;
+}
+message ResourcePolicy {
+  string dataset_id = 1;
+  string id = 2;
+  string parent_id = 3;
+  string kind = 4;
+  bool active = 5;
+  bool stop_inheritance = 6;
+  int32 content_version = 7;
+  int32 acl_version = 8;
+  repeated ACLRule rules = 9;
+}
+message SourceAccountScope {
+  string account_id = 1;
+  string dataset_id = 2;
+  repeated string actions = 3;
+}
+message AgentToolScope {
+  string agent_id = 1;
+  string tool = 2;
+  string dataset_id = 3;
+  repeated string actions = 4;
+}
+message SimulatedGrant {
+  string subject = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  string action = 4;
+  int32 content_version = 5;
+  int32 acl_version = 6;
+}
+message SourcePolicy {
+  string id = 1;
+  int32 epoch = 2;
+  string mode = 3;
+  string identity_domain = 4;
+  string provider_id = 5;
+  string policy_version = 6;
+  string inheritance = 7;
+  bool enabled = 8;
+  repeated DatasetPolicy datasets = 9;
+  repeated ResourcePolicy resources = 10;
+  repeated SourceAccountScope accounts = 11;
+  repeated AgentToolScope agents = 12;
+  repeated SimulatedGrant simulated_grants = 13;
+  IngestionPolicy ingestion = 14;
+}
+message ListSourcePoliciesRequest { string after_id = 1; }
+message ListSourcePoliciesReply {
+  repeated string source_ids = 1;
+  string next_after_id = 2;
+}
+message GetSourcePolicyRequest { string source_id = 1; }
+message PutSourcePolicyRequest {
+  string source_id = 1;
+  int32 epoch = 2;
+  SourcePolicy policy = 3;
+}
+message SubmitIdentityRequest {
+  string source_id = 1;
+  int64 user_id = 2;
+  int32 version = 3;
+  string subject = 4;
+  repeated string groups = 5;
+  string evidence_ref = 6;
+}
+message ReviewIdentityRequest {
+  string source_id = 1;
+  int64 user_id = 2;
+  int32 version = 3;
+  string decision = 4;
+}
+message IdentityStatus {
+  string source_id = 1;
+  int64 user_id = 2;
+  int32 version = 3;
+  string status = 4;
+  int32 security_epoch = 5;
+  google.protobuf.Timestamp verified_until = 6;
+}
+
+message GetIdentityRequest {
+  string source_id = 1;
+  int64 user_id = 2;
+}
+message IdentityReview {
+  IdentityStatus identity = 1;
+  string subject = 2;
+  repeated string groups = 3;
+  string evidence_ref = 4;
+  int64 submitted_by = 5;
+  int64 reviewed_by = 6;
+}
+
+message IngestionPolicy {
+  string permission_mode = 1;
+  string min_classification = 2;
+  bool allow_recreate = 3;
+  bool allow_full_sync = 4;
+  string identity_dataset_id = 5;
+}

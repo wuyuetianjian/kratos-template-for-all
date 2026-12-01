@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package knowledge.v1;
+
+import "api/agent/v1/authorization.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/knowledge/v1;v1";
+
+// Retrieval RPCs require an authenticated end-user session.
+service KnowledgeRetrievalService {
+  rpc Search(SearchRequest) returns (SearchReply);
+  rpc KeywordSearch(SearchRequest) returns (SearchReply);
+  rpc HybridSearch(SearchRequest) returns (SearchReply);
+  rpc GetDocument(ReadRequest) returns (SearchHit);
+  rpc GetChunk(ReadRequest) returns (SearchHit);
+  rpc GetCitation(ReadRequest) returns (SearchHit);
+  rpc ListDatasets(ListDatasetsRequest) returns (ListDatasetsReply);
+  rpc CheckPermission(agent.v1.CheckPermissionRequest) returns (agent.v1.PermissionDecision);
+  rpc BatchCheckPermissions(agent.v1.BatchCheckPermissionsRequest) returns (agent.v1.BatchCheckPermissionsReply);
+}
+
+service KnowledgeIndexService {
+  rpc Reindex(IndexRequest) returns (IndexStatus) {
+    option (google.api.http) = {post: "/v1/knowledge/datasets/{dataset_id}/reindex" body: "*"};
+  }
+  rpc ListIndexes(ListIndexesRequest) returns (ListIndexesReply) {
+    option (google.api.http) = {get: "/v1/knowledge/indexes"};
+  }
+  rpc GetIndexStatus(IndexRequest) returns (IndexStatus) {
+    option (google.api.http) = {get: "/v1/knowledge/indexes/{source_id}/{dataset_id}/status"};
+  }
+}
+
+message SearchRequest {
+  string query = 1;
+  string source_id = 2;
+  repeated string dataset_ids = 3;
+  int32 top_k = 4;
+}
+
+message SearchReply { repeated SearchHit hits = 1; }
+
+message ReadRequest {
+  string source_id = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  string chunk_id = 4;
+}
+
+message SearchHit {
+  string source_id = 1;
+  string dataset_id = 2;
+  string resource_id = 3;
+  string chunk_id = 4;
+  string title = 5;
+  string content = 6;
+  string source_url = 7;
+  string classification = 8;
+  double score = 9;
+  int32 content_version = 10;
+  int32 acl_version = 11;
+  int32 security_epoch = 12;
+}
+
+message ListDatasetsRequest { string source_id = 1; }
+message ListDatasetsReply { repeated string dataset_ids = 1; }
+message IndexRequest {
+  string source_id = 1;
+  string dataset_id = 2;
+  bool rollback = 3;
+  bool cancel = 4;
+}
+message ListIndexesRequest {}
+message ListIndexesReply { repeated IndexStatus indexes = 1; }
+message IndexGeneration {
+  int32 generation = 1;
+  string profile_id = 2;
+  string model_id = 3;
+  int32 model_version = 4;
+  int32 dimensions = 5;
+}
+message IndexStatus {
+  string source_id = 1;
+  string dataset_id = 2;
+  IndexGeneration active = 3;
+  IndexGeneration building = 4;
+  IndexGeneration previous = 5;
+}

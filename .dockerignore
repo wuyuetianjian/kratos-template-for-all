@@ -1,0 +1,9 @@
+.git
+.env
+configs
+bin
+*.cert
+*.key
+*.log
+.claude
+.codex

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "errors/errors.proto";
+
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+enum ErrorReason {
+  option (errors.default_code) = 500;
+
+  ERROR_REASON_UNSPECIFIED = 0;
+  AI_DISABLED = 1 [(errors.code) = 503];
+  UNAUTHENTICATED = 2 [(errors.code) = 401];
+  AUTHORIZATION_UNAVAILABLE = 3 [(errors.code) = 503];
+  INVALID_PAYLOAD = 4 [(errors.code) = 400];
+  SOURCE_ACCESS_DENIED = 5 [(errors.code) = 403];
+  DATASET_ACCESS_DENIED = 6 [(errors.code) = 403];
+  ACL_UPDATE_DENIED = 7 [(errors.code) = 403];
+  MODEL_ACCESS_DENIED = 8 [(errors.code) = 403];
+  RESOURCE_NOT_FOUND = 9 [(errors.code) = 404];
+  VERSION_CONFLICT = 10 [(errors.code) = 409];
+  IDEMPOTENCY_CONFLICT = 11 [(errors.code) = 409];
+  PAYLOAD_TOO_LARGE = 12 [(errors.code) = 413];
+  INVALID_ACL = 13 [(errors.code) = 422];
+  INVALID_SOURCE_POLICY = 14 [(errors.code) = 422];
+  RATE_LIMIT_EXCEEDED = 15 [(errors.code) = 429];
+  CHAT_DISABLED = 16 [(errors.code) = 503];
+  CONVERSATION_BUSY = 17 [(errors.code) = 409];
+}

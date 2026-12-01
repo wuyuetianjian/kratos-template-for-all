@@ -1,0 +1,97 @@
+services:
+  api:
+    image: ${TEMPERATE_API_IMAGE:?Set the pinned backend image}
+    command: ["-conf", "/data/conf/config.yaml", "-ai-recovery=${TEMPERATE_AI_RECOVERY:-false}"]
+    env_file:
+      - ${TEMPERATE_API_ENV_FILE:?Set the managed backend keyring environment file}
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - type: bind
+        source: ${TEMPERATE_CONFIG_FILE:?Set the mounted service configuration path}
+        target: /data/conf/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    tmpfs: [/tmp]
+    networks: [api_edge, dependencies, objects, vectors, observability, api_egress]
+
+  ingress:
+    image: ${TEMPERATE_NGINX_IMAGE:?Set the pinned Nginx image}
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    depends_on: [api]
+    ports:
+      - "${TEMPERATE_INGRESS_BIND:?Set the trusted HTTPS proxy bind host and port}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [api_edge, ingress]
+
+  minio:
+    image: ${TEMPERATE_MINIO_IMAGE:?Set the pinned MinIO image}
+    command: ["server", "/data"]
+    restart: unless-stopped
+    env_file:
+      - ${TEMPERATE_MINIO_ENV_FILE:?Set the managed MinIO environment file}
+    volumes:
+      - objects:/data
+    networks: [objects]
+
+  qdrant:
+    image: ${TEMPERATE_QDRANT_IMAGE:?Set the pinned Qdrant image}
+    restart: unless-stopped
+    env_file:
+      - ${TEMPERATE_QDRANT_ENV_FILE:?Set the managed Qdrant environment file}
+    volumes:
+      - vectors:/qdrant/storage
+    networks: [vectors]
+
+  prometheus:
+    image: ${TEMPERATE_PROMETHEUS_IMAGE:?Set the pinned Prometheus image}
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${TEMPERATE_PROMETHEUS_RETENTION:?Set the metrics retention period}
+    volumes:
+      - ./prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./prometheus.rules.yaml:/etc/prometheus/temperate.rules.yaml:ro
+      - metrics:/prometheus
+    networks: [observability]
+
+  otel-collector:
+    image: ${TEMPERATE_OTEL_IMAGE:?Set the pinned OpenTelemetry Collector image}
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      TEMPERATE_TRACING_BACKEND: ${TEMPERATE_TRACING_BACKEND:?Set the private OTLP gRPC destination}
+    volumes:
+      - type: bind
+        source: ${TEMPERATE_OTEL_CONFIG:?Set the mounted Collector configuration path}
+        target: /etc/otelcol/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [observability, telemetry_egress]
+
+networks:
+  dependencies:
+    external: true
+    name: ${TEMPERATE_DEPENDENCY_NETWORK:?Set the existing private database and Redis network}
+  api_edge:
+    internal: true
+  objects:
+    internal: true
+  vectors:
+    internal: true
+  observability:
+    internal: true
+  ingress: {}
+  api_egress: {}
+  telemetry_egress: {}
+
+volumes:
+  objects: {}
+  vectors: {}
+  metrics: {}

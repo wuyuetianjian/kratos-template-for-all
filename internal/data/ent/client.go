@@ -15,8 +15,28 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiagent"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiapproval"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiconversation"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aimessage"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aimodel"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airun"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airunquota"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airuntimesetting"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aitoolexecution"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/authorizationsource"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/connectorcursor"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/connectorwebhookreceipt"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/externalidentity"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeindexjob"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeoutbox"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeresource"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgerevision"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgesync"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgetask"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgevectorroute"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -34,10 +54,50 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// AIAgent is the client for interacting with the AIAgent builders.
+	AIAgent *AIAgentClient
+	// AIApproval is the client for interacting with the AIApproval builders.
+	AIApproval *AIApprovalClient
+	// AIConversation is the client for interacting with the AIConversation builders.
+	AIConversation *AIConversationClient
+	// AIMessage is the client for interacting with the AIMessage builders.
+	AIMessage *AIMessageClient
+	// AIModel is the client for interacting with the AIModel builders.
+	AIModel *AIModelClient
+	// AIRun is the client for interacting with the AIRun builders.
+	AIRun *AIRunClient
+	// AIRunQuota is the client for interacting with the AIRunQuota builders.
+	AIRunQuota *AIRunQuotaClient
+	// AIRuntimeSetting is the client for interacting with the AIRuntimeSetting builders.
+	AIRuntimeSetting *AIRuntimeSettingClient
+	// AIToolExecution is the client for interacting with the AIToolExecution builders.
+	AIToolExecution *AIToolExecutionClient
 	// AuditLog is the client for interacting with the AuditLog builders.
 	AuditLog *AuditLogClient
+	// AuthorizationSource is the client for interacting with the AuthorizationSource builders.
+	AuthorizationSource *AuthorizationSourceClient
+	// ConnectorCursor is the client for interacting with the ConnectorCursor builders.
+	ConnectorCursor *ConnectorCursorClient
+	// ConnectorWebhookReceipt is the client for interacting with the ConnectorWebhookReceipt builders.
+	ConnectorWebhookReceipt *ConnectorWebhookReceiptClient
 	// DepartmentGrant is the client for interacting with the DepartmentGrant builders.
 	DepartmentGrant *DepartmentGrantClient
+	// ExternalIdentity is the client for interacting with the ExternalIdentity builders.
+	ExternalIdentity *ExternalIdentityClient
+	// KnowledgeIndexJob is the client for interacting with the KnowledgeIndexJob builders.
+	KnowledgeIndexJob *KnowledgeIndexJobClient
+	// KnowledgeOutbox is the client for interacting with the KnowledgeOutbox builders.
+	KnowledgeOutbox *KnowledgeOutboxClient
+	// KnowledgeResource is the client for interacting with the KnowledgeResource builders.
+	KnowledgeResource *KnowledgeResourceClient
+	// KnowledgeRevision is the client for interacting with the KnowledgeRevision builders.
+	KnowledgeRevision *KnowledgeRevisionClient
+	// KnowledgeSync is the client for interacting with the KnowledgeSync builders.
+	KnowledgeSync *KnowledgeSyncClient
+	// KnowledgeTask is the client for interacting with the KnowledgeTask builders.
+	KnowledgeTask *KnowledgeTaskClient
+	// KnowledgeVectorRoute is the client for interacting with the KnowledgeVectorRoute builders.
+	KnowledgeVectorRoute *KnowledgeVectorRouteClient
 	// Module is the client for interacting with the Module builders.
 	Module *ModuleClient
 	// OrganizationUnit is the client for interacting with the OrganizationUnit builders.
@@ -69,8 +129,28 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.AIAgent = NewAIAgentClient(c.config)
+	c.AIApproval = NewAIApprovalClient(c.config)
+	c.AIConversation = NewAIConversationClient(c.config)
+	c.AIMessage = NewAIMessageClient(c.config)
+	c.AIModel = NewAIModelClient(c.config)
+	c.AIRun = NewAIRunClient(c.config)
+	c.AIRunQuota = NewAIRunQuotaClient(c.config)
+	c.AIRuntimeSetting = NewAIRuntimeSettingClient(c.config)
+	c.AIToolExecution = NewAIToolExecutionClient(c.config)
 	c.AuditLog = NewAuditLogClient(c.config)
+	c.AuthorizationSource = NewAuthorizationSourceClient(c.config)
+	c.ConnectorCursor = NewConnectorCursorClient(c.config)
+	c.ConnectorWebhookReceipt = NewConnectorWebhookReceiptClient(c.config)
 	c.DepartmentGrant = NewDepartmentGrantClient(c.config)
+	c.ExternalIdentity = NewExternalIdentityClient(c.config)
+	c.KnowledgeIndexJob = NewKnowledgeIndexJobClient(c.config)
+	c.KnowledgeOutbox = NewKnowledgeOutboxClient(c.config)
+	c.KnowledgeResource = NewKnowledgeResourceClient(c.config)
+	c.KnowledgeRevision = NewKnowledgeRevisionClient(c.config)
+	c.KnowledgeSync = NewKnowledgeSyncClient(c.config)
+	c.KnowledgeTask = NewKnowledgeTaskClient(c.config)
+	c.KnowledgeVectorRoute = NewKnowledgeVectorRouteClient(c.config)
 	c.Module = NewModuleClient(c.config)
 	c.OrganizationUnit = NewOrganizationUnitClient(c.config)
 	c.Permission = NewPermissionClient(c.config)
@@ -171,20 +251,40 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:              ctx,
-		config:           cfg,
-		AuditLog:         NewAuditLogClient(cfg),
-		DepartmentGrant:  NewDepartmentGrantClient(cfg),
-		Module:           NewModuleClient(cfg),
-		OrganizationUnit: NewOrganizationUnitClient(cfg),
-		Permission:       NewPermissionClient(cfg),
-		Role:             NewRoleClient(cfg),
-		SSOProvider:      NewSSOProviderClient(cfg),
-		ServiceAccount:   NewServiceAccountClient(cfg),
-		SystemSetting:    NewSystemSettingClient(cfg),
-		User:             NewUserClient(cfg),
-		UserRoleScope:    NewUserRoleScopeClient(cfg),
-		UserSession:      NewUserSessionClient(cfg),
+		ctx:                     ctx,
+		config:                  cfg,
+		AIAgent:                 NewAIAgentClient(cfg),
+		AIApproval:              NewAIApprovalClient(cfg),
+		AIConversation:          NewAIConversationClient(cfg),
+		AIMessage:               NewAIMessageClient(cfg),
+		AIModel:                 NewAIModelClient(cfg),
+		AIRun:                   NewAIRunClient(cfg),
+		AIRunQuota:              NewAIRunQuotaClient(cfg),
+		AIRuntimeSetting:        NewAIRuntimeSettingClient(cfg),
+		AIToolExecution:         NewAIToolExecutionClient(cfg),
+		AuditLog:                NewAuditLogClient(cfg),
+		AuthorizationSource:     NewAuthorizationSourceClient(cfg),
+		ConnectorCursor:         NewConnectorCursorClient(cfg),
+		ConnectorWebhookReceipt: NewConnectorWebhookReceiptClient(cfg),
+		DepartmentGrant:         NewDepartmentGrantClient(cfg),
+		ExternalIdentity:        NewExternalIdentityClient(cfg),
+		KnowledgeIndexJob:       NewKnowledgeIndexJobClient(cfg),
+		KnowledgeOutbox:         NewKnowledgeOutboxClient(cfg),
+		KnowledgeResource:       NewKnowledgeResourceClient(cfg),
+		KnowledgeRevision:       NewKnowledgeRevisionClient(cfg),
+		KnowledgeSync:           NewKnowledgeSyncClient(cfg),
+		KnowledgeTask:           NewKnowledgeTaskClient(cfg),
+		KnowledgeVectorRoute:    NewKnowledgeVectorRouteClient(cfg),
+		Module:                  NewModuleClient(cfg),
+		OrganizationUnit:        NewOrganizationUnitClient(cfg),
+		Permission:              NewPermissionClient(cfg),
+		Role:                    NewRoleClient(cfg),
+		SSOProvider:             NewSSOProviderClient(cfg),
+		ServiceAccount:          NewServiceAccountClient(cfg),
+		SystemSetting:           NewSystemSettingClient(cfg),
+		User:                    NewUserClient(cfg),
+		UserRoleScope:           NewUserRoleScopeClient(cfg),
+		UserSession:             NewUserSessionClient(cfg),
 	}, nil
 }
 
@@ -202,27 +302,47 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:              ctx,
-		config:           cfg,
-		AuditLog:         NewAuditLogClient(cfg),
-		DepartmentGrant:  NewDepartmentGrantClient(cfg),
-		Module:           NewModuleClient(cfg),
-		OrganizationUnit: NewOrganizationUnitClient(cfg),
-		Permission:       NewPermissionClient(cfg),
-		Role:             NewRoleClient(cfg),
-		SSOProvider:      NewSSOProviderClient(cfg),
-		ServiceAccount:   NewServiceAccountClient(cfg),
-		SystemSetting:    NewSystemSettingClient(cfg),
-		User:             NewUserClient(cfg),
-		UserRoleScope:    NewUserRoleScopeClient(cfg),
-		UserSession:      NewUserSessionClient(cfg),
+		ctx:                     ctx,
+		config:                  cfg,
+		AIAgent:                 NewAIAgentClient(cfg),
+		AIApproval:              NewAIApprovalClient(cfg),
+		AIConversation:          NewAIConversationClient(cfg),
+		AIMessage:               NewAIMessageClient(cfg),
+		AIModel:                 NewAIModelClient(cfg),
+		AIRun:                   NewAIRunClient(cfg),
+		AIRunQuota:              NewAIRunQuotaClient(cfg),
+		AIRuntimeSetting:        NewAIRuntimeSettingClient(cfg),
+		AIToolExecution:         NewAIToolExecutionClient(cfg),
+		AuditLog:                NewAuditLogClient(cfg),
+		AuthorizationSource:     NewAuthorizationSourceClient(cfg),
+		ConnectorCursor:         NewConnectorCursorClient(cfg),
+		ConnectorWebhookReceipt: NewConnectorWebhookReceiptClient(cfg),
+		DepartmentGrant:         NewDepartmentGrantClient(cfg),
+		ExternalIdentity:        NewExternalIdentityClient(cfg),
+		KnowledgeIndexJob:       NewKnowledgeIndexJobClient(cfg),
+		KnowledgeOutbox:         NewKnowledgeOutboxClient(cfg),
+		KnowledgeResource:       NewKnowledgeResourceClient(cfg),
+		KnowledgeRevision:       NewKnowledgeRevisionClient(cfg),
+		KnowledgeSync:           NewKnowledgeSyncClient(cfg),
+		KnowledgeTask:           NewKnowledgeTaskClient(cfg),
+		KnowledgeVectorRoute:    NewKnowledgeVectorRouteClient(cfg),
+		Module:                  NewModuleClient(cfg),
+		OrganizationUnit:        NewOrganizationUnitClient(cfg),
+		Permission:              NewPermissionClient(cfg),
+		Role:                    NewRoleClient(cfg),
+		SSOProvider:             NewSSOProviderClient(cfg),
+		ServiceAccount:          NewServiceAccountClient(cfg),
+		SystemSetting:           NewSystemSettingClient(cfg),
+		User:                    NewUserClient(cfg),
+		UserRoleScope:           NewUserRoleScopeClient(cfg),
+		UserSession:             NewUserSessionClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		AuditLog.
+//		AIAgent.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -245,9 +365,14 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AuditLog, c.DepartmentGrant, c.Module, c.OrganizationUnit, c.Permission,
-		c.Role, c.SSOProvider, c.ServiceAccount, c.SystemSetting, c.User,
-		c.UserRoleScope, c.UserSession,
+		c.AIAgent, c.AIApproval, c.AIConversation, c.AIMessage, c.AIModel, c.AIRun,
+		c.AIRunQuota, c.AIRuntimeSetting, c.AIToolExecution, c.AuditLog,
+		c.AuthorizationSource, c.ConnectorCursor, c.ConnectorWebhookReceipt,
+		c.DepartmentGrant, c.ExternalIdentity, c.KnowledgeIndexJob, c.KnowledgeOutbox,
+		c.KnowledgeResource, c.KnowledgeRevision, c.KnowledgeSync, c.KnowledgeTask,
+		c.KnowledgeVectorRoute, c.Module, c.OrganizationUnit, c.Permission, c.Role,
+		c.SSOProvider, c.ServiceAccount, c.SystemSetting, c.User, c.UserRoleScope,
+		c.UserSession,
 	} {
 		n.Use(hooks...)
 	}
@@ -257,9 +382,14 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AuditLog, c.DepartmentGrant, c.Module, c.OrganizationUnit, c.Permission,
-		c.Role, c.SSOProvider, c.ServiceAccount, c.SystemSetting, c.User,
-		c.UserRoleScope, c.UserSession,
+		c.AIAgent, c.AIApproval, c.AIConversation, c.AIMessage, c.AIModel, c.AIRun,
+		c.AIRunQuota, c.AIRuntimeSetting, c.AIToolExecution, c.AuditLog,
+		c.AuthorizationSource, c.ConnectorCursor, c.ConnectorWebhookReceipt,
+		c.DepartmentGrant, c.ExternalIdentity, c.KnowledgeIndexJob, c.KnowledgeOutbox,
+		c.KnowledgeResource, c.KnowledgeRevision, c.KnowledgeSync, c.KnowledgeTask,
+		c.KnowledgeVectorRoute, c.Module, c.OrganizationUnit, c.Permission, c.Role,
+		c.SSOProvider, c.ServiceAccount, c.SystemSetting, c.User, c.UserRoleScope,
+		c.UserSession,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -268,10 +398,50 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *AIAgentMutation:
+		return c.AIAgent.mutate(ctx, m)
+	case *AIApprovalMutation:
+		return c.AIApproval.mutate(ctx, m)
+	case *AIConversationMutation:
+		return c.AIConversation.mutate(ctx, m)
+	case *AIMessageMutation:
+		return c.AIMessage.mutate(ctx, m)
+	case *AIModelMutation:
+		return c.AIModel.mutate(ctx, m)
+	case *AIRunMutation:
+		return c.AIRun.mutate(ctx, m)
+	case *AIRunQuotaMutation:
+		return c.AIRunQuota.mutate(ctx, m)
+	case *AIRuntimeSettingMutation:
+		return c.AIRuntimeSetting.mutate(ctx, m)
+	case *AIToolExecutionMutation:
+		return c.AIToolExecution.mutate(ctx, m)
 	case *AuditLogMutation:
 		return c.AuditLog.mutate(ctx, m)
+	case *AuthorizationSourceMutation:
+		return c.AuthorizationSource.mutate(ctx, m)
+	case *ConnectorCursorMutation:
+		return c.ConnectorCursor.mutate(ctx, m)
+	case *ConnectorWebhookReceiptMutation:
+		return c.ConnectorWebhookReceipt.mutate(ctx, m)
 	case *DepartmentGrantMutation:
 		return c.DepartmentGrant.mutate(ctx, m)
+	case *ExternalIdentityMutation:
+		return c.ExternalIdentity.mutate(ctx, m)
+	case *KnowledgeIndexJobMutation:
+		return c.KnowledgeIndexJob.mutate(ctx, m)
+	case *KnowledgeOutboxMutation:
+		return c.KnowledgeOutbox.mutate(ctx, m)
+	case *KnowledgeResourceMutation:
+		return c.KnowledgeResource.mutate(ctx, m)
+	case *KnowledgeRevisionMutation:
+		return c.KnowledgeRevision.mutate(ctx, m)
+	case *KnowledgeSyncMutation:
+		return c.KnowledgeSync.mutate(ctx, m)
+	case *KnowledgeTaskMutation:
+		return c.KnowledgeTask.mutate(ctx, m)
+	case *KnowledgeVectorRouteMutation:
+		return c.KnowledgeVectorRoute.mutate(ctx, m)
 	case *ModuleMutation:
 		return c.Module.mutate(ctx, m)
 	case *OrganizationUnitMutation:
@@ -294,6 +464,1203 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserSession.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// AIAgentClient is a client for the AIAgent schema.
+type AIAgentClient struct {
+	config
+}
+
+// NewAIAgentClient returns a client for the AIAgent from the given config.
+func NewAIAgentClient(c config) *AIAgentClient {
+	return &AIAgentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `aiagent.Hooks(f(g(h())))`.
+func (c *AIAgentClient) Use(hooks ...Hook) {
+	c.hooks.AIAgent = append(c.hooks.AIAgent, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `aiagent.Intercept(f(g(h())))`.
+func (c *AIAgentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIAgent = append(c.inters.AIAgent, interceptors...)
+}
+
+// Create returns a builder for creating a AIAgent entity.
+func (c *AIAgentClient) Create() *AIAgentCreate {
+	mutation := newAIAgentMutation(c.config, OpCreate)
+	return &AIAgentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIAgent entities.
+func (c *AIAgentClient) CreateBulk(builders ...*AIAgentCreate) *AIAgentCreateBulk {
+	return &AIAgentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIAgentClient) MapCreateBulk(slice any, setFunc func(*AIAgentCreate, int)) *AIAgentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIAgentCreateBulk{err: fmt.Errorf("calling to AIAgentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIAgentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIAgentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIAgent.
+func (c *AIAgentClient) Update() *AIAgentUpdate {
+	mutation := newAIAgentMutation(c.config, OpUpdate)
+	return &AIAgentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIAgentClient) UpdateOne(_m *AIAgent) *AIAgentUpdateOne {
+	mutation := newAIAgentMutation(c.config, OpUpdateOne, withAIAgent(_m))
+	return &AIAgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIAgentClient) UpdateOneID(id string) *AIAgentUpdateOne {
+	mutation := newAIAgentMutation(c.config, OpUpdateOne, withAIAgentID(id))
+	return &AIAgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIAgent.
+func (c *AIAgentClient) Delete() *AIAgentDelete {
+	mutation := newAIAgentMutation(c.config, OpDelete)
+	return &AIAgentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIAgentClient) DeleteOne(_m *AIAgent) *AIAgentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIAgentClient) DeleteOneID(id string) *AIAgentDeleteOne {
+	builder := c.Delete().Where(aiagent.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIAgentDeleteOne{builder}
+}
+
+// Query returns a query builder for AIAgent.
+func (c *AIAgentClient) Query() *AIAgentQuery {
+	return &AIAgentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIAgent},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIAgent entity by its id.
+func (c *AIAgentClient) Get(ctx context.Context, id string) (*AIAgent, error) {
+	return c.Query().Where(aiagent.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIAgentClient) GetX(ctx context.Context, id string) *AIAgent {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIAgentClient) Hooks() []Hook {
+	return c.hooks.AIAgent
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIAgentClient) Interceptors() []Interceptor {
+	return c.inters.AIAgent
+}
+
+func (c *AIAgentClient) mutate(ctx context.Context, m *AIAgentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIAgentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIAgentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIAgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIAgentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIAgent mutation op: %q", m.Op())
+	}
+}
+
+// AIApprovalClient is a client for the AIApproval schema.
+type AIApprovalClient struct {
+	config
+}
+
+// NewAIApprovalClient returns a client for the AIApproval from the given config.
+func NewAIApprovalClient(c config) *AIApprovalClient {
+	return &AIApprovalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `aiapproval.Hooks(f(g(h())))`.
+func (c *AIApprovalClient) Use(hooks ...Hook) {
+	c.hooks.AIApproval = append(c.hooks.AIApproval, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `aiapproval.Intercept(f(g(h())))`.
+func (c *AIApprovalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIApproval = append(c.inters.AIApproval, interceptors...)
+}
+
+// Create returns a builder for creating a AIApproval entity.
+func (c *AIApprovalClient) Create() *AIApprovalCreate {
+	mutation := newAIApprovalMutation(c.config, OpCreate)
+	return &AIApprovalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIApproval entities.
+func (c *AIApprovalClient) CreateBulk(builders ...*AIApprovalCreate) *AIApprovalCreateBulk {
+	return &AIApprovalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIApprovalClient) MapCreateBulk(slice any, setFunc func(*AIApprovalCreate, int)) *AIApprovalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIApprovalCreateBulk{err: fmt.Errorf("calling to AIApprovalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIApprovalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIApprovalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIApproval.
+func (c *AIApprovalClient) Update() *AIApprovalUpdate {
+	mutation := newAIApprovalMutation(c.config, OpUpdate)
+	return &AIApprovalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIApprovalClient) UpdateOne(_m *AIApproval) *AIApprovalUpdateOne {
+	mutation := newAIApprovalMutation(c.config, OpUpdateOne, withAIApproval(_m))
+	return &AIApprovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIApprovalClient) UpdateOneID(id string) *AIApprovalUpdateOne {
+	mutation := newAIApprovalMutation(c.config, OpUpdateOne, withAIApprovalID(id))
+	return &AIApprovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIApproval.
+func (c *AIApprovalClient) Delete() *AIApprovalDelete {
+	mutation := newAIApprovalMutation(c.config, OpDelete)
+	return &AIApprovalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIApprovalClient) DeleteOne(_m *AIApproval) *AIApprovalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIApprovalClient) DeleteOneID(id string) *AIApprovalDeleteOne {
+	builder := c.Delete().Where(aiapproval.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIApprovalDeleteOne{builder}
+}
+
+// Query returns a query builder for AIApproval.
+func (c *AIApprovalClient) Query() *AIApprovalQuery {
+	return &AIApprovalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIApproval},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIApproval entity by its id.
+func (c *AIApprovalClient) Get(ctx context.Context, id string) (*AIApproval, error) {
+	return c.Query().Where(aiapproval.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIApprovalClient) GetX(ctx context.Context, id string) *AIApproval {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIApprovalClient) Hooks() []Hook {
+	return c.hooks.AIApproval
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIApprovalClient) Interceptors() []Interceptor {
+	return c.inters.AIApproval
+}
+
+func (c *AIApprovalClient) mutate(ctx context.Context, m *AIApprovalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIApprovalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIApprovalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIApprovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIApprovalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIApproval mutation op: %q", m.Op())
+	}
+}
+
+// AIConversationClient is a client for the AIConversation schema.
+type AIConversationClient struct {
+	config
+}
+
+// NewAIConversationClient returns a client for the AIConversation from the given config.
+func NewAIConversationClient(c config) *AIConversationClient {
+	return &AIConversationClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `aiconversation.Hooks(f(g(h())))`.
+func (c *AIConversationClient) Use(hooks ...Hook) {
+	c.hooks.AIConversation = append(c.hooks.AIConversation, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `aiconversation.Intercept(f(g(h())))`.
+func (c *AIConversationClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIConversation = append(c.inters.AIConversation, interceptors...)
+}
+
+// Create returns a builder for creating a AIConversation entity.
+func (c *AIConversationClient) Create() *AIConversationCreate {
+	mutation := newAIConversationMutation(c.config, OpCreate)
+	return &AIConversationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIConversation entities.
+func (c *AIConversationClient) CreateBulk(builders ...*AIConversationCreate) *AIConversationCreateBulk {
+	return &AIConversationCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIConversationClient) MapCreateBulk(slice any, setFunc func(*AIConversationCreate, int)) *AIConversationCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIConversationCreateBulk{err: fmt.Errorf("calling to AIConversationClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIConversationCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIConversationCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIConversation.
+func (c *AIConversationClient) Update() *AIConversationUpdate {
+	mutation := newAIConversationMutation(c.config, OpUpdate)
+	return &AIConversationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIConversationClient) UpdateOne(_m *AIConversation) *AIConversationUpdateOne {
+	mutation := newAIConversationMutation(c.config, OpUpdateOne, withAIConversation(_m))
+	return &AIConversationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIConversationClient) UpdateOneID(id string) *AIConversationUpdateOne {
+	mutation := newAIConversationMutation(c.config, OpUpdateOne, withAIConversationID(id))
+	return &AIConversationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIConversation.
+func (c *AIConversationClient) Delete() *AIConversationDelete {
+	mutation := newAIConversationMutation(c.config, OpDelete)
+	return &AIConversationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIConversationClient) DeleteOne(_m *AIConversation) *AIConversationDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIConversationClient) DeleteOneID(id string) *AIConversationDeleteOne {
+	builder := c.Delete().Where(aiconversation.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIConversationDeleteOne{builder}
+}
+
+// Query returns a query builder for AIConversation.
+func (c *AIConversationClient) Query() *AIConversationQuery {
+	return &AIConversationQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIConversation},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIConversation entity by its id.
+func (c *AIConversationClient) Get(ctx context.Context, id string) (*AIConversation, error) {
+	return c.Query().Where(aiconversation.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIConversationClient) GetX(ctx context.Context, id string) *AIConversation {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIConversationClient) Hooks() []Hook {
+	return c.hooks.AIConversation
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIConversationClient) Interceptors() []Interceptor {
+	return c.inters.AIConversation
+}
+
+func (c *AIConversationClient) mutate(ctx context.Context, m *AIConversationMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIConversationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIConversationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIConversationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIConversationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIConversation mutation op: %q", m.Op())
+	}
+}
+
+// AIMessageClient is a client for the AIMessage schema.
+type AIMessageClient struct {
+	config
+}
+
+// NewAIMessageClient returns a client for the AIMessage from the given config.
+func NewAIMessageClient(c config) *AIMessageClient {
+	return &AIMessageClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `aimessage.Hooks(f(g(h())))`.
+func (c *AIMessageClient) Use(hooks ...Hook) {
+	c.hooks.AIMessage = append(c.hooks.AIMessage, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `aimessage.Intercept(f(g(h())))`.
+func (c *AIMessageClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIMessage = append(c.inters.AIMessage, interceptors...)
+}
+
+// Create returns a builder for creating a AIMessage entity.
+func (c *AIMessageClient) Create() *AIMessageCreate {
+	mutation := newAIMessageMutation(c.config, OpCreate)
+	return &AIMessageCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIMessage entities.
+func (c *AIMessageClient) CreateBulk(builders ...*AIMessageCreate) *AIMessageCreateBulk {
+	return &AIMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIMessageClient) MapCreateBulk(slice any, setFunc func(*AIMessageCreate, int)) *AIMessageCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIMessageCreateBulk{err: fmt.Errorf("calling to AIMessageClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIMessageCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIMessageCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIMessage.
+func (c *AIMessageClient) Update() *AIMessageUpdate {
+	mutation := newAIMessageMutation(c.config, OpUpdate)
+	return &AIMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIMessageClient) UpdateOne(_m *AIMessage) *AIMessageUpdateOne {
+	mutation := newAIMessageMutation(c.config, OpUpdateOne, withAIMessage(_m))
+	return &AIMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIMessageClient) UpdateOneID(id string) *AIMessageUpdateOne {
+	mutation := newAIMessageMutation(c.config, OpUpdateOne, withAIMessageID(id))
+	return &AIMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIMessage.
+func (c *AIMessageClient) Delete() *AIMessageDelete {
+	mutation := newAIMessageMutation(c.config, OpDelete)
+	return &AIMessageDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIMessageClient) DeleteOne(_m *AIMessage) *AIMessageDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIMessageClient) DeleteOneID(id string) *AIMessageDeleteOne {
+	builder := c.Delete().Where(aimessage.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIMessageDeleteOne{builder}
+}
+
+// Query returns a query builder for AIMessage.
+func (c *AIMessageClient) Query() *AIMessageQuery {
+	return &AIMessageQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIMessage},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIMessage entity by its id.
+func (c *AIMessageClient) Get(ctx context.Context, id string) (*AIMessage, error) {
+	return c.Query().Where(aimessage.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIMessageClient) GetX(ctx context.Context, id string) *AIMessage {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIMessageClient) Hooks() []Hook {
+	return c.hooks.AIMessage
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIMessageClient) Interceptors() []Interceptor {
+	return c.inters.AIMessage
+}
+
+func (c *AIMessageClient) mutate(ctx context.Context, m *AIMessageMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIMessageCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIMessageUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIMessageUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIMessageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIMessage mutation op: %q", m.Op())
+	}
+}
+
+// AIModelClient is a client for the AIModel schema.
+type AIModelClient struct {
+	config
+}
+
+// NewAIModelClient returns a client for the AIModel from the given config.
+func NewAIModelClient(c config) *AIModelClient {
+	return &AIModelClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `aimodel.Hooks(f(g(h())))`.
+func (c *AIModelClient) Use(hooks ...Hook) {
+	c.hooks.AIModel = append(c.hooks.AIModel, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `aimodel.Intercept(f(g(h())))`.
+func (c *AIModelClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIModel = append(c.inters.AIModel, interceptors...)
+}
+
+// Create returns a builder for creating a AIModel entity.
+func (c *AIModelClient) Create() *AIModelCreate {
+	mutation := newAIModelMutation(c.config, OpCreate)
+	return &AIModelCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIModel entities.
+func (c *AIModelClient) CreateBulk(builders ...*AIModelCreate) *AIModelCreateBulk {
+	return &AIModelCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIModelClient) MapCreateBulk(slice any, setFunc func(*AIModelCreate, int)) *AIModelCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIModelCreateBulk{err: fmt.Errorf("calling to AIModelClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIModelCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIModelCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIModel.
+func (c *AIModelClient) Update() *AIModelUpdate {
+	mutation := newAIModelMutation(c.config, OpUpdate)
+	return &AIModelUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIModelClient) UpdateOne(_m *AIModel) *AIModelUpdateOne {
+	mutation := newAIModelMutation(c.config, OpUpdateOne, withAIModel(_m))
+	return &AIModelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIModelClient) UpdateOneID(id string) *AIModelUpdateOne {
+	mutation := newAIModelMutation(c.config, OpUpdateOne, withAIModelID(id))
+	return &AIModelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIModel.
+func (c *AIModelClient) Delete() *AIModelDelete {
+	mutation := newAIModelMutation(c.config, OpDelete)
+	return &AIModelDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIModelClient) DeleteOne(_m *AIModel) *AIModelDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIModelClient) DeleteOneID(id string) *AIModelDeleteOne {
+	builder := c.Delete().Where(aimodel.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIModelDeleteOne{builder}
+}
+
+// Query returns a query builder for AIModel.
+func (c *AIModelClient) Query() *AIModelQuery {
+	return &AIModelQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIModel},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIModel entity by its id.
+func (c *AIModelClient) Get(ctx context.Context, id string) (*AIModel, error) {
+	return c.Query().Where(aimodel.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIModelClient) GetX(ctx context.Context, id string) *AIModel {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIModelClient) Hooks() []Hook {
+	return c.hooks.AIModel
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIModelClient) Interceptors() []Interceptor {
+	return c.inters.AIModel
+}
+
+func (c *AIModelClient) mutate(ctx context.Context, m *AIModelMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIModelCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIModelUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIModelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIModelDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIModel mutation op: %q", m.Op())
+	}
+}
+
+// AIRunClient is a client for the AIRun schema.
+type AIRunClient struct {
+	config
+}
+
+// NewAIRunClient returns a client for the AIRun from the given config.
+func NewAIRunClient(c config) *AIRunClient {
+	return &AIRunClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `airun.Hooks(f(g(h())))`.
+func (c *AIRunClient) Use(hooks ...Hook) {
+	c.hooks.AIRun = append(c.hooks.AIRun, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `airun.Intercept(f(g(h())))`.
+func (c *AIRunClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIRun = append(c.inters.AIRun, interceptors...)
+}
+
+// Create returns a builder for creating a AIRun entity.
+func (c *AIRunClient) Create() *AIRunCreate {
+	mutation := newAIRunMutation(c.config, OpCreate)
+	return &AIRunCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIRun entities.
+func (c *AIRunClient) CreateBulk(builders ...*AIRunCreate) *AIRunCreateBulk {
+	return &AIRunCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIRunClient) MapCreateBulk(slice any, setFunc func(*AIRunCreate, int)) *AIRunCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIRunCreateBulk{err: fmt.Errorf("calling to AIRunClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIRunCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIRunCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIRun.
+func (c *AIRunClient) Update() *AIRunUpdate {
+	mutation := newAIRunMutation(c.config, OpUpdate)
+	return &AIRunUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIRunClient) UpdateOne(_m *AIRun) *AIRunUpdateOne {
+	mutation := newAIRunMutation(c.config, OpUpdateOne, withAIRun(_m))
+	return &AIRunUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIRunClient) UpdateOneID(id string) *AIRunUpdateOne {
+	mutation := newAIRunMutation(c.config, OpUpdateOne, withAIRunID(id))
+	return &AIRunUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIRun.
+func (c *AIRunClient) Delete() *AIRunDelete {
+	mutation := newAIRunMutation(c.config, OpDelete)
+	return &AIRunDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIRunClient) DeleteOne(_m *AIRun) *AIRunDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIRunClient) DeleteOneID(id string) *AIRunDeleteOne {
+	builder := c.Delete().Where(airun.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIRunDeleteOne{builder}
+}
+
+// Query returns a query builder for AIRun.
+func (c *AIRunClient) Query() *AIRunQuery {
+	return &AIRunQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIRun},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIRun entity by its id.
+func (c *AIRunClient) Get(ctx context.Context, id string) (*AIRun, error) {
+	return c.Query().Where(airun.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIRunClient) GetX(ctx context.Context, id string) *AIRun {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIRunClient) Hooks() []Hook {
+	return c.hooks.AIRun
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIRunClient) Interceptors() []Interceptor {
+	return c.inters.AIRun
+}
+
+func (c *AIRunClient) mutate(ctx context.Context, m *AIRunMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIRunCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIRunUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIRunUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIRunDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIRun mutation op: %q", m.Op())
+	}
+}
+
+// AIRunQuotaClient is a client for the AIRunQuota schema.
+type AIRunQuotaClient struct {
+	config
+}
+
+// NewAIRunQuotaClient returns a client for the AIRunQuota from the given config.
+func NewAIRunQuotaClient(c config) *AIRunQuotaClient {
+	return &AIRunQuotaClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `airunquota.Hooks(f(g(h())))`.
+func (c *AIRunQuotaClient) Use(hooks ...Hook) {
+	c.hooks.AIRunQuota = append(c.hooks.AIRunQuota, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `airunquota.Intercept(f(g(h())))`.
+func (c *AIRunQuotaClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIRunQuota = append(c.inters.AIRunQuota, interceptors...)
+}
+
+// Create returns a builder for creating a AIRunQuota entity.
+func (c *AIRunQuotaClient) Create() *AIRunQuotaCreate {
+	mutation := newAIRunQuotaMutation(c.config, OpCreate)
+	return &AIRunQuotaCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIRunQuota entities.
+func (c *AIRunQuotaClient) CreateBulk(builders ...*AIRunQuotaCreate) *AIRunQuotaCreateBulk {
+	return &AIRunQuotaCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIRunQuotaClient) MapCreateBulk(slice any, setFunc func(*AIRunQuotaCreate, int)) *AIRunQuotaCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIRunQuotaCreateBulk{err: fmt.Errorf("calling to AIRunQuotaClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIRunQuotaCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIRunQuotaCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIRunQuota.
+func (c *AIRunQuotaClient) Update() *AIRunQuotaUpdate {
+	mutation := newAIRunQuotaMutation(c.config, OpUpdate)
+	return &AIRunQuotaUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIRunQuotaClient) UpdateOne(_m *AIRunQuota) *AIRunQuotaUpdateOne {
+	mutation := newAIRunQuotaMutation(c.config, OpUpdateOne, withAIRunQuota(_m))
+	return &AIRunQuotaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIRunQuotaClient) UpdateOneID(id int64) *AIRunQuotaUpdateOne {
+	mutation := newAIRunQuotaMutation(c.config, OpUpdateOne, withAIRunQuotaID(id))
+	return &AIRunQuotaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIRunQuota.
+func (c *AIRunQuotaClient) Delete() *AIRunQuotaDelete {
+	mutation := newAIRunQuotaMutation(c.config, OpDelete)
+	return &AIRunQuotaDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIRunQuotaClient) DeleteOne(_m *AIRunQuota) *AIRunQuotaDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIRunQuotaClient) DeleteOneID(id int64) *AIRunQuotaDeleteOne {
+	builder := c.Delete().Where(airunquota.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIRunQuotaDeleteOne{builder}
+}
+
+// Query returns a query builder for AIRunQuota.
+func (c *AIRunQuotaClient) Query() *AIRunQuotaQuery {
+	return &AIRunQuotaQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIRunQuota},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIRunQuota entity by its id.
+func (c *AIRunQuotaClient) Get(ctx context.Context, id int64) (*AIRunQuota, error) {
+	return c.Query().Where(airunquota.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIRunQuotaClient) GetX(ctx context.Context, id int64) *AIRunQuota {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIRunQuotaClient) Hooks() []Hook {
+	return c.hooks.AIRunQuota
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIRunQuotaClient) Interceptors() []Interceptor {
+	return c.inters.AIRunQuota
+}
+
+func (c *AIRunQuotaClient) mutate(ctx context.Context, m *AIRunQuotaMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIRunQuotaCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIRunQuotaUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIRunQuotaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIRunQuotaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIRunQuota mutation op: %q", m.Op())
+	}
+}
+
+// AIRuntimeSettingClient is a client for the AIRuntimeSetting schema.
+type AIRuntimeSettingClient struct {
+	config
+}
+
+// NewAIRuntimeSettingClient returns a client for the AIRuntimeSetting from the given config.
+func NewAIRuntimeSettingClient(c config) *AIRuntimeSettingClient {
+	return &AIRuntimeSettingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `airuntimesetting.Hooks(f(g(h())))`.
+func (c *AIRuntimeSettingClient) Use(hooks ...Hook) {
+	c.hooks.AIRuntimeSetting = append(c.hooks.AIRuntimeSetting, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `airuntimesetting.Intercept(f(g(h())))`.
+func (c *AIRuntimeSettingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIRuntimeSetting = append(c.inters.AIRuntimeSetting, interceptors...)
+}
+
+// Create returns a builder for creating a AIRuntimeSetting entity.
+func (c *AIRuntimeSettingClient) Create() *AIRuntimeSettingCreate {
+	mutation := newAIRuntimeSettingMutation(c.config, OpCreate)
+	return &AIRuntimeSettingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIRuntimeSetting entities.
+func (c *AIRuntimeSettingClient) CreateBulk(builders ...*AIRuntimeSettingCreate) *AIRuntimeSettingCreateBulk {
+	return &AIRuntimeSettingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIRuntimeSettingClient) MapCreateBulk(slice any, setFunc func(*AIRuntimeSettingCreate, int)) *AIRuntimeSettingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIRuntimeSettingCreateBulk{err: fmt.Errorf("calling to AIRuntimeSettingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIRuntimeSettingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIRuntimeSettingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIRuntimeSetting.
+func (c *AIRuntimeSettingClient) Update() *AIRuntimeSettingUpdate {
+	mutation := newAIRuntimeSettingMutation(c.config, OpUpdate)
+	return &AIRuntimeSettingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIRuntimeSettingClient) UpdateOne(_m *AIRuntimeSetting) *AIRuntimeSettingUpdateOne {
+	mutation := newAIRuntimeSettingMutation(c.config, OpUpdateOne, withAIRuntimeSetting(_m))
+	return &AIRuntimeSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIRuntimeSettingClient) UpdateOneID(id string) *AIRuntimeSettingUpdateOne {
+	mutation := newAIRuntimeSettingMutation(c.config, OpUpdateOne, withAIRuntimeSettingID(id))
+	return &AIRuntimeSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIRuntimeSetting.
+func (c *AIRuntimeSettingClient) Delete() *AIRuntimeSettingDelete {
+	mutation := newAIRuntimeSettingMutation(c.config, OpDelete)
+	return &AIRuntimeSettingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIRuntimeSettingClient) DeleteOne(_m *AIRuntimeSetting) *AIRuntimeSettingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIRuntimeSettingClient) DeleteOneID(id string) *AIRuntimeSettingDeleteOne {
+	builder := c.Delete().Where(airuntimesetting.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIRuntimeSettingDeleteOne{builder}
+}
+
+// Query returns a query builder for AIRuntimeSetting.
+func (c *AIRuntimeSettingClient) Query() *AIRuntimeSettingQuery {
+	return &AIRuntimeSettingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIRuntimeSetting},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIRuntimeSetting entity by its id.
+func (c *AIRuntimeSettingClient) Get(ctx context.Context, id string) (*AIRuntimeSetting, error) {
+	return c.Query().Where(airuntimesetting.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIRuntimeSettingClient) GetX(ctx context.Context, id string) *AIRuntimeSetting {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIRuntimeSettingClient) Hooks() []Hook {
+	return c.hooks.AIRuntimeSetting
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIRuntimeSettingClient) Interceptors() []Interceptor {
+	return c.inters.AIRuntimeSetting
+}
+
+func (c *AIRuntimeSettingClient) mutate(ctx context.Context, m *AIRuntimeSettingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIRuntimeSettingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIRuntimeSettingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIRuntimeSettingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIRuntimeSettingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIRuntimeSetting mutation op: %q", m.Op())
+	}
+}
+
+// AIToolExecutionClient is a client for the AIToolExecution schema.
+type AIToolExecutionClient struct {
+	config
+}
+
+// NewAIToolExecutionClient returns a client for the AIToolExecution from the given config.
+func NewAIToolExecutionClient(c config) *AIToolExecutionClient {
+	return &AIToolExecutionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `aitoolexecution.Hooks(f(g(h())))`.
+func (c *AIToolExecutionClient) Use(hooks ...Hook) {
+	c.hooks.AIToolExecution = append(c.hooks.AIToolExecution, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `aitoolexecution.Intercept(f(g(h())))`.
+func (c *AIToolExecutionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AIToolExecution = append(c.inters.AIToolExecution, interceptors...)
+}
+
+// Create returns a builder for creating a AIToolExecution entity.
+func (c *AIToolExecutionClient) Create() *AIToolExecutionCreate {
+	mutation := newAIToolExecutionMutation(c.config, OpCreate)
+	return &AIToolExecutionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AIToolExecution entities.
+func (c *AIToolExecutionClient) CreateBulk(builders ...*AIToolExecutionCreate) *AIToolExecutionCreateBulk {
+	return &AIToolExecutionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AIToolExecutionClient) MapCreateBulk(slice any, setFunc func(*AIToolExecutionCreate, int)) *AIToolExecutionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AIToolExecutionCreateBulk{err: fmt.Errorf("calling to AIToolExecutionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AIToolExecutionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AIToolExecutionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AIToolExecution.
+func (c *AIToolExecutionClient) Update() *AIToolExecutionUpdate {
+	mutation := newAIToolExecutionMutation(c.config, OpUpdate)
+	return &AIToolExecutionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AIToolExecutionClient) UpdateOne(_m *AIToolExecution) *AIToolExecutionUpdateOne {
+	mutation := newAIToolExecutionMutation(c.config, OpUpdateOne, withAIToolExecution(_m))
+	return &AIToolExecutionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AIToolExecutionClient) UpdateOneID(id string) *AIToolExecutionUpdateOne {
+	mutation := newAIToolExecutionMutation(c.config, OpUpdateOne, withAIToolExecutionID(id))
+	return &AIToolExecutionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AIToolExecution.
+func (c *AIToolExecutionClient) Delete() *AIToolExecutionDelete {
+	mutation := newAIToolExecutionMutation(c.config, OpDelete)
+	return &AIToolExecutionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AIToolExecutionClient) DeleteOne(_m *AIToolExecution) *AIToolExecutionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AIToolExecutionClient) DeleteOneID(id string) *AIToolExecutionDeleteOne {
+	builder := c.Delete().Where(aitoolexecution.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AIToolExecutionDeleteOne{builder}
+}
+
+// Query returns a query builder for AIToolExecution.
+func (c *AIToolExecutionClient) Query() *AIToolExecutionQuery {
+	return &AIToolExecutionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAIToolExecution},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AIToolExecution entity by its id.
+func (c *AIToolExecutionClient) Get(ctx context.Context, id string) (*AIToolExecution, error) {
+	return c.Query().Where(aitoolexecution.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AIToolExecutionClient) GetX(ctx context.Context, id string) *AIToolExecution {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AIToolExecutionClient) Hooks() []Hook {
+	return c.hooks.AIToolExecution
+}
+
+// Interceptors returns the client interceptors.
+func (c *AIToolExecutionClient) Interceptors() []Interceptor {
+	return c.inters.AIToolExecution
+}
+
+func (c *AIToolExecutionClient) mutate(ctx context.Context, m *AIToolExecutionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AIToolExecutionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AIToolExecutionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AIToolExecutionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AIToolExecutionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AIToolExecution mutation op: %q", m.Op())
 	}
 }
 
@@ -427,6 +1794,405 @@ func (c *AuditLogClient) mutate(ctx context.Context, m *AuditLogMutation) (Value
 		return (&AuditLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AuditLog mutation op: %q", m.Op())
+	}
+}
+
+// AuthorizationSourceClient is a client for the AuthorizationSource schema.
+type AuthorizationSourceClient struct {
+	config
+}
+
+// NewAuthorizationSourceClient returns a client for the AuthorizationSource from the given config.
+func NewAuthorizationSourceClient(c config) *AuthorizationSourceClient {
+	return &AuthorizationSourceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `authorizationsource.Hooks(f(g(h())))`.
+func (c *AuthorizationSourceClient) Use(hooks ...Hook) {
+	c.hooks.AuthorizationSource = append(c.hooks.AuthorizationSource, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `authorizationsource.Intercept(f(g(h())))`.
+func (c *AuthorizationSourceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AuthorizationSource = append(c.inters.AuthorizationSource, interceptors...)
+}
+
+// Create returns a builder for creating a AuthorizationSource entity.
+func (c *AuthorizationSourceClient) Create() *AuthorizationSourceCreate {
+	mutation := newAuthorizationSourceMutation(c.config, OpCreate)
+	return &AuthorizationSourceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AuthorizationSource entities.
+func (c *AuthorizationSourceClient) CreateBulk(builders ...*AuthorizationSourceCreate) *AuthorizationSourceCreateBulk {
+	return &AuthorizationSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AuthorizationSourceClient) MapCreateBulk(slice any, setFunc func(*AuthorizationSourceCreate, int)) *AuthorizationSourceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AuthorizationSourceCreateBulk{err: fmt.Errorf("calling to AuthorizationSourceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AuthorizationSourceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AuthorizationSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AuthorizationSource.
+func (c *AuthorizationSourceClient) Update() *AuthorizationSourceUpdate {
+	mutation := newAuthorizationSourceMutation(c.config, OpUpdate)
+	return &AuthorizationSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AuthorizationSourceClient) UpdateOne(_m *AuthorizationSource) *AuthorizationSourceUpdateOne {
+	mutation := newAuthorizationSourceMutation(c.config, OpUpdateOne, withAuthorizationSource(_m))
+	return &AuthorizationSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AuthorizationSourceClient) UpdateOneID(id string) *AuthorizationSourceUpdateOne {
+	mutation := newAuthorizationSourceMutation(c.config, OpUpdateOne, withAuthorizationSourceID(id))
+	return &AuthorizationSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AuthorizationSource.
+func (c *AuthorizationSourceClient) Delete() *AuthorizationSourceDelete {
+	mutation := newAuthorizationSourceMutation(c.config, OpDelete)
+	return &AuthorizationSourceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AuthorizationSourceClient) DeleteOne(_m *AuthorizationSource) *AuthorizationSourceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AuthorizationSourceClient) DeleteOneID(id string) *AuthorizationSourceDeleteOne {
+	builder := c.Delete().Where(authorizationsource.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AuthorizationSourceDeleteOne{builder}
+}
+
+// Query returns a query builder for AuthorizationSource.
+func (c *AuthorizationSourceClient) Query() *AuthorizationSourceQuery {
+	return &AuthorizationSourceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAuthorizationSource},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AuthorizationSource entity by its id.
+func (c *AuthorizationSourceClient) Get(ctx context.Context, id string) (*AuthorizationSource, error) {
+	return c.Query().Where(authorizationsource.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AuthorizationSourceClient) GetX(ctx context.Context, id string) *AuthorizationSource {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AuthorizationSourceClient) Hooks() []Hook {
+	return c.hooks.AuthorizationSource
+}
+
+// Interceptors returns the client interceptors.
+func (c *AuthorizationSourceClient) Interceptors() []Interceptor {
+	return c.inters.AuthorizationSource
+}
+
+func (c *AuthorizationSourceClient) mutate(ctx context.Context, m *AuthorizationSourceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AuthorizationSourceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AuthorizationSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AuthorizationSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AuthorizationSourceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AuthorizationSource mutation op: %q", m.Op())
+	}
+}
+
+// ConnectorCursorClient is a client for the ConnectorCursor schema.
+type ConnectorCursorClient struct {
+	config
+}
+
+// NewConnectorCursorClient returns a client for the ConnectorCursor from the given config.
+func NewConnectorCursorClient(c config) *ConnectorCursorClient {
+	return &ConnectorCursorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectorcursor.Hooks(f(g(h())))`.
+func (c *ConnectorCursorClient) Use(hooks ...Hook) {
+	c.hooks.ConnectorCursor = append(c.hooks.ConnectorCursor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectorcursor.Intercept(f(g(h())))`.
+func (c *ConnectorCursorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectorCursor = append(c.inters.ConnectorCursor, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectorCursor entity.
+func (c *ConnectorCursorClient) Create() *ConnectorCursorCreate {
+	mutation := newConnectorCursorMutation(c.config, OpCreate)
+	return &ConnectorCursorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectorCursor entities.
+func (c *ConnectorCursorClient) CreateBulk(builders ...*ConnectorCursorCreate) *ConnectorCursorCreateBulk {
+	return &ConnectorCursorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectorCursorClient) MapCreateBulk(slice any, setFunc func(*ConnectorCursorCreate, int)) *ConnectorCursorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectorCursorCreateBulk{err: fmt.Errorf("calling to ConnectorCursorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectorCursorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectorCursorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectorCursor.
+func (c *ConnectorCursorClient) Update() *ConnectorCursorUpdate {
+	mutation := newConnectorCursorMutation(c.config, OpUpdate)
+	return &ConnectorCursorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectorCursorClient) UpdateOne(_m *ConnectorCursor) *ConnectorCursorUpdateOne {
+	mutation := newConnectorCursorMutation(c.config, OpUpdateOne, withConnectorCursor(_m))
+	return &ConnectorCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectorCursorClient) UpdateOneID(id string) *ConnectorCursorUpdateOne {
+	mutation := newConnectorCursorMutation(c.config, OpUpdateOne, withConnectorCursorID(id))
+	return &ConnectorCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectorCursor.
+func (c *ConnectorCursorClient) Delete() *ConnectorCursorDelete {
+	mutation := newConnectorCursorMutation(c.config, OpDelete)
+	return &ConnectorCursorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectorCursorClient) DeleteOne(_m *ConnectorCursor) *ConnectorCursorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectorCursorClient) DeleteOneID(id string) *ConnectorCursorDeleteOne {
+	builder := c.Delete().Where(connectorcursor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ConnectorCursorDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectorCursor.
+func (c *ConnectorCursorClient) Query() *ConnectorCursorQuery {
+	return &ConnectorCursorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectorCursor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectorCursor entity by its id.
+func (c *ConnectorCursorClient) Get(ctx context.Context, id string) (*ConnectorCursor, error) {
+	return c.Query().Where(connectorcursor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectorCursorClient) GetX(ctx context.Context, id string) *ConnectorCursor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectorCursorClient) Hooks() []Hook {
+	return c.hooks.ConnectorCursor
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectorCursorClient) Interceptors() []Interceptor {
+	return c.inters.ConnectorCursor
+}
+
+func (c *ConnectorCursorClient) mutate(ctx context.Context, m *ConnectorCursorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectorCursorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectorCursorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectorCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectorCursorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectorCursor mutation op: %q", m.Op())
+	}
+}
+
+// ConnectorWebhookReceiptClient is a client for the ConnectorWebhookReceipt schema.
+type ConnectorWebhookReceiptClient struct {
+	config
+}
+
+// NewConnectorWebhookReceiptClient returns a client for the ConnectorWebhookReceipt from the given config.
+func NewConnectorWebhookReceiptClient(c config) *ConnectorWebhookReceiptClient {
+	return &ConnectorWebhookReceiptClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectorwebhookreceipt.Hooks(f(g(h())))`.
+func (c *ConnectorWebhookReceiptClient) Use(hooks ...Hook) {
+	c.hooks.ConnectorWebhookReceipt = append(c.hooks.ConnectorWebhookReceipt, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectorwebhookreceipt.Intercept(f(g(h())))`.
+func (c *ConnectorWebhookReceiptClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectorWebhookReceipt = append(c.inters.ConnectorWebhookReceipt, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectorWebhookReceipt entity.
+func (c *ConnectorWebhookReceiptClient) Create() *ConnectorWebhookReceiptCreate {
+	mutation := newConnectorWebhookReceiptMutation(c.config, OpCreate)
+	return &ConnectorWebhookReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectorWebhookReceipt entities.
+func (c *ConnectorWebhookReceiptClient) CreateBulk(builders ...*ConnectorWebhookReceiptCreate) *ConnectorWebhookReceiptCreateBulk {
+	return &ConnectorWebhookReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectorWebhookReceiptClient) MapCreateBulk(slice any, setFunc func(*ConnectorWebhookReceiptCreate, int)) *ConnectorWebhookReceiptCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectorWebhookReceiptCreateBulk{err: fmt.Errorf("calling to ConnectorWebhookReceiptClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectorWebhookReceiptCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectorWebhookReceiptCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectorWebhookReceipt.
+func (c *ConnectorWebhookReceiptClient) Update() *ConnectorWebhookReceiptUpdate {
+	mutation := newConnectorWebhookReceiptMutation(c.config, OpUpdate)
+	return &ConnectorWebhookReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectorWebhookReceiptClient) UpdateOne(_m *ConnectorWebhookReceipt) *ConnectorWebhookReceiptUpdateOne {
+	mutation := newConnectorWebhookReceiptMutation(c.config, OpUpdateOne, withConnectorWebhookReceipt(_m))
+	return &ConnectorWebhookReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectorWebhookReceiptClient) UpdateOneID(id string) *ConnectorWebhookReceiptUpdateOne {
+	mutation := newConnectorWebhookReceiptMutation(c.config, OpUpdateOne, withConnectorWebhookReceiptID(id))
+	return &ConnectorWebhookReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectorWebhookReceipt.
+func (c *ConnectorWebhookReceiptClient) Delete() *ConnectorWebhookReceiptDelete {
+	mutation := newConnectorWebhookReceiptMutation(c.config, OpDelete)
+	return &ConnectorWebhookReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectorWebhookReceiptClient) DeleteOne(_m *ConnectorWebhookReceipt) *ConnectorWebhookReceiptDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectorWebhookReceiptClient) DeleteOneID(id string) *ConnectorWebhookReceiptDeleteOne {
+	builder := c.Delete().Where(connectorwebhookreceipt.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ConnectorWebhookReceiptDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectorWebhookReceipt.
+func (c *ConnectorWebhookReceiptClient) Query() *ConnectorWebhookReceiptQuery {
+	return &ConnectorWebhookReceiptQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectorWebhookReceipt},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectorWebhookReceipt entity by its id.
+func (c *ConnectorWebhookReceiptClient) Get(ctx context.Context, id string) (*ConnectorWebhookReceipt, error) {
+	return c.Query().Where(connectorwebhookreceipt.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectorWebhookReceiptClient) GetX(ctx context.Context, id string) *ConnectorWebhookReceipt {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectorWebhookReceiptClient) Hooks() []Hook {
+	return c.hooks.ConnectorWebhookReceipt
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectorWebhookReceiptClient) Interceptors() []Interceptor {
+	return c.inters.ConnectorWebhookReceipt
+}
+
+func (c *ConnectorWebhookReceiptClient) mutate(ctx context.Context, m *ConnectorWebhookReceiptMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectorWebhookReceiptCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectorWebhookReceiptUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectorWebhookReceiptUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectorWebhookReceiptDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectorWebhookReceipt mutation op: %q", m.Op())
 	}
 }
 
@@ -592,6 +2358,1070 @@ func (c *DepartmentGrantClient) mutate(ctx context.Context, m *DepartmentGrantMu
 		return (&DepartmentGrantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown DepartmentGrant mutation op: %q", m.Op())
+	}
+}
+
+// ExternalIdentityClient is a client for the ExternalIdentity schema.
+type ExternalIdentityClient struct {
+	config
+}
+
+// NewExternalIdentityClient returns a client for the ExternalIdentity from the given config.
+func NewExternalIdentityClient(c config) *ExternalIdentityClient {
+	return &ExternalIdentityClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `externalidentity.Hooks(f(g(h())))`.
+func (c *ExternalIdentityClient) Use(hooks ...Hook) {
+	c.hooks.ExternalIdentity = append(c.hooks.ExternalIdentity, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `externalidentity.Intercept(f(g(h())))`.
+func (c *ExternalIdentityClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ExternalIdentity = append(c.inters.ExternalIdentity, interceptors...)
+}
+
+// Create returns a builder for creating a ExternalIdentity entity.
+func (c *ExternalIdentityClient) Create() *ExternalIdentityCreate {
+	mutation := newExternalIdentityMutation(c.config, OpCreate)
+	return &ExternalIdentityCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ExternalIdentity entities.
+func (c *ExternalIdentityClient) CreateBulk(builders ...*ExternalIdentityCreate) *ExternalIdentityCreateBulk {
+	return &ExternalIdentityCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ExternalIdentityClient) MapCreateBulk(slice any, setFunc func(*ExternalIdentityCreate, int)) *ExternalIdentityCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ExternalIdentityCreateBulk{err: fmt.Errorf("calling to ExternalIdentityClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ExternalIdentityCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ExternalIdentityCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ExternalIdentity.
+func (c *ExternalIdentityClient) Update() *ExternalIdentityUpdate {
+	mutation := newExternalIdentityMutation(c.config, OpUpdate)
+	return &ExternalIdentityUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ExternalIdentityClient) UpdateOne(_m *ExternalIdentity) *ExternalIdentityUpdateOne {
+	mutation := newExternalIdentityMutation(c.config, OpUpdateOne, withExternalIdentity(_m))
+	return &ExternalIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ExternalIdentityClient) UpdateOneID(id int) *ExternalIdentityUpdateOne {
+	mutation := newExternalIdentityMutation(c.config, OpUpdateOne, withExternalIdentityID(id))
+	return &ExternalIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ExternalIdentity.
+func (c *ExternalIdentityClient) Delete() *ExternalIdentityDelete {
+	mutation := newExternalIdentityMutation(c.config, OpDelete)
+	return &ExternalIdentityDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ExternalIdentityClient) DeleteOne(_m *ExternalIdentity) *ExternalIdentityDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ExternalIdentityClient) DeleteOneID(id int) *ExternalIdentityDeleteOne {
+	builder := c.Delete().Where(externalidentity.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ExternalIdentityDeleteOne{builder}
+}
+
+// Query returns a query builder for ExternalIdentity.
+func (c *ExternalIdentityClient) Query() *ExternalIdentityQuery {
+	return &ExternalIdentityQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeExternalIdentity},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ExternalIdentity entity by its id.
+func (c *ExternalIdentityClient) Get(ctx context.Context, id int) (*ExternalIdentity, error) {
+	return c.Query().Where(externalidentity.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ExternalIdentityClient) GetX(ctx context.Context, id int) *ExternalIdentity {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ExternalIdentityClient) Hooks() []Hook {
+	return c.hooks.ExternalIdentity
+}
+
+// Interceptors returns the client interceptors.
+func (c *ExternalIdentityClient) Interceptors() []Interceptor {
+	return c.inters.ExternalIdentity
+}
+
+func (c *ExternalIdentityClient) mutate(ctx context.Context, m *ExternalIdentityMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ExternalIdentityCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ExternalIdentityUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ExternalIdentityUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ExternalIdentityDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ExternalIdentity mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeIndexJobClient is a client for the KnowledgeIndexJob schema.
+type KnowledgeIndexJobClient struct {
+	config
+}
+
+// NewKnowledgeIndexJobClient returns a client for the KnowledgeIndexJob from the given config.
+func NewKnowledgeIndexJobClient(c config) *KnowledgeIndexJobClient {
+	return &KnowledgeIndexJobClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgeindexjob.Hooks(f(g(h())))`.
+func (c *KnowledgeIndexJobClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeIndexJob = append(c.hooks.KnowledgeIndexJob, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgeindexjob.Intercept(f(g(h())))`.
+func (c *KnowledgeIndexJobClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeIndexJob = append(c.inters.KnowledgeIndexJob, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeIndexJob entity.
+func (c *KnowledgeIndexJobClient) Create() *KnowledgeIndexJobCreate {
+	mutation := newKnowledgeIndexJobMutation(c.config, OpCreate)
+	return &KnowledgeIndexJobCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeIndexJob entities.
+func (c *KnowledgeIndexJobClient) CreateBulk(builders ...*KnowledgeIndexJobCreate) *KnowledgeIndexJobCreateBulk {
+	return &KnowledgeIndexJobCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeIndexJobClient) MapCreateBulk(slice any, setFunc func(*KnowledgeIndexJobCreate, int)) *KnowledgeIndexJobCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeIndexJobCreateBulk{err: fmt.Errorf("calling to KnowledgeIndexJobClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeIndexJobCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeIndexJobCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeIndexJob.
+func (c *KnowledgeIndexJobClient) Update() *KnowledgeIndexJobUpdate {
+	mutation := newKnowledgeIndexJobMutation(c.config, OpUpdate)
+	return &KnowledgeIndexJobUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeIndexJobClient) UpdateOne(_m *KnowledgeIndexJob) *KnowledgeIndexJobUpdateOne {
+	mutation := newKnowledgeIndexJobMutation(c.config, OpUpdateOne, withKnowledgeIndexJob(_m))
+	return &KnowledgeIndexJobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeIndexJobClient) UpdateOneID(id string) *KnowledgeIndexJobUpdateOne {
+	mutation := newKnowledgeIndexJobMutation(c.config, OpUpdateOne, withKnowledgeIndexJobID(id))
+	return &KnowledgeIndexJobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeIndexJob.
+func (c *KnowledgeIndexJobClient) Delete() *KnowledgeIndexJobDelete {
+	mutation := newKnowledgeIndexJobMutation(c.config, OpDelete)
+	return &KnowledgeIndexJobDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeIndexJobClient) DeleteOne(_m *KnowledgeIndexJob) *KnowledgeIndexJobDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeIndexJobClient) DeleteOneID(id string) *KnowledgeIndexJobDeleteOne {
+	builder := c.Delete().Where(knowledgeindexjob.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeIndexJobDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeIndexJob.
+func (c *KnowledgeIndexJobClient) Query() *KnowledgeIndexJobQuery {
+	return &KnowledgeIndexJobQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeIndexJob},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeIndexJob entity by its id.
+func (c *KnowledgeIndexJobClient) Get(ctx context.Context, id string) (*KnowledgeIndexJob, error) {
+	return c.Query().Where(knowledgeindexjob.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeIndexJobClient) GetX(ctx context.Context, id string) *KnowledgeIndexJob {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeIndexJobClient) Hooks() []Hook {
+	return c.hooks.KnowledgeIndexJob
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeIndexJobClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeIndexJob
+}
+
+func (c *KnowledgeIndexJobClient) mutate(ctx context.Context, m *KnowledgeIndexJobMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeIndexJobCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeIndexJobUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeIndexJobUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeIndexJobDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeIndexJob mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeOutboxClient is a client for the KnowledgeOutbox schema.
+type KnowledgeOutboxClient struct {
+	config
+}
+
+// NewKnowledgeOutboxClient returns a client for the KnowledgeOutbox from the given config.
+func NewKnowledgeOutboxClient(c config) *KnowledgeOutboxClient {
+	return &KnowledgeOutboxClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgeoutbox.Hooks(f(g(h())))`.
+func (c *KnowledgeOutboxClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeOutbox = append(c.hooks.KnowledgeOutbox, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgeoutbox.Intercept(f(g(h())))`.
+func (c *KnowledgeOutboxClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeOutbox = append(c.inters.KnowledgeOutbox, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeOutbox entity.
+func (c *KnowledgeOutboxClient) Create() *KnowledgeOutboxCreate {
+	mutation := newKnowledgeOutboxMutation(c.config, OpCreate)
+	return &KnowledgeOutboxCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeOutbox entities.
+func (c *KnowledgeOutboxClient) CreateBulk(builders ...*KnowledgeOutboxCreate) *KnowledgeOutboxCreateBulk {
+	return &KnowledgeOutboxCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeOutboxClient) MapCreateBulk(slice any, setFunc func(*KnowledgeOutboxCreate, int)) *KnowledgeOutboxCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeOutboxCreateBulk{err: fmt.Errorf("calling to KnowledgeOutboxClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeOutboxCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeOutboxCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeOutbox.
+func (c *KnowledgeOutboxClient) Update() *KnowledgeOutboxUpdate {
+	mutation := newKnowledgeOutboxMutation(c.config, OpUpdate)
+	return &KnowledgeOutboxUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeOutboxClient) UpdateOne(_m *KnowledgeOutbox) *KnowledgeOutboxUpdateOne {
+	mutation := newKnowledgeOutboxMutation(c.config, OpUpdateOne, withKnowledgeOutbox(_m))
+	return &KnowledgeOutboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeOutboxClient) UpdateOneID(id string) *KnowledgeOutboxUpdateOne {
+	mutation := newKnowledgeOutboxMutation(c.config, OpUpdateOne, withKnowledgeOutboxID(id))
+	return &KnowledgeOutboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeOutbox.
+func (c *KnowledgeOutboxClient) Delete() *KnowledgeOutboxDelete {
+	mutation := newKnowledgeOutboxMutation(c.config, OpDelete)
+	return &KnowledgeOutboxDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeOutboxClient) DeleteOne(_m *KnowledgeOutbox) *KnowledgeOutboxDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeOutboxClient) DeleteOneID(id string) *KnowledgeOutboxDeleteOne {
+	builder := c.Delete().Where(knowledgeoutbox.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeOutboxDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeOutbox.
+func (c *KnowledgeOutboxClient) Query() *KnowledgeOutboxQuery {
+	return &KnowledgeOutboxQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeOutbox},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeOutbox entity by its id.
+func (c *KnowledgeOutboxClient) Get(ctx context.Context, id string) (*KnowledgeOutbox, error) {
+	return c.Query().Where(knowledgeoutbox.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeOutboxClient) GetX(ctx context.Context, id string) *KnowledgeOutbox {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeOutboxClient) Hooks() []Hook {
+	return c.hooks.KnowledgeOutbox
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeOutboxClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeOutbox
+}
+
+func (c *KnowledgeOutboxClient) mutate(ctx context.Context, m *KnowledgeOutboxMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeOutboxCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeOutboxUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeOutboxUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeOutboxDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeOutbox mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeResourceClient is a client for the KnowledgeResource schema.
+type KnowledgeResourceClient struct {
+	config
+}
+
+// NewKnowledgeResourceClient returns a client for the KnowledgeResource from the given config.
+func NewKnowledgeResourceClient(c config) *KnowledgeResourceClient {
+	return &KnowledgeResourceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgeresource.Hooks(f(g(h())))`.
+func (c *KnowledgeResourceClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeResource = append(c.hooks.KnowledgeResource, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgeresource.Intercept(f(g(h())))`.
+func (c *KnowledgeResourceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeResource = append(c.inters.KnowledgeResource, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeResource entity.
+func (c *KnowledgeResourceClient) Create() *KnowledgeResourceCreate {
+	mutation := newKnowledgeResourceMutation(c.config, OpCreate)
+	return &KnowledgeResourceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeResource entities.
+func (c *KnowledgeResourceClient) CreateBulk(builders ...*KnowledgeResourceCreate) *KnowledgeResourceCreateBulk {
+	return &KnowledgeResourceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeResourceClient) MapCreateBulk(slice any, setFunc func(*KnowledgeResourceCreate, int)) *KnowledgeResourceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeResourceCreateBulk{err: fmt.Errorf("calling to KnowledgeResourceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeResourceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeResourceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeResource.
+func (c *KnowledgeResourceClient) Update() *KnowledgeResourceUpdate {
+	mutation := newKnowledgeResourceMutation(c.config, OpUpdate)
+	return &KnowledgeResourceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeResourceClient) UpdateOne(_m *KnowledgeResource) *KnowledgeResourceUpdateOne {
+	mutation := newKnowledgeResourceMutation(c.config, OpUpdateOne, withKnowledgeResource(_m))
+	return &KnowledgeResourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeResourceClient) UpdateOneID(id string) *KnowledgeResourceUpdateOne {
+	mutation := newKnowledgeResourceMutation(c.config, OpUpdateOne, withKnowledgeResourceID(id))
+	return &KnowledgeResourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeResource.
+func (c *KnowledgeResourceClient) Delete() *KnowledgeResourceDelete {
+	mutation := newKnowledgeResourceMutation(c.config, OpDelete)
+	return &KnowledgeResourceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeResourceClient) DeleteOne(_m *KnowledgeResource) *KnowledgeResourceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeResourceClient) DeleteOneID(id string) *KnowledgeResourceDeleteOne {
+	builder := c.Delete().Where(knowledgeresource.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeResourceDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeResource.
+func (c *KnowledgeResourceClient) Query() *KnowledgeResourceQuery {
+	return &KnowledgeResourceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeResource},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeResource entity by its id.
+func (c *KnowledgeResourceClient) Get(ctx context.Context, id string) (*KnowledgeResource, error) {
+	return c.Query().Where(knowledgeresource.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeResourceClient) GetX(ctx context.Context, id string) *KnowledgeResource {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeResourceClient) Hooks() []Hook {
+	return c.hooks.KnowledgeResource
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeResourceClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeResource
+}
+
+func (c *KnowledgeResourceClient) mutate(ctx context.Context, m *KnowledgeResourceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeResourceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeResourceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeResourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeResourceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeResource mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeRevisionClient is a client for the KnowledgeRevision schema.
+type KnowledgeRevisionClient struct {
+	config
+}
+
+// NewKnowledgeRevisionClient returns a client for the KnowledgeRevision from the given config.
+func NewKnowledgeRevisionClient(c config) *KnowledgeRevisionClient {
+	return &KnowledgeRevisionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgerevision.Hooks(f(g(h())))`.
+func (c *KnowledgeRevisionClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeRevision = append(c.hooks.KnowledgeRevision, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgerevision.Intercept(f(g(h())))`.
+func (c *KnowledgeRevisionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeRevision = append(c.inters.KnowledgeRevision, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeRevision entity.
+func (c *KnowledgeRevisionClient) Create() *KnowledgeRevisionCreate {
+	mutation := newKnowledgeRevisionMutation(c.config, OpCreate)
+	return &KnowledgeRevisionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeRevision entities.
+func (c *KnowledgeRevisionClient) CreateBulk(builders ...*KnowledgeRevisionCreate) *KnowledgeRevisionCreateBulk {
+	return &KnowledgeRevisionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeRevisionClient) MapCreateBulk(slice any, setFunc func(*KnowledgeRevisionCreate, int)) *KnowledgeRevisionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeRevisionCreateBulk{err: fmt.Errorf("calling to KnowledgeRevisionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeRevisionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeRevisionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeRevision.
+func (c *KnowledgeRevisionClient) Update() *KnowledgeRevisionUpdate {
+	mutation := newKnowledgeRevisionMutation(c.config, OpUpdate)
+	return &KnowledgeRevisionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeRevisionClient) UpdateOne(_m *KnowledgeRevision) *KnowledgeRevisionUpdateOne {
+	mutation := newKnowledgeRevisionMutation(c.config, OpUpdateOne, withKnowledgeRevision(_m))
+	return &KnowledgeRevisionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeRevisionClient) UpdateOneID(id string) *KnowledgeRevisionUpdateOne {
+	mutation := newKnowledgeRevisionMutation(c.config, OpUpdateOne, withKnowledgeRevisionID(id))
+	return &KnowledgeRevisionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeRevision.
+func (c *KnowledgeRevisionClient) Delete() *KnowledgeRevisionDelete {
+	mutation := newKnowledgeRevisionMutation(c.config, OpDelete)
+	return &KnowledgeRevisionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeRevisionClient) DeleteOne(_m *KnowledgeRevision) *KnowledgeRevisionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeRevisionClient) DeleteOneID(id string) *KnowledgeRevisionDeleteOne {
+	builder := c.Delete().Where(knowledgerevision.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeRevisionDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeRevision.
+func (c *KnowledgeRevisionClient) Query() *KnowledgeRevisionQuery {
+	return &KnowledgeRevisionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeRevision},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeRevision entity by its id.
+func (c *KnowledgeRevisionClient) Get(ctx context.Context, id string) (*KnowledgeRevision, error) {
+	return c.Query().Where(knowledgerevision.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeRevisionClient) GetX(ctx context.Context, id string) *KnowledgeRevision {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeRevisionClient) Hooks() []Hook {
+	return c.hooks.KnowledgeRevision
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeRevisionClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeRevision
+}
+
+func (c *KnowledgeRevisionClient) mutate(ctx context.Context, m *KnowledgeRevisionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeRevisionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeRevisionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeRevisionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeRevisionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeRevision mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeSyncClient is a client for the KnowledgeSync schema.
+type KnowledgeSyncClient struct {
+	config
+}
+
+// NewKnowledgeSyncClient returns a client for the KnowledgeSync from the given config.
+func NewKnowledgeSyncClient(c config) *KnowledgeSyncClient {
+	return &KnowledgeSyncClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgesync.Hooks(f(g(h())))`.
+func (c *KnowledgeSyncClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeSync = append(c.hooks.KnowledgeSync, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgesync.Intercept(f(g(h())))`.
+func (c *KnowledgeSyncClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeSync = append(c.inters.KnowledgeSync, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeSync entity.
+func (c *KnowledgeSyncClient) Create() *KnowledgeSyncCreate {
+	mutation := newKnowledgeSyncMutation(c.config, OpCreate)
+	return &KnowledgeSyncCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeSync entities.
+func (c *KnowledgeSyncClient) CreateBulk(builders ...*KnowledgeSyncCreate) *KnowledgeSyncCreateBulk {
+	return &KnowledgeSyncCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeSyncClient) MapCreateBulk(slice any, setFunc func(*KnowledgeSyncCreate, int)) *KnowledgeSyncCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeSyncCreateBulk{err: fmt.Errorf("calling to KnowledgeSyncClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeSyncCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeSyncCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeSync.
+func (c *KnowledgeSyncClient) Update() *KnowledgeSyncUpdate {
+	mutation := newKnowledgeSyncMutation(c.config, OpUpdate)
+	return &KnowledgeSyncUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeSyncClient) UpdateOne(_m *KnowledgeSync) *KnowledgeSyncUpdateOne {
+	mutation := newKnowledgeSyncMutation(c.config, OpUpdateOne, withKnowledgeSync(_m))
+	return &KnowledgeSyncUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeSyncClient) UpdateOneID(id string) *KnowledgeSyncUpdateOne {
+	mutation := newKnowledgeSyncMutation(c.config, OpUpdateOne, withKnowledgeSyncID(id))
+	return &KnowledgeSyncUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeSync.
+func (c *KnowledgeSyncClient) Delete() *KnowledgeSyncDelete {
+	mutation := newKnowledgeSyncMutation(c.config, OpDelete)
+	return &KnowledgeSyncDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeSyncClient) DeleteOne(_m *KnowledgeSync) *KnowledgeSyncDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeSyncClient) DeleteOneID(id string) *KnowledgeSyncDeleteOne {
+	builder := c.Delete().Where(knowledgesync.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeSyncDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeSync.
+func (c *KnowledgeSyncClient) Query() *KnowledgeSyncQuery {
+	return &KnowledgeSyncQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeSync},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeSync entity by its id.
+func (c *KnowledgeSyncClient) Get(ctx context.Context, id string) (*KnowledgeSync, error) {
+	return c.Query().Where(knowledgesync.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeSyncClient) GetX(ctx context.Context, id string) *KnowledgeSync {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeSyncClient) Hooks() []Hook {
+	return c.hooks.KnowledgeSync
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeSyncClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeSync
+}
+
+func (c *KnowledgeSyncClient) mutate(ctx context.Context, m *KnowledgeSyncMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeSyncCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeSyncUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeSyncUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeSyncDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeSync mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeTaskClient is a client for the KnowledgeTask schema.
+type KnowledgeTaskClient struct {
+	config
+}
+
+// NewKnowledgeTaskClient returns a client for the KnowledgeTask from the given config.
+func NewKnowledgeTaskClient(c config) *KnowledgeTaskClient {
+	return &KnowledgeTaskClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgetask.Hooks(f(g(h())))`.
+func (c *KnowledgeTaskClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeTask = append(c.hooks.KnowledgeTask, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgetask.Intercept(f(g(h())))`.
+func (c *KnowledgeTaskClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeTask = append(c.inters.KnowledgeTask, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeTask entity.
+func (c *KnowledgeTaskClient) Create() *KnowledgeTaskCreate {
+	mutation := newKnowledgeTaskMutation(c.config, OpCreate)
+	return &KnowledgeTaskCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeTask entities.
+func (c *KnowledgeTaskClient) CreateBulk(builders ...*KnowledgeTaskCreate) *KnowledgeTaskCreateBulk {
+	return &KnowledgeTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeTaskClient) MapCreateBulk(slice any, setFunc func(*KnowledgeTaskCreate, int)) *KnowledgeTaskCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeTaskCreateBulk{err: fmt.Errorf("calling to KnowledgeTaskClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeTaskCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeTaskCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeTask.
+func (c *KnowledgeTaskClient) Update() *KnowledgeTaskUpdate {
+	mutation := newKnowledgeTaskMutation(c.config, OpUpdate)
+	return &KnowledgeTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeTaskClient) UpdateOne(_m *KnowledgeTask) *KnowledgeTaskUpdateOne {
+	mutation := newKnowledgeTaskMutation(c.config, OpUpdateOne, withKnowledgeTask(_m))
+	return &KnowledgeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeTaskClient) UpdateOneID(id string) *KnowledgeTaskUpdateOne {
+	mutation := newKnowledgeTaskMutation(c.config, OpUpdateOne, withKnowledgeTaskID(id))
+	return &KnowledgeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeTask.
+func (c *KnowledgeTaskClient) Delete() *KnowledgeTaskDelete {
+	mutation := newKnowledgeTaskMutation(c.config, OpDelete)
+	return &KnowledgeTaskDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeTaskClient) DeleteOne(_m *KnowledgeTask) *KnowledgeTaskDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeTaskClient) DeleteOneID(id string) *KnowledgeTaskDeleteOne {
+	builder := c.Delete().Where(knowledgetask.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeTaskDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeTask.
+func (c *KnowledgeTaskClient) Query() *KnowledgeTaskQuery {
+	return &KnowledgeTaskQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeTask},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeTask entity by its id.
+func (c *KnowledgeTaskClient) Get(ctx context.Context, id string) (*KnowledgeTask, error) {
+	return c.Query().Where(knowledgetask.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeTaskClient) GetX(ctx context.Context, id string) *KnowledgeTask {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeTaskClient) Hooks() []Hook {
+	return c.hooks.KnowledgeTask
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeTaskClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeTask
+}
+
+func (c *KnowledgeTaskClient) mutate(ctx context.Context, m *KnowledgeTaskMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeTaskCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeTaskUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeTaskUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeTaskDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeTask mutation op: %q", m.Op())
+	}
+}
+
+// KnowledgeVectorRouteClient is a client for the KnowledgeVectorRoute schema.
+type KnowledgeVectorRouteClient struct {
+	config
+}
+
+// NewKnowledgeVectorRouteClient returns a client for the KnowledgeVectorRoute from the given config.
+func NewKnowledgeVectorRouteClient(c config) *KnowledgeVectorRouteClient {
+	return &KnowledgeVectorRouteClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `knowledgevectorroute.Hooks(f(g(h())))`.
+func (c *KnowledgeVectorRouteClient) Use(hooks ...Hook) {
+	c.hooks.KnowledgeVectorRoute = append(c.hooks.KnowledgeVectorRoute, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `knowledgevectorroute.Intercept(f(g(h())))`.
+func (c *KnowledgeVectorRouteClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KnowledgeVectorRoute = append(c.inters.KnowledgeVectorRoute, interceptors...)
+}
+
+// Create returns a builder for creating a KnowledgeVectorRoute entity.
+func (c *KnowledgeVectorRouteClient) Create() *KnowledgeVectorRouteCreate {
+	mutation := newKnowledgeVectorRouteMutation(c.config, OpCreate)
+	return &KnowledgeVectorRouteCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KnowledgeVectorRoute entities.
+func (c *KnowledgeVectorRouteClient) CreateBulk(builders ...*KnowledgeVectorRouteCreate) *KnowledgeVectorRouteCreateBulk {
+	return &KnowledgeVectorRouteCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KnowledgeVectorRouteClient) MapCreateBulk(slice any, setFunc func(*KnowledgeVectorRouteCreate, int)) *KnowledgeVectorRouteCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KnowledgeVectorRouteCreateBulk{err: fmt.Errorf("calling to KnowledgeVectorRouteClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KnowledgeVectorRouteCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KnowledgeVectorRouteCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KnowledgeVectorRoute.
+func (c *KnowledgeVectorRouteClient) Update() *KnowledgeVectorRouteUpdate {
+	mutation := newKnowledgeVectorRouteMutation(c.config, OpUpdate)
+	return &KnowledgeVectorRouteUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KnowledgeVectorRouteClient) UpdateOne(_m *KnowledgeVectorRoute) *KnowledgeVectorRouteUpdateOne {
+	mutation := newKnowledgeVectorRouteMutation(c.config, OpUpdateOne, withKnowledgeVectorRoute(_m))
+	return &KnowledgeVectorRouteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KnowledgeVectorRouteClient) UpdateOneID(id string) *KnowledgeVectorRouteUpdateOne {
+	mutation := newKnowledgeVectorRouteMutation(c.config, OpUpdateOne, withKnowledgeVectorRouteID(id))
+	return &KnowledgeVectorRouteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KnowledgeVectorRoute.
+func (c *KnowledgeVectorRouteClient) Delete() *KnowledgeVectorRouteDelete {
+	mutation := newKnowledgeVectorRouteMutation(c.config, OpDelete)
+	return &KnowledgeVectorRouteDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KnowledgeVectorRouteClient) DeleteOne(_m *KnowledgeVectorRoute) *KnowledgeVectorRouteDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KnowledgeVectorRouteClient) DeleteOneID(id string) *KnowledgeVectorRouteDeleteOne {
+	builder := c.Delete().Where(knowledgevectorroute.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KnowledgeVectorRouteDeleteOne{builder}
+}
+
+// Query returns a query builder for KnowledgeVectorRoute.
+func (c *KnowledgeVectorRouteClient) Query() *KnowledgeVectorRouteQuery {
+	return &KnowledgeVectorRouteQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKnowledgeVectorRoute},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KnowledgeVectorRoute entity by its id.
+func (c *KnowledgeVectorRouteClient) Get(ctx context.Context, id string) (*KnowledgeVectorRoute, error) {
+	return c.Query().Where(knowledgevectorroute.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KnowledgeVectorRouteClient) GetX(ctx context.Context, id string) *KnowledgeVectorRoute {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KnowledgeVectorRouteClient) Hooks() []Hook {
+	return c.hooks.KnowledgeVectorRoute
+}
+
+// Interceptors returns the client interceptors.
+func (c *KnowledgeVectorRouteClient) Interceptors() []Interceptor {
+	return c.inters.KnowledgeVectorRoute
+}
+
+func (c *KnowledgeVectorRouteClient) mutate(ctx context.Context, m *KnowledgeVectorRouteMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KnowledgeVectorRouteCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KnowledgeVectorRouteUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KnowledgeVectorRouteUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KnowledgeVectorRouteDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KnowledgeVectorRoute mutation op: %q", m.Op())
 	}
 }
 
@@ -2328,13 +5158,21 @@ func (c *UserSessionClient) mutate(ctx context.Context, m *UserSessionMutation) 
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AuditLog, DepartmentGrant, Module, OrganizationUnit, Permission, Role,
-		SSOProvider, ServiceAccount, SystemSetting, User, UserRoleScope,
-		UserSession []ent.Hook
+		AIAgent, AIApproval, AIConversation, AIMessage, AIModel, AIRun, AIRunQuota,
+		AIRuntimeSetting, AIToolExecution, AuditLog, AuthorizationSource,
+		ConnectorCursor, ConnectorWebhookReceipt, DepartmentGrant, ExternalIdentity,
+		KnowledgeIndexJob, KnowledgeOutbox, KnowledgeResource, KnowledgeRevision,
+		KnowledgeSync, KnowledgeTask, KnowledgeVectorRoute, Module, OrganizationUnit,
+		Permission, Role, SSOProvider, ServiceAccount, SystemSetting, User,
+		UserRoleScope, UserSession []ent.Hook
 	}
 	inters struct {
-		AuditLog, DepartmentGrant, Module, OrganizationUnit, Permission, Role,
-		SSOProvider, ServiceAccount, SystemSetting, User, UserRoleScope,
-		UserSession []ent.Interceptor
+		AIAgent, AIApproval, AIConversation, AIMessage, AIModel, AIRun, AIRunQuota,
+		AIRuntimeSetting, AIToolExecution, AuditLog, AuthorizationSource,
+		ConnectorCursor, ConnectorWebhookReceipt, DepartmentGrant, ExternalIdentity,
+		KnowledgeIndexJob, KnowledgeOutbox, KnowledgeResource, KnowledgeRevision,
+		KnowledgeSync, KnowledgeTask, KnowledgeVectorRoute, Module, OrganizationUnit,
+		Permission, Role, SSOProvider, ServiceAccount, SystemSetting, User,
+		UserRoleScope, UserSession []ent.Interceptor
 	}
 )

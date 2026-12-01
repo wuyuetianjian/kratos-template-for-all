@@ -1,7 +1,74 @@
+ai:
+  enabled: false
+  model_center:
+    endpoints: []
+    credential_key_env: {}
+    max_timeout_seconds: 60
+    max_response_bytes: 4194304
+  authorization:
+    enabled: false
+    enable_simulated: false
+    max_batch: 50
+    max_policy_bytes: 1048576
+    max_provider_response_bytes: 262144
+    provider_timeout: 2s
+    permit_ttl: 10s
+    identity_ttl: 86400s
+    providers: []
+  chat:
+    enabled: false
+    message_max_bytes: 16384
+    response_max_bytes: 49152
+    context_turns: 12
+    run_timeout: 120s
+    storage_timeout: 5s
+    cancel_poll: 1s
+    heartbeat: 10s
+  knowledge:
+    enabled: false
+    max_inline_bytes: 1048576
+    max_request_bytes: 4194304
+    max_batch: 50
+    max_sync_items: 10000
+    max_attempts: 5
+    poll_interval: 2s
+    lease: 60s
+    operation_timeout: 20s
+    retry_delay: 5s
+    object_tls: true
+  retrieval:
+    enabled: false
+    chunk_chars: 1600
+    overlap_chars: 160
+    candidate_limit: 40
+    result_limit: 8
+    scope_limit: 1000
+    rrf_constant: 60
+    request_timeout: 20s
+    worker_interval: 5s
+  runtime:
+    enabled: false
+    max_concurrent_runs: 2
+    daily_token_budget: 100000
+    max_run_tokens: 16000
+    tool_timeout: 15s
+    approval_ttl: 60s
+    tool_result_max_bytes: 8192
+  connectors:
+    enabled: false
+    poll_interval: 60s
+    request_timeout: 10s
+    lease: 45s
+    webhook_window: 300s
+    native_parallelism: 4
+    page_size: 50
+    response_max_bytes: 4194304
 server:
+  ai_settings_refresh_interval: 5s
   http:
     addr: 0.0.0.0:8000
     timeout: 1s
+    external_settings_timeout: 15s
     public_url: http://localhost:8000
     allowed_origins:
       - http://localhost:5173

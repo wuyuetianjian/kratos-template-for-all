@@ -165,6 +165,12 @@ func authMiddleware(signingMethod, key string, auth authorizer, sessions session
 				return nil, err
 			}
 
+			if authContext != nil && sessions != nil {
+				authContext.CredentialHash = biz.TokenHash(auths[1])
+				if expiry, expiryErr := token.Claims.GetExpirationTime(); expiryErr == nil && expiry != nil {
+					authContext.CredentialExpiresAt = expiry.Time
+				}
+			}
 			return handler(biz.WithAuthContext(ctx, authContext), req)
 		}
 	}

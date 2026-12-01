@@ -6,11 +6,71 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// AIAgent is the predicate function for aiagent builders.
+type AIAgent func(*sql.Selector)
+
+// AIApproval is the predicate function for aiapproval builders.
+type AIApproval func(*sql.Selector)
+
+// AIConversation is the predicate function for aiconversation builders.
+type AIConversation func(*sql.Selector)
+
+// AIMessage is the predicate function for aimessage builders.
+type AIMessage func(*sql.Selector)
+
+// AIModel is the predicate function for aimodel builders.
+type AIModel func(*sql.Selector)
+
+// AIRun is the predicate function for airun builders.
+type AIRun func(*sql.Selector)
+
+// AIRunQuota is the predicate function for airunquota builders.
+type AIRunQuota func(*sql.Selector)
+
+// AIRuntimeSetting is the predicate function for airuntimesetting builders.
+type AIRuntimeSetting func(*sql.Selector)
+
+// AIToolExecution is the predicate function for aitoolexecution builders.
+type AIToolExecution func(*sql.Selector)
+
 // AuditLog is the predicate function for auditlog builders.
 type AuditLog func(*sql.Selector)
 
+// AuthorizationSource is the predicate function for authorizationsource builders.
+type AuthorizationSource func(*sql.Selector)
+
+// ConnectorCursor is the predicate function for connectorcursor builders.
+type ConnectorCursor func(*sql.Selector)
+
+// ConnectorWebhookReceipt is the predicate function for connectorwebhookreceipt builders.
+type ConnectorWebhookReceipt func(*sql.Selector)
+
 // DepartmentGrant is the predicate function for departmentgrant builders.
 type DepartmentGrant func(*sql.Selector)
+
+// ExternalIdentity is the predicate function for externalidentity builders.
+type ExternalIdentity func(*sql.Selector)
+
+// KnowledgeIndexJob is the predicate function for knowledgeindexjob builders.
+type KnowledgeIndexJob func(*sql.Selector)
+
+// KnowledgeOutbox is the predicate function for knowledgeoutbox builders.
+type KnowledgeOutbox func(*sql.Selector)
+
+// KnowledgeResource is the predicate function for knowledgeresource builders.
+type KnowledgeResource func(*sql.Selector)
+
+// KnowledgeRevision is the predicate function for knowledgerevision builders.
+type KnowledgeRevision func(*sql.Selector)
+
+// KnowledgeSync is the predicate function for knowledgesync builders.
+type KnowledgeSync func(*sql.Selector)
+
+// KnowledgeTask is the predicate function for knowledgetask builders.
+type KnowledgeTask func(*sql.Selector)
+
+// KnowledgeVectorRoute is the predicate function for knowledgevectorroute builders.
+type KnowledgeVectorRoute func(*sql.Selector)
 
 // Module is the predicate function for module builders.
 type Module func(*sql.Selector)

@@ -9,6 +9,214 @@ import (
 )
 
 var (
+	// AiAgentsColumns holds the columns for the "ai_agents" table.
+	AiAgentsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "revision", Type: field.TypeInt32},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "state", Type: field.TypeJSON},
+	}
+	// AiAgentsTable holds the schema information for the "ai_agents" table.
+	AiAgentsTable = &schema.Table{
+		Name:       "ai_agents",
+		Columns:    AiAgentsColumns,
+		PrimaryKey: []*schema.Column{AiAgentsColumns[0]},
+	}
+	// AiApprovalsColumns holds the columns for the "ai_approvals" table.
+	AiApprovalsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "status", Type: field.TypeString, Size: 32},
+		{Name: "state", Type: field.TypeJSON},
+	}
+	// AiApprovalsTable holds the schema information for the "ai_approvals" table.
+	AiApprovalsTable = &schema.Table{
+		Name:       "ai_approvals",
+		Columns:    AiApprovalsColumns,
+		PrimaryKey: []*schema.Column{AiApprovalsColumns[0]},
+	}
+	// AiConversationsColumns holds the columns for the "ai_conversations" table.
+	AiConversationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "owner_id", Type: field.TypeInt64},
+		{Name: "agent_id", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "title", Type: field.TypeString, Size: 255, Default: ""},
+		{Name: "model_id", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "active_run_id", Type: field.TypeString, Nullable: true, Size: 36},
+		{Name: "sequence", Type: field.TypeInt32, Default: 0},
+		{Name: "archived", Type: field.TypeBool, Default: false},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// AiConversationsTable holds the schema information for the "ai_conversations" table.
+	AiConversationsTable = &schema.Table{
+		Name:       "ai_conversations",
+		Columns:    AiConversationsColumns,
+		PrimaryKey: []*schema.Column{AiConversationsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "aiconversation_owner_id_archived_updated_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AiConversationsColumns[1], AiConversationsColumns[7], AiConversationsColumns[9], AiConversationsColumns[0]},
+			},
+		},
+	}
+	// AiMessagesColumns holds the columns for the "ai_messages" table.
+	AiMessagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "conversation_id", Type: field.TypeString, Size: 36},
+		{Name: "run_id", Type: field.TypeString, Size: 36},
+		{Name: "sequence", Type: field.TypeInt32},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"user", "assistant"}},
+		{Name: "content", Type: field.TypeString, Size: 2147483647},
+		{Name: "provenance", Type: field.TypeJSON, Nullable: true},
+		{Name: "in_context", Type: field.TypeBool, Default: false},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// AiMessagesTable holds the schema information for the "ai_messages" table.
+	AiMessagesTable = &schema.Table{
+		Name:       "ai_messages",
+		Columns:    AiMessagesColumns,
+		PrimaryKey: []*schema.Column{AiMessagesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "aimessage_conversation_id_sequence",
+				Unique:  true,
+				Columns: []*schema.Column{AiMessagesColumns[1], AiMessagesColumns[3]},
+			},
+			{
+				Name:    "aimessage_conversation_id_in_context_sequence",
+				Unique:  false,
+				Columns: []*schema.Column{AiMessagesColumns[1], AiMessagesColumns[7], AiMessagesColumns[3]},
+			},
+			{
+				Name:    "aimessage_run_id_role",
+				Unique:  true,
+				Columns: []*schema.Column{AiMessagesColumns[2], AiMessagesColumns[4]},
+			},
+		},
+	}
+	// AiModelsColumns holds the columns for the "ai_models" table.
+	AiModelsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"llm", "embedding", "rerank"}},
+		{Name: "definition", Type: field.TypeJSON},
+		{Name: "encrypted_key", Type: field.TypeBytes, Nullable: true},
+		{Name: "version", Type: field.TypeInt32, Default: 1},
+		{Name: "approved_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "approval_policy", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "default_kind", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "deleted", Type: field.TypeBool, Default: false},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// AiModelsTable holds the schema information for the "ai_models" table.
+	AiModelsTable = &schema.Table{
+		Name:       "ai_models",
+		Columns:    AiModelsColumns,
+		PrimaryKey: []*schema.Column{AiModelsColumns[0]},
+	}
+	// AiRunsColumns holds the columns for the "ai_runs" table.
+	AiRunsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "owner_id", Type: field.TypeInt64},
+		{Name: "conversation_id", Type: field.TypeString, Size: 36},
+		{Name: "agent_id", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "agent_revision", Type: field.TypeInt32, Default: 0},
+		{Name: "token_budget", Type: field.TypeUint32, Default: 0},
+		{Name: "session_hash", Type: field.TypeString, Size: 128, Default: ""},
+		{Name: "checkpoint", Type: field.TypeJSON, Nullable: true},
+		{Name: "state_lock", Type: field.TypeInt32, Default: 0},
+		{Name: "approval_id", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "model_id", Type: field.TypeString, Size: 36},
+		{Name: "model_version", Type: field.TypeInt32},
+		{Name: "client_request_id", Type: field.TypeString, Size: 36},
+		{Name: "request_digest", Type: field.TypeString, Size: 64},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"running", "waiting_approval", "completed", "cancelled", "timed_out", "failed"}, Default: "running"},
+		{Name: "error_code", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "input_tokens", Type: field.TypeInt64, Nullable: true},
+		{Name: "output_tokens", Type: field.TypeInt64, Nullable: true},
+		{Name: "total_tokens", Type: field.TypeInt64, Nullable: true},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "deadline_at", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+	}
+	// AiRunsTable holds the schema information for the "ai_runs" table.
+	AiRunsTable = &schema.Table{
+		Name:       "ai_runs",
+		Columns:    AiRunsColumns,
+		PrimaryKey: []*schema.Column{AiRunsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "airun_conversation_id_client_request_id",
+				Unique:  true,
+				Columns: []*schema.Column{AiRunsColumns[2], AiRunsColumns[12]},
+			},
+			{
+				Name:    "airun_owner_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{AiRunsColumns[1], AiRunsColumns[0]},
+			},
+			{
+				Name:    "airun_owner_id_status_deadline_at",
+				Unique:  false,
+				Columns: []*schema.Column{AiRunsColumns[1], AiRunsColumns[14], AiRunsColumns[20]},
+			},
+		},
+	}
+	// AiRunQuotasColumns holds the columns for the "ai_run_quotas" table.
+	AiRunQuotasColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "day", Type: field.TypeString, Size: 10},
+		{Name: "reserved_tokens", Type: field.TypeInt64},
+		{Name: "lock", Type: field.TypeInt64, Default: 0},
+	}
+	// AiRunQuotasTable holds the schema information for the "ai_run_quotas" table.
+	AiRunQuotasTable = &schema.Table{
+		Name:       "ai_run_quotas",
+		Columns:    AiRunQuotasColumns,
+		PrimaryKey: []*schema.Column{AiRunQuotasColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "airunquota_day",
+				Unique:  false,
+				Columns: []*schema.Column{AiRunQuotasColumns[1]},
+			},
+		},
+	}
+	// AiRuntimeSettingsColumns holds the columns for the "ai_runtime_settings" table.
+	AiRuntimeSettingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 32},
+		{Name: "settings", Type: field.TypeJSON},
+		{Name: "credentials", Type: field.TypeJSON},
+	}
+	// AiRuntimeSettingsTable holds the schema information for the "ai_runtime_settings" table.
+	AiRuntimeSettingsTable = &schema.Table{
+		Name:       "ai_runtime_settings",
+		Columns:    AiRuntimeSettingsColumns,
+		PrimaryKey: []*schema.Column{AiRuntimeSettingsColumns[0]},
+	}
+	// AiToolExecutionsColumns holds the columns for the "ai_tool_executions" table.
+	AiToolExecutionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 36},
+		{Name: "run_id", Type: field.TypeString, Size: 36},
+		{Name: "owner_id", Type: field.TypeInt64},
+		{Name: "status", Type: field.TypeString, Size: 32},
+		{Name: "state", Type: field.TypeJSON},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// AiToolExecutionsTable holds the schema information for the "ai_tool_executions" table.
+	AiToolExecutionsTable = &schema.Table{
+		Name:       "ai_tool_executions",
+		Columns:    AiToolExecutionsColumns,
+		PrimaryKey: []*schema.Column{AiToolExecutionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "aitoolexecution_run_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{AiToolExecutionsColumns[1], AiToolExecutionsColumns[5], AiToolExecutionsColumns[0]},
+			},
+		},
+	}
 	// AuditLogsColumns holds the columns for the "audit_logs" table.
 	AuditLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -18,7 +226,7 @@ var (
 		{Name: "resource_type", Type: field.TypeString, Nullable: true},
 		{Name: "resource_name", Type: field.TypeString, Nullable: true},
 		{Name: "ip", Type: field.TypeString, Nullable: true},
-		{Name: "detail", Type: field.TypeString, Nullable: true},
+		{Name: "detail", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// AuditLogsTable holds the schema information for the "audit_logs" table.
@@ -26,6 +234,56 @@ var (
 		Name:       "audit_logs",
 		Columns:    AuditLogsColumns,
 		PrimaryKey: []*schema.Column{AuditLogsColumns[0]},
+	}
+	// ExternalSystemsColumns holds the columns for the "external_systems" table.
+	ExternalSystemsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 128},
+		{Name: "epoch", Type: field.TypeInt32},
+		{Name: "policy", Type: field.TypeJSON},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// ExternalSystemsTable holds the schema information for the "external_systems" table.
+	ExternalSystemsTable = &schema.Table{
+		Name:       "external_systems",
+		Columns:    ExternalSystemsColumns,
+		PrimaryKey: []*schema.Column{ExternalSystemsColumns[0]},
+	}
+	// ConnectorCursorsColumns holds the columns for the "connector_cursors" table.
+	ConnectorCursorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "scope_key", Type: field.TypeString, Size: 64},
+		{Name: "cursor", Type: field.TypeString, Size: 1024, Default: ""},
+		{Name: "wake", Type: field.TypeInt64, Default: 0},
+		{Name: "sequence", Type: field.TypeInt64, Default: 0},
+		{Name: "lease_token", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "lease_until", Type: field.TypeTime},
+		{Name: "next_poll_at", Type: field.TypeTime},
+		{Name: "last_success_at", Type: field.TypeTime, Nullable: true},
+		{Name: "error_code", Type: field.TypeString, Size: 64, Default: ""},
+	}
+	// ConnectorCursorsTable holds the schema information for the "connector_cursors" table.
+	ConnectorCursorsTable = &schema.Table{
+		Name:       "connector_cursors",
+		Columns:    ConnectorCursorsColumns,
+		PrimaryKey: []*schema.Column{ConnectorCursorsColumns[0]},
+	}
+	// ConnectorWebhookReceiptsColumns holds the columns for the "connector_webhook_receipts" table.
+	ConnectorWebhookReceiptsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "expires_at", Type: field.TypeTime},
+	}
+	// ConnectorWebhookReceiptsTable holds the schema information for the "connector_webhook_receipts" table.
+	ConnectorWebhookReceiptsTable = &schema.Table{
+		Name:       "connector_webhook_receipts",
+		Columns:    ConnectorWebhookReceiptsColumns,
+		PrimaryKey: []*schema.Column{ConnectorWebhookReceiptsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectorwebhookreceipt_expires_at",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectorWebhookReceiptsColumns[1]},
+			},
+		},
 	}
 	// DepartmentGrantsColumns holds the columns for the "department_grants" table.
 	DepartmentGrantsColumns = []*schema.Column{
@@ -65,6 +323,173 @@ var (
 				Columns: []*schema.Column{DepartmentGrantsColumns[3]},
 			},
 		},
+	}
+	// ExternalIdentitiesColumns holds the columns for the "external_identities" table.
+	ExternalIdentitiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "source_id", Type: field.TypeString, Size: 128},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "version", Type: field.TypeInt32},
+		{Name: "subject_hash", Type: field.TypeString, Nullable: true, Size: 64},
+		{Name: "binding", Type: field.TypeJSON},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// ExternalIdentitiesTable holds the schema information for the "external_identities" table.
+	ExternalIdentitiesTable = &schema.Table{
+		Name:       "external_identities",
+		Columns:    ExternalIdentitiesColumns,
+		PrimaryKey: []*schema.Column{ExternalIdentitiesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "externalidentity_source_id_user_id",
+				Unique:  true,
+				Columns: []*schema.Column{ExternalIdentitiesColumns[1], ExternalIdentitiesColumns[2]},
+			},
+			{
+				Name:    "externalidentity_source_id_subject_hash",
+				Unique:  true,
+				Columns: []*schema.Column{ExternalIdentitiesColumns[1], ExternalIdentitiesColumns[4]},
+			},
+		},
+	}
+	// KnowledgeIndexJobsColumns holds the columns for the "knowledge_index_jobs" table.
+	KnowledgeIndexJobsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "scope", Type: field.TypeString, Size: 64},
+		{Name: "state", Type: field.TypeJSON},
+		{Name: "available_at", Type: field.TypeTime},
+		{Name: "lease_until", Type: field.TypeTime},
+		{Name: "lease_token", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "attempts", Type: field.TypeInt32, Default: 0},
+		{Name: "failure", Type: field.TypeString, Size: 80, Default: ""},
+	}
+	// KnowledgeIndexJobsTable holds the schema information for the "knowledge_index_jobs" table.
+	KnowledgeIndexJobsTable = &schema.Table{
+		Name:       "knowledge_index_jobs",
+		Columns:    KnowledgeIndexJobsColumns,
+		PrimaryKey: []*schema.Column{KnowledgeIndexJobsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knowledgeindexjob_scope_lease_until",
+				Unique:  false,
+				Columns: []*schema.Column{KnowledgeIndexJobsColumns[1], KnowledgeIndexJobsColumns[4]},
+			},
+		},
+	}
+	// KnowledgeOutboxColumns holds the columns for the "knowledge_outbox" table.
+	KnowledgeOutboxColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "lease_token", Type: field.TypeString, Size: 36, Default: ""},
+		{Name: "attempts", Type: field.TypeInt32, Default: 0},
+		{Name: "available_at", Type: field.TypeTime},
+		{Name: "lease_until", Type: field.TypeTime},
+		{Name: "done", Type: field.TypeBool, Default: false},
+	}
+	// KnowledgeOutboxTable holds the schema information for the "knowledge_outbox" table.
+	KnowledgeOutboxTable = &schema.Table{
+		Name:       "knowledge_outbox",
+		Columns:    KnowledgeOutboxColumns,
+		PrimaryKey: []*schema.Column{KnowledgeOutboxColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knowledgeoutbox_done_available_at_lease_until",
+				Unique:  false,
+				Columns: []*schema.Column{KnowledgeOutboxColumns[5], KnowledgeOutboxColumns[3], KnowledgeOutboxColumns[4]},
+			},
+		},
+	}
+	// ExternalResourcesColumns holds the columns for the "external_resources" table.
+	ExternalResourcesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "source_id", Type: field.TypeString, Size: 128},
+		{Name: "dataset_id", Type: field.TypeString, Size: 255},
+		{Name: "state", Type: field.TypeJSON},
+	}
+	// ExternalResourcesTable holds the schema information for the "external_resources" table.
+	ExternalResourcesTable = &schema.Table{
+		Name:       "external_resources",
+		Columns:    ExternalResourcesColumns,
+		PrimaryKey: []*schema.Column{ExternalResourcesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knowledgeresource_source_id_dataset_id",
+				Unique:  false,
+				Columns: []*schema.Column{ExternalResourcesColumns[1], ExternalResourcesColumns[2]},
+			},
+		},
+	}
+	// KnowledgeResourceVersionsColumns holds the columns for the "knowledge_resource_versions" table.
+	KnowledgeResourceVersionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "source_id", Type: field.TypeString, Size: 128},
+		{Name: "dataset_id", Type: field.TypeString, Size: 255},
+		{Name: "state", Type: field.TypeJSON},
+		{Name: "body", Type: field.TypeBytes, Nullable: true},
+	}
+	// KnowledgeResourceVersionsTable holds the schema information for the "knowledge_resource_versions" table.
+	KnowledgeResourceVersionsTable = &schema.Table{
+		Name:       "knowledge_resource_versions",
+		Columns:    KnowledgeResourceVersionsColumns,
+		PrimaryKey: []*schema.Column{KnowledgeResourceVersionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knowledgerevision_source_id_dataset_id",
+				Unique:  false,
+				Columns: []*schema.Column{KnowledgeResourceVersionsColumns[1], KnowledgeResourceVersionsColumns[2]},
+			},
+		},
+	}
+	// KnowledgeSyncRunsColumns holds the columns for the "knowledge_sync_runs" table.
+	KnowledgeSyncRunsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "source_id", Type: field.TypeString, Size: 128},
+		{Name: "dataset_id", Type: field.TypeString, Size: 255},
+		{Name: "state", Type: field.TypeJSON},
+	}
+	// KnowledgeSyncRunsTable holds the schema information for the "knowledge_sync_runs" table.
+	KnowledgeSyncRunsTable = &schema.Table{
+		Name:       "knowledge_sync_runs",
+		Columns:    KnowledgeSyncRunsColumns,
+		PrimaryKey: []*schema.Column{KnowledgeSyncRunsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knowledgesync_source_id_dataset_id",
+				Unique:  false,
+				Columns: []*schema.Column{KnowledgeSyncRunsColumns[1], KnowledgeSyncRunsColumns[2]},
+			},
+		},
+	}
+	// KnowledgeIngestionTasksColumns holds the columns for the "knowledge_ingestion_tasks" table.
+	KnowledgeIngestionTasksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "source_id", Type: field.TypeString, Size: 128},
+		{Name: "dataset_id", Type: field.TypeString, Size: 255},
+		{Name: "state", Type: field.TypeJSON},
+	}
+	// KnowledgeIngestionTasksTable holds the schema information for the "knowledge_ingestion_tasks" table.
+	KnowledgeIngestionTasksTable = &schema.Table{
+		Name:       "knowledge_ingestion_tasks",
+		Columns:    KnowledgeIngestionTasksColumns,
+		PrimaryKey: []*schema.Column{KnowledgeIngestionTasksColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "knowledgetask_source_id_dataset_id",
+				Unique:  false,
+				Columns: []*schema.Column{KnowledgeIngestionTasksColumns[1], KnowledgeIngestionTasksColumns[2]},
+			},
+		},
+	}
+	// KnowledgeVectorRoutesColumns holds the columns for the "knowledge_vector_routes" table.
+	KnowledgeVectorRoutesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 64},
+		{Name: "revision", Type: field.TypeInt32},
+		{Name: "state", Type: field.TypeJSON},
+	}
+	// KnowledgeVectorRoutesTable holds the schema information for the "knowledge_vector_routes" table.
+	KnowledgeVectorRoutesTable = &schema.Table{
+		Name:       "knowledge_vector_routes",
+		Columns:    KnowledgeVectorRoutesColumns,
+		PrimaryKey: []*schema.Column{KnowledgeVectorRoutesColumns[0]},
 	}
 	// AuthModulesColumns holds the columns for the "auth_modules" table.
 	AuthModulesColumns = []*schema.Column{
@@ -230,6 +655,7 @@ var (
 		{Name: "display_name", Type: field.TypeString, Nullable: true},
 		{Name: "email", Type: field.TypeString, Nullable: true},
 		{Name: "disabled", Type: field.TypeBool, Default: false},
+		{Name: "daily_ai_token_budget", Type: field.TypeUint32, Default: 0},
 		{Name: "system", Type: field.TypeBool, Default: false},
 		{Name: "initial_password_used", Type: field.TypeBool, Default: true},
 		{Name: "totp_secret", Type: field.TypeString, Nullable: true},
@@ -252,13 +678,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "auth_users_auth_organization_units_organization_unit",
-				Columns:    []*schema.Column{AuthUsersColumns[17]},
+				Columns:    []*schema.Column{AuthUsersColumns[18]},
 				RefColumns: []*schema.Column{AuthOrganizationUnitsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "auth_users_auth_users_manager",
-				Columns:    []*schema.Column{AuthUsersColumns[18]},
+				Columns:    []*schema.Column{AuthUsersColumns[19]},
 				RefColumns: []*schema.Column{AuthUsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -439,8 +865,28 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		AiAgentsTable,
+		AiApprovalsTable,
+		AiConversationsTable,
+		AiMessagesTable,
+		AiModelsTable,
+		AiRunsTable,
+		AiRunQuotasTable,
+		AiRuntimeSettingsTable,
+		AiToolExecutionsTable,
 		AuditLogsTable,
+		ExternalSystemsTable,
+		ConnectorCursorsTable,
+		ConnectorWebhookReceiptsTable,
 		DepartmentGrantsTable,
+		ExternalIdentitiesTable,
+		KnowledgeIndexJobsTable,
+		KnowledgeOutboxTable,
+		ExternalResourcesTable,
+		KnowledgeResourceVersionsTable,
+		KnowledgeSyncRunsTable,
+		KnowledgeIngestionTasksTable,
+		KnowledgeVectorRoutesTable,
 		AuthModulesTable,
 		AuthOrganizationUnitsTable,
 		AuthPermissionsTable,
@@ -459,11 +905,71 @@ var (
 )
 
 func init() {
+	AiAgentsTable.Annotation = &entsql.Annotation{
+		Table: "ai_agents",
+	}
+	AiApprovalsTable.Annotation = &entsql.Annotation{
+		Table: "ai_approvals",
+	}
+	AiConversationsTable.Annotation = &entsql.Annotation{
+		Table: "ai_conversations",
+	}
+	AiMessagesTable.Annotation = &entsql.Annotation{
+		Table: "ai_messages",
+	}
+	AiModelsTable.Annotation = &entsql.Annotation{
+		Table: "ai_models",
+	}
+	AiRunsTable.Annotation = &entsql.Annotation{
+		Table: "ai_runs",
+	}
+	AiRunQuotasTable.Annotation = &entsql.Annotation{
+		Table: "ai_run_quotas",
+	}
+	AiRuntimeSettingsTable.Annotation = &entsql.Annotation{
+		Table: "ai_runtime_settings",
+	}
+	AiToolExecutionsTable.Annotation = &entsql.Annotation{
+		Table: "ai_tool_executions",
+	}
 	AuditLogsTable.Annotation = &entsql.Annotation{
 		Table: "audit_logs",
 	}
+	ExternalSystemsTable.Annotation = &entsql.Annotation{
+		Table: "external_systems",
+	}
+	ConnectorCursorsTable.Annotation = &entsql.Annotation{
+		Table: "connector_cursors",
+	}
+	ConnectorWebhookReceiptsTable.Annotation = &entsql.Annotation{
+		Table: "connector_webhook_receipts",
+	}
 	DepartmentGrantsTable.ForeignKeys[0].RefTable = AuthOrganizationUnitsTable
 	DepartmentGrantsTable.ForeignKeys[1].RefTable = AuthRolesTable
+	ExternalIdentitiesTable.Annotation = &entsql.Annotation{
+		Table: "external_identities",
+	}
+	KnowledgeIndexJobsTable.Annotation = &entsql.Annotation{
+		Table: "knowledge_index_jobs",
+	}
+	KnowledgeOutboxTable.Annotation = &entsql.Annotation{
+		Table: "knowledge_outbox",
+	}
+	ExternalResourcesTable.Annotation = &entsql.Annotation{
+		Table: "external_resources",
+	}
+	KnowledgeResourceVersionsTable.Annotation = &entsql.Annotation{
+		Table: "knowledge_resource_versions",
+	}
+	KnowledgeSyncRunsTable.Annotation = &entsql.Annotation{
+		Table: "knowledge_sync_runs",
+	}
+	KnowledgeIngestionTasksTable.Annotation = &entsql.Annotation{
+		Table: "knowledge_ingestion_tasks",
+	}
+	KnowledgeVectorRoutesTable.Annotation = &entsql.Annotation{
+		Table: "knowledge_vector_routes",
+	}
 	AuthModulesTable.Annotation = &entsql.Annotation{
 		Table: "auth_modules",
 	}

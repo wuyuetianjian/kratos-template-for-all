@@ -439,6 +439,7 @@ type User struct {
 	EffectiveLeaderUserId       int64                  `protobuf:"varint,22,opt,name=effective_leader_user_id,json=effectiveLeaderUserId,proto3" json:"effective_leader_user_id,omitempty"`
 	DepartmentOperations        []string               `protobuf:"bytes,25,rep,name=department_operations,json=departmentOperations,proto3" json:"department_operations,omitempty"`
 	OrganizationExternalManaged bool                   `protobuf:"varint,26,opt,name=organization_external_managed,json=organizationExternalManaged,proto3" json:"organization_external_managed,omitempty"`
+	DailyAiTokenBudget          uint32                 `protobuf:"varint,27,opt,name=daily_ai_token_budget,json=dailyAiTokenBudget,proto3" json:"daily_ai_token_budget,omitempty"`
 	unknownFields               protoimpl.UnknownFields
 	sizeCache                   protoimpl.SizeCache
 }
@@ -639,6 +640,13 @@ func (x *User) GetOrganizationExternalManaged() bool {
 		return x.OrganizationExternalManaged
 	}
 	return false
+}
+
+func (x *User) GetDailyAiTokenBudget() uint32 {
+	if x != nil {
+		return x.DailyAiTokenBudget
+	}
+	return 0
 }
 
 type Role struct {
@@ -1113,6 +1121,8 @@ type UpdateUserRequest struct {
 	RoleIds            []int64                `protobuf:"varint,4,rep,packed,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
 	OrganizationUnitId int64                  `protobuf:"varint,5,opt,name=organization_unit_id,json=organizationUnitId,proto3" json:"organization_unit_id,omitempty"`
 	ManagerUserId      int64                  `protobuf:"varint,6,opt,name=manager_user_id,json=managerUserId,proto3" json:"manager_user_id,omitempty"`
+	// Unset preserves the override. Zero restores the global default.
+	DailyAiTokenBudget *uint32 `protobuf:"varint,7,opt,name=daily_ai_token_budget,json=dailyAiTokenBudget,proto3,oneof" json:"daily_ai_token_budget,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1185,6 +1195,13 @@ func (x *UpdateUserRequest) GetOrganizationUnitId() int64 {
 func (x *UpdateUserRequest) GetManagerUserId() int64 {
 	if x != nil {
 		return x.ManagerUserId
+	}
+	return 0
+}
+
+func (x *UpdateUserRequest) GetDailyAiTokenBudget() uint32 {
+	if x != nil && x.DailyAiTokenBudget != nil {
+		return *x.DailyAiTokenBudget
 	}
 	return 0
 }
@@ -5896,7 +5913,7 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x10initial_password\x18\x03 \x01(\tR\x0finitialPassword\"g\n" +
 	"\x15ChangePasswordRequest\x12&\n" +
 	"\fold_password\x18\x01 \x01(\tB\x03\xe0A\x02R\voldPassword\x12&\n" +
-	"\fnew_password\x18\x02 \x01(\tB\x03\xe0A\x02R\vnewPassword\"\x98\b\n" +
+	"\fnew_password\x18\x02 \x01(\tB\x03\xe0A\x02R\vnewPassword\"\xcb\b\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12!\n" +
@@ -5926,7 +5943,8 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x15effective_leader_user\x18\x15 \x01(\v2\x12.temperate.v1.UserR\x13effectiveLeaderUser\x127\n" +
 	"\x18effective_leader_user_id\x18\x16 \x01(\x03R\x15effectiveLeaderUserId\x123\n" +
 	"\x15department_operations\x18\x19 \x03(\tR\x14departmentOperations\x12B\n" +
-	"\x1dorganization_external_managed\x18\x1a \x01(\bR\x1borganizationExternalManaged\"\xd3\x02\n" +
+	"\x1dorganization_external_managed\x18\x1a \x01(\bR\x1borganizationExternalManaged\x121\n" +
+	"\x15daily_ai_token_budget\x18\x1b \x01(\rR\x12dailyAiTokenBudget\"\xd3\x02\n" +
 	"\x04Role\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -5969,14 +5987,16 @@ const file_api_temperate_v1_temperate_proto_rawDesc = "" +
 	"\x05users\x18\x01 \x03(\v2\x12.temperate.v1.UserR\x05users\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"%\n" +
 	"\x0eGetUserRequest\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xdc\x01\n" +
+	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\"\xae\x02\n" +
 	"\x11UpdateUserRequest\x12\x13\n" +
 	"\x02id\x18\x01 \x01(\x03B\x03\xe0A\x02R\x02id\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1a\n" +
 	"\bdisabled\x18\x03 \x01(\bR\bdisabled\x12\x19\n" +
 	"\brole_ids\x18\x04 \x03(\x03R\aroleIds\x120\n" +
 	"\x14organization_unit_id\x18\x05 \x01(\x03R\x12organizationUnitId\x12&\n" +
-	"\x0fmanager_user_id\x18\x06 \x01(\x03R\rmanagerUserId\"\x84\x01\n" +
+	"\x0fmanager_user_id\x18\x06 \x01(\x03R\rmanagerUserId\x126\n" +
+	"\x15daily_ai_token_budget\x18\a \x01(\rH\x00R\x12dailyAiTokenBudget\x88\x01\x01B\x18\n" +
+	"\x16_daily_ai_token_budget\"\x84\x01\n" +
 	"\x1dUpdateCurrentUserThemeRequest\x12!\n" +
 	"\ftheme_preset\x18\x01 \x01(\tR\vthemePreset\x12\x1d\n" +
 	"\n" +
@@ -6719,6 +6739,7 @@ func file_api_temperate_v1_temperate_proto_init() {
 	if File_api_temperate_v1_temperate_proto != nil {
 		return
 	}
+	file_api_temperate_v1_temperate_proto_msgTypes[14].OneofWrappers = []any{}
 	file_api_temperate_v1_temperate_proto_msgTypes[76].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

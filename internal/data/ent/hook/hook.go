@@ -9,6 +9,114 @@ import (
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent"
 )
 
+// The AIAgentFunc type is an adapter to allow the use of ordinary
+// function as AIAgent mutator.
+type AIAgentFunc func(context.Context, *ent.AIAgentMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIAgentFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIAgentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIAgentMutation", m)
+}
+
+// The AIApprovalFunc type is an adapter to allow the use of ordinary
+// function as AIApproval mutator.
+type AIApprovalFunc func(context.Context, *ent.AIApprovalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIApprovalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIApprovalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIApprovalMutation", m)
+}
+
+// The AIConversationFunc type is an adapter to allow the use of ordinary
+// function as AIConversation mutator.
+type AIConversationFunc func(context.Context, *ent.AIConversationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIConversationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIConversationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIConversationMutation", m)
+}
+
+// The AIMessageFunc type is an adapter to allow the use of ordinary
+// function as AIMessage mutator.
+type AIMessageFunc func(context.Context, *ent.AIMessageMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIMessageFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIMessageMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIMessageMutation", m)
+}
+
+// The AIModelFunc type is an adapter to allow the use of ordinary
+// function as AIModel mutator.
+type AIModelFunc func(context.Context, *ent.AIModelMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIModelFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIModelMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIModelMutation", m)
+}
+
+// The AIRunFunc type is an adapter to allow the use of ordinary
+// function as AIRun mutator.
+type AIRunFunc func(context.Context, *ent.AIRunMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIRunFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIRunMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIRunMutation", m)
+}
+
+// The AIRunQuotaFunc type is an adapter to allow the use of ordinary
+// function as AIRunQuota mutator.
+type AIRunQuotaFunc func(context.Context, *ent.AIRunQuotaMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIRunQuotaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIRunQuotaMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIRunQuotaMutation", m)
+}
+
+// The AIRuntimeSettingFunc type is an adapter to allow the use of ordinary
+// function as AIRuntimeSetting mutator.
+type AIRuntimeSettingFunc func(context.Context, *ent.AIRuntimeSettingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIRuntimeSettingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIRuntimeSettingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIRuntimeSettingMutation", m)
+}
+
+// The AIToolExecutionFunc type is an adapter to allow the use of ordinary
+// function as AIToolExecution mutator.
+type AIToolExecutionFunc func(context.Context, *ent.AIToolExecutionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AIToolExecutionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AIToolExecutionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AIToolExecutionMutation", m)
+}
+
 // The AuditLogFunc type is an adapter to allow the use of ordinary
 // function as AuditLog mutator.
 type AuditLogFunc func(context.Context, *ent.AuditLogMutation) (ent.Value, error)
@@ -21,6 +129,42 @@ func (f AuditLogFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AuditLogMutation", m)
 }
 
+// The AuthorizationSourceFunc type is an adapter to allow the use of ordinary
+// function as AuthorizationSource mutator.
+type AuthorizationSourceFunc func(context.Context, *ent.AuthorizationSourceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AuthorizationSourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AuthorizationSourceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AuthorizationSourceMutation", m)
+}
+
+// The ConnectorCursorFunc type is an adapter to allow the use of ordinary
+// function as ConnectorCursor mutator.
+type ConnectorCursorFunc func(context.Context, *ent.ConnectorCursorMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectorCursorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectorCursorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectorCursorMutation", m)
+}
+
+// The ConnectorWebhookReceiptFunc type is an adapter to allow the use of ordinary
+// function as ConnectorWebhookReceipt mutator.
+type ConnectorWebhookReceiptFunc func(context.Context, *ent.ConnectorWebhookReceiptMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectorWebhookReceiptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectorWebhookReceiptMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectorWebhookReceiptMutation", m)
+}
+
 // The DepartmentGrantFunc type is an adapter to allow the use of ordinary
 // function as DepartmentGrant mutator.
 type DepartmentGrantFunc func(context.Context, *ent.DepartmentGrantMutation) (ent.Value, error)
@@ -31,6 +175,102 @@ func (f DepartmentGrantFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DepartmentGrantMutation", m)
+}
+
+// The ExternalIdentityFunc type is an adapter to allow the use of ordinary
+// function as ExternalIdentity mutator.
+type ExternalIdentityFunc func(context.Context, *ent.ExternalIdentityMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ExternalIdentityFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ExternalIdentityMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ExternalIdentityMutation", m)
+}
+
+// The KnowledgeIndexJobFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeIndexJob mutator.
+type KnowledgeIndexJobFunc func(context.Context, *ent.KnowledgeIndexJobMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeIndexJobFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeIndexJobMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeIndexJobMutation", m)
+}
+
+// The KnowledgeOutboxFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeOutbox mutator.
+type KnowledgeOutboxFunc func(context.Context, *ent.KnowledgeOutboxMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeOutboxFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeOutboxMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeOutboxMutation", m)
+}
+
+// The KnowledgeResourceFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeResource mutator.
+type KnowledgeResourceFunc func(context.Context, *ent.KnowledgeResourceMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeResourceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeResourceMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeResourceMutation", m)
+}
+
+// The KnowledgeRevisionFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeRevision mutator.
+type KnowledgeRevisionFunc func(context.Context, *ent.KnowledgeRevisionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeRevisionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeRevisionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeRevisionMutation", m)
+}
+
+// The KnowledgeSyncFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeSync mutator.
+type KnowledgeSyncFunc func(context.Context, *ent.KnowledgeSyncMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeSyncFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeSyncMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeSyncMutation", m)
+}
+
+// The KnowledgeTaskFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeTask mutator.
+type KnowledgeTaskFunc func(context.Context, *ent.KnowledgeTaskMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeTaskFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeTaskMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeTaskMutation", m)
+}
+
+// The KnowledgeVectorRouteFunc type is an adapter to allow the use of ordinary
+// function as KnowledgeVectorRoute mutator.
+type KnowledgeVectorRouteFunc func(context.Context, *ent.KnowledgeVectorRouteMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KnowledgeVectorRouteFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KnowledgeVectorRouteMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KnowledgeVectorRouteMutation", m)
 }
 
 // The ModuleFunc type is an adapter to allow the use of ordinary

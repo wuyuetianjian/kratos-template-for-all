@@ -24,6 +24,8 @@ const (
 	FieldEmail = "email"
 	// FieldDisabled holds the string denoting the disabled field in the database.
 	FieldDisabled = "disabled"
+	// FieldDailyAiTokenBudget holds the string denoting the daily_ai_token_budget field in the database.
+	FieldDailyAiTokenBudget = "daily_ai_token_budget"
 	// FieldSystem holds the string denoting the system field in the database.
 	FieldSystem = "system"
 	// FieldInitialPasswordUsed holds the string denoting the initial_password_used field in the database.
@@ -117,6 +119,7 @@ var Columns = []string{
 	FieldDisplayName,
 	FieldEmail,
 	FieldDisabled,
+	FieldDailyAiTokenBudget,
 	FieldSystem,
 	FieldInitialPasswordUsed,
 	FieldTotpSecret,
@@ -153,6 +156,8 @@ var (
 	UsernameValidator func(string) error
 	// DefaultDisabled holds the default value on creation for the "disabled" field.
 	DefaultDisabled bool
+	// DefaultDailyAiTokenBudget holds the default value on creation for the "daily_ai_token_budget" field.
+	DefaultDailyAiTokenBudget uint32
 	// DefaultSystem holds the default value on creation for the "system" field.
 	DefaultSystem bool
 	// DefaultInitialPasswordUsed holds the default value on creation for the "initial_password_used" field.
@@ -206,6 +211,11 @@ func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 // ByDisabled orders the results by the disabled field.
 func ByDisabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisabled, opts...).ToFunc()
+}
+
+// ByDailyAiTokenBudget orders the results by the daily_ai_token_budget field.
+func ByDailyAiTokenBudget(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDailyAiTokenBudget, opts...).ToFunc()
 }
 
 // BySystem orders the results by the system field.

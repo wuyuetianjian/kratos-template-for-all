@@ -4,7 +4,10 @@ import (
 	"flag"
 	"log/slog"
 	"os"
+
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/aiconfig"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/service"
 
 	"github.com/go-kratos/kratos/contrib/otel/v3/tracing"
 	"github.com/go-kratos/kratos/v3"
@@ -23,22 +26,30 @@ var (
 	// Version is the version of the compiled software.
 	Version string
 	// flagconf is the config flag.
-	flagconf string
+	flagconf   string
+	aiRecovery bool
 
 	id, _ = os.Hostname()
 )
 
 func init() {
+	flag.BoolVar(&aiRecovery, "ai-recovery", false, "disable active AI features without changing database settings")
 	flag.StringVar(&flagconf, "conf", "../../configs", "config path, eg: -conf config.yaml")
 }
 
-func newApp(logger *slog.Logger, registrar registry.Registrar, _ *data.Data, gs *grpc.Server, hs *http.Server) *kratos.App {
+type application struct {
+	*kratos.App
+}
+
+func newApp(logger *slog.Logger, registrar registry.Registrar, _ *data.Data, gs *grpc.Server, hs *http.Server, ai *service.LiveAI) *application {
 	opts := []kratos.Option{
 		kratos.ID(id),
 		kratos.Name(Name),
 		kratos.Version(Version),
 		kratos.Metadata(map[string]string{}),
 		kratos.Logger(logger),
+		kratos.BeforeStart(ai.Start),
+		kratos.BeforeStop(ai.Stop),
 		kratos.Server(
 			gs,
 			hs,
@@ -47,7 +58,7 @@ func newApp(logger *slog.Logger, registrar registry.Registrar, _ *data.Data, gs 
 	if registrar != nil {
 		opts = append(opts, kratos.Registrar(registrar))
 	}
-	return kratos.New(opts...)
+	return &application{App: kratos.New(opts...)}
 }
 
 func main() {
@@ -70,11 +81,15 @@ func main() {
 	}
 	defer c.Close()
 
-	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Registry, logger)
+	app, cleanup, err := wireApp(bc.Server, bc.Data, bc.Registry, aiconfig.Seed{AI: bc.Ai, Recovery: aiRecovery}, logger)
 	if err != nil {
 		panic(err)
 	}
 	defer cleanup()
+
+	if aiRecovery {
+		logger.Warn("AI recovery mode is active")
+	}
 
 	// start and wait for stop signal
 	if err := app.Run(); err != nil {

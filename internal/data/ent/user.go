@@ -29,6 +29,8 @@ type User struct {
 	Email string `json:"email,omitempty"`
 	// Disabled holds the value of the "disabled" field.
 	Disabled bool `json:"disabled,omitempty"`
+	// DailyAiTokenBudget holds the value of the "daily_ai_token_budget" field.
+	DailyAiTokenBudget uint32 `json:"daily_ai_token_budget,omitempty"`
 	// System holds the value of the "system" field.
 	System bool `json:"system,omitempty"`
 	// InitialPasswordUsed holds the value of the "initial_password_used" field.
@@ -158,7 +160,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case user.FieldDisabled, user.FieldSystem, user.FieldInitialPasswordUsed, user.FieldTotpEnabled:
 			values[i] = new(sql.NullBool)
-		case user.FieldID, user.FieldOrganizationUnitID, user.FieldManagerUserID:
+		case user.FieldID, user.FieldDailyAiTokenBudget, user.FieldOrganizationUnitID, user.FieldManagerUserID:
 			values[i] = new(sql.NullInt64)
 		case user.FieldUsername, user.FieldPasswordHash, user.FieldDisplayName, user.FieldEmail, user.FieldTotpSecret, user.FieldSource, user.FieldThemePreset, user.FieldThemeMode, user.FieldThemeConfig:
 			values[i] = new(sql.NullString)
@@ -214,6 +216,12 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field disabled", values[i])
 			} else if value.Valid {
 				_m.Disabled = value.Bool
+			}
+		case user.FieldDailyAiTokenBudget:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field daily_ai_token_budget", values[i])
+			} else if value.Valid {
+				_m.DailyAiTokenBudget = uint32(value.Int64)
 			}
 		case user.FieldSystem:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -381,6 +389,9 @@ func (_m *User) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("disabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Disabled))
+	builder.WriteString(", ")
+	builder.WriteString("daily_ai_token_budget=")
+	builder.WriteString(fmt.Sprintf("%v", _m.DailyAiTokenBudget))
 	builder.WriteString(", ")
 	builder.WriteString("system=")
 	builder.WriteString(fmt.Sprintf("%v", _m.System))

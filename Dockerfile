@@ -1,24 +1,19 @@
-FROM golang:1.25 AS builder
+ARG TEMPERATE_GO_IMAGE=golang:1.26.4
+ARG TEMPERATE_RUNTIME_IMAGE=gcr.io/distroless/static-debian12:nonroot
 
-COPY . /src
+FROM ${TEMPERATE_GO_IMAGE} AS builder
+
 WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+ARG TEMPERATE_BUILD_VERSION
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-X main.Version=${TEMPERATE_BUILD_VERSION}" -o /out/temperate ./cmd/temperate
 
-RUN GOPROXY=https://goproxy.cn make build
-
-FROM debian:stable-slim
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-		ca-certificates  \
-        netbase \
-        && rm -rf /var/lib/apt/lists/ \
-        && apt-get autoremove -y && apt-get autoclean -y
-
-COPY --from=builder /src/bin /app
-
+FROM ${TEMPERATE_RUNTIME_IMAGE}
 WORKDIR /app
-
-EXPOSE 8000
-EXPOSE 9000
-VOLUME /data/conf
-
-CMD ["./server", "-conf", "/data/conf"]
+COPY --from=builder /out/temperate /app/temperate
+USER 65532:65532
+EXPOSE 8000 9000
+ENTRYPOINT ["/app/temperate"]
+CMD ["-conf", "/data/conf/config.yaml"]

@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package agent.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/wuyuetianjian/kratos-template-for-all/api/agent/v1;v1";
+
+service ConnectorService {
+  rpc ListConnectors(google.protobuf.Empty) returns (ListConnectorsReply) {
+    option (google.api.http) = {get: "/v1/ai/connectors"};
+  }
+  rpc TriggerConnectorSync(TriggerConnectorSyncRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {post: "/v1/ai/connectors/{id}/sync" body: "*"};
+  }
+}
+
+message TriggerConnectorSyncRequest { string id = 1; }
+message ListConnectorsReply { repeated ConnectorStatus connectors = 1; }
+message ConnectorStatus {
+  string id = 1;
+  string kind = 2;
+  string source_id = 3;
+  string dataset_id = 4;
+  int64 sequence = 5;
+  google.protobuf.Timestamp last_success_at = 6;
+  google.protobuf.Timestamp next_poll_at = 7;
+  bool syncing = 8;
+  string error_code = 9;
+  ConnectorCapabilities capabilities = 10;
+}
+message ConnectorCapabilities {
+  bool incremental = 1;
+  bool live_authorization = 2;
+  bool user_delegation = 3;
+  bool native_content = 4;
+}

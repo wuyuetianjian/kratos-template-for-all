@@ -12,10 +12,50 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// AIAgent is the client for interacting with the AIAgent builders.
+	AIAgent *AIAgentClient
+	// AIApproval is the client for interacting with the AIApproval builders.
+	AIApproval *AIApprovalClient
+	// AIConversation is the client for interacting with the AIConversation builders.
+	AIConversation *AIConversationClient
+	// AIMessage is the client for interacting with the AIMessage builders.
+	AIMessage *AIMessageClient
+	// AIModel is the client for interacting with the AIModel builders.
+	AIModel *AIModelClient
+	// AIRun is the client for interacting with the AIRun builders.
+	AIRun *AIRunClient
+	// AIRunQuota is the client for interacting with the AIRunQuota builders.
+	AIRunQuota *AIRunQuotaClient
+	// AIRuntimeSetting is the client for interacting with the AIRuntimeSetting builders.
+	AIRuntimeSetting *AIRuntimeSettingClient
+	// AIToolExecution is the client for interacting with the AIToolExecution builders.
+	AIToolExecution *AIToolExecutionClient
 	// AuditLog is the client for interacting with the AuditLog builders.
 	AuditLog *AuditLogClient
+	// AuthorizationSource is the client for interacting with the AuthorizationSource builders.
+	AuthorizationSource *AuthorizationSourceClient
+	// ConnectorCursor is the client for interacting with the ConnectorCursor builders.
+	ConnectorCursor *ConnectorCursorClient
+	// ConnectorWebhookReceipt is the client for interacting with the ConnectorWebhookReceipt builders.
+	ConnectorWebhookReceipt *ConnectorWebhookReceiptClient
 	// DepartmentGrant is the client for interacting with the DepartmentGrant builders.
 	DepartmentGrant *DepartmentGrantClient
+	// ExternalIdentity is the client for interacting with the ExternalIdentity builders.
+	ExternalIdentity *ExternalIdentityClient
+	// KnowledgeIndexJob is the client for interacting with the KnowledgeIndexJob builders.
+	KnowledgeIndexJob *KnowledgeIndexJobClient
+	// KnowledgeOutbox is the client for interacting with the KnowledgeOutbox builders.
+	KnowledgeOutbox *KnowledgeOutboxClient
+	// KnowledgeResource is the client for interacting with the KnowledgeResource builders.
+	KnowledgeResource *KnowledgeResourceClient
+	// KnowledgeRevision is the client for interacting with the KnowledgeRevision builders.
+	KnowledgeRevision *KnowledgeRevisionClient
+	// KnowledgeSync is the client for interacting with the KnowledgeSync builders.
+	KnowledgeSync *KnowledgeSyncClient
+	// KnowledgeTask is the client for interacting with the KnowledgeTask builders.
+	KnowledgeTask *KnowledgeTaskClient
+	// KnowledgeVectorRoute is the client for interacting with the KnowledgeVectorRoute builders.
+	KnowledgeVectorRoute *KnowledgeVectorRouteClient
 	// Module is the client for interacting with the Module builders.
 	Module *ModuleClient
 	// OrganizationUnit is the client for interacting with the OrganizationUnit builders.
@@ -167,8 +207,28 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.AIAgent = NewAIAgentClient(tx.config)
+	tx.AIApproval = NewAIApprovalClient(tx.config)
+	tx.AIConversation = NewAIConversationClient(tx.config)
+	tx.AIMessage = NewAIMessageClient(tx.config)
+	tx.AIModel = NewAIModelClient(tx.config)
+	tx.AIRun = NewAIRunClient(tx.config)
+	tx.AIRunQuota = NewAIRunQuotaClient(tx.config)
+	tx.AIRuntimeSetting = NewAIRuntimeSettingClient(tx.config)
+	tx.AIToolExecution = NewAIToolExecutionClient(tx.config)
 	tx.AuditLog = NewAuditLogClient(tx.config)
+	tx.AuthorizationSource = NewAuthorizationSourceClient(tx.config)
+	tx.ConnectorCursor = NewConnectorCursorClient(tx.config)
+	tx.ConnectorWebhookReceipt = NewConnectorWebhookReceiptClient(tx.config)
 	tx.DepartmentGrant = NewDepartmentGrantClient(tx.config)
+	tx.ExternalIdentity = NewExternalIdentityClient(tx.config)
+	tx.KnowledgeIndexJob = NewKnowledgeIndexJobClient(tx.config)
+	tx.KnowledgeOutbox = NewKnowledgeOutboxClient(tx.config)
+	tx.KnowledgeResource = NewKnowledgeResourceClient(tx.config)
+	tx.KnowledgeRevision = NewKnowledgeRevisionClient(tx.config)
+	tx.KnowledgeSync = NewKnowledgeSyncClient(tx.config)
+	tx.KnowledgeTask = NewKnowledgeTaskClient(tx.config)
+	tx.KnowledgeVectorRoute = NewKnowledgeVectorRouteClient(tx.config)
 	tx.Module = NewModuleClient(tx.config)
 	tx.OrganizationUnit = NewOrganizationUnitClient(tx.config)
 	tx.Permission = NewPermissionClient(tx.config)
@@ -188,7 +248,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: AuditLog.QueryXXX(), the query will be executed
+// applies a query, for example: AIAgent.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

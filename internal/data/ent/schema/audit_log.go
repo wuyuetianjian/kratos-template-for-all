@@ -22,7 +22,7 @@ func (AuditLog) Fields() []ent.Field {
 		field.String("resource_type").Optional(),
 		field.String("resource_name").Optional(),
 		field.String("ip").Optional(),
-		field.String("detail").Optional(),
+		field.Text("detail").Optional(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 	}
 }

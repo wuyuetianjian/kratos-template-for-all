@@ -1,0 +1,28 @@
+groups:
+  - name: temperate-ai
+    rules:
+      - record: temperate:ai_operation_p95_seconds
+        expr: histogram_quantile(0.95, sum by (le, operation) (rate(temperate_ai_operation_duration_seconds_bucket[5m])))
+      - record: temperate:ai_operation_p99_seconds
+        expr: histogram_quantile(0.99, sum by (le, operation) (rate(temperate_ai_operation_duration_seconds_bucket[5m])))
+      - alert: TemperateMetricsUnavailable
+        expr: up{job="temperate"} == 0
+        for: 5m
+        annotations:
+          summary: Temperate metrics scrape is unavailable
+      - alert: TemperateSourceAuthorizationUnavailable
+        expr: sum(increase(temperate_ai_operation_duration_seconds_count{operation="source_authorization",outcome="unavailable"}[5m])) > 0
+        annotations:
+          summary: Source authorization could not verify access
+      - alert: TemperateIngestionFinalizationFailed
+        expr: sum(increase(temperate_ai_events_total{operation=~"ingestion_claim|ingestion_finalize"}[5m])) > 0
+        annotations:
+          summary: The ingestion worker failed to claim or finalize work
+      - alert: TemperateIndexReconciliationFailed
+        expr: sum(increase(temperate_ai_operation_duration_seconds_count{operation="index_reconcile",outcome=~"error|timeout"}[15m])) > 0
+        annotations:
+          summary: Knowledge index reconciliation failed
+      - alert: TemperateConnectorSynchronizationFailed
+        expr: sum(increase(temperate_ai_operation_duration_seconds_count{operation="connector_sync",outcome=~"error|timeout"}[15m])) > 0
+        annotations:
+          summary: A connector synchronization attempt failed

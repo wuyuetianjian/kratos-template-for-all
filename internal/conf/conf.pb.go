@@ -28,6 +28,7 @@ type Bootstrap struct {
 	Data          *Data                  `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
 	Registry      *Registry              `protobuf:"bytes,3,opt,name=registry,proto3" json:"registry,omitempty"`
 	Config        *Config                `protobuf:"bytes,4,opt,name=config,proto3" json:"config,omitempty"`
+	Ai            *AI                    `protobuf:"bytes,5,opt,name=ai,proto3" json:"ai,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -90,17 +91,1094 @@ func (x *Bootstrap) GetConfig() *Config {
 	return nil
 }
 
-type Server struct {
+func (x *Bootstrap) GetAi() *AI {
+	if x != nil {
+		return x.Ai
+	}
+	return nil
+}
+
+type AI struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Http          *Server_HTTP           `protobuf:"bytes,1,opt,name=http,proto3" json:"http,omitempty"`
-	Grpc          *Server_GRPC           `protobuf:"bytes,2,opt,name=grpc,proto3" json:"grpc,omitempty"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	ModelCenter   *ModelCenter           `protobuf:"bytes,2,opt,name=model_center,json=modelCenter,proto3" json:"model_center,omitempty"`
+	Chat          *AgentChat             `protobuf:"bytes,3,opt,name=chat,proto3" json:"chat,omitempty"`
+	Authorization *AuthorizationCenter   `protobuf:"bytes,4,opt,name=authorization,proto3" json:"authorization,omitempty"`
+	Knowledge     *KnowledgeGateway      `protobuf:"bytes,5,opt,name=knowledge,proto3" json:"knowledge,omitempty"`
+	Retrieval     *KnowledgeSearch       `protobuf:"bytes,6,opt,name=retrieval,proto3" json:"retrieval,omitempty"`
+	Runtime       *AgentRuntime          `protobuf:"bytes,7,opt,name=runtime,proto3" json:"runtime,omitempty"`
+	Connectors    *ConnectorSettings     `protobuf:"bytes,8,opt,name=connectors,proto3" json:"connectors,omitempty"`
+	WebSearch     *WebSearch             `protobuf:"bytes,9,opt,name=web_search,json=webSearch,proto3" json:"web_search,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *AI) Reset() {
+	*x = AI{}
+	mi := &file_internal_conf_conf_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AI) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AI) ProtoMessage() {}
+
+func (x *AI) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AI.ProtoReflect.Descriptor instead.
+func (*AI) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AI) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *AI) GetModelCenter() *ModelCenter {
+	if x != nil {
+		return x.ModelCenter
+	}
+	return nil
+}
+
+func (x *AI) GetChat() *AgentChat {
+	if x != nil {
+		return x.Chat
+	}
+	return nil
+}
+
+func (x *AI) GetAuthorization() *AuthorizationCenter {
+	if x != nil {
+		return x.Authorization
+	}
+	return nil
+}
+
+func (x *AI) GetKnowledge() *KnowledgeGateway {
+	if x != nil {
+		return x.Knowledge
+	}
+	return nil
+}
+
+func (x *AI) GetRetrieval() *KnowledgeSearch {
+	if x != nil {
+		return x.Retrieval
+	}
+	return nil
+}
+
+func (x *AI) GetRuntime() *AgentRuntime {
+	if x != nil {
+		return x.Runtime
+	}
+	return nil
+}
+
+func (x *AI) GetConnectors() *ConnectorSettings {
+	if x != nil {
+		return x.Connectors
+	}
+	return nil
+}
+
+func (x *AI) GetWebSearch() *WebSearch {
+	if x != nil {
+		return x.WebSearch
+	}
+	return nil
+}
+
+type WebSearch struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Enabled       bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	Endpoint      string                 `protobuf:"bytes,2,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	Cidrs         []string               `protobuf:"bytes,3,rep,name=cidrs,proto3" json:"cidrs,omitempty"`
+	SourceId      string                 `protobuf:"bytes,4,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	DatasetId     string                 `protobuf:"bytes,5,opt,name=dataset_id,json=datasetId,proto3" json:"dataset_id,omitempty"`
+	MaxResults    uint32                 `protobuf:"varint,6,opt,name=max_results,json=maxResults,proto3" json:"max_results,omitempty"`
+	ApiKey        string                 `protobuf:"bytes,7,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WebSearch) Reset() {
+	*x = WebSearch{}
+	mi := &file_internal_conf_conf_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WebSearch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WebSearch) ProtoMessage() {}
+
+func (x *WebSearch) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WebSearch.ProtoReflect.Descriptor instead.
+func (*WebSearch) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *WebSearch) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *WebSearch) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
+}
+
+func (x *WebSearch) GetCidrs() []string {
+	if x != nil {
+		return x.Cidrs
+	}
+	return nil
+}
+
+func (x *WebSearch) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
+func (x *WebSearch) GetDatasetId() string {
+	if x != nil {
+		return x.DatasetId
+	}
+	return ""
+}
+
+func (x *WebSearch) GetMaxResults() uint32 {
+	if x != nil {
+		return x.MaxResults
+	}
+	return 0
+}
+
+func (x *WebSearch) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+type ConnectorSettings struct {
+	state             protoimpl.MessageState         `protogen:"open.v1"`
+	Enabled           bool                           `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	PollInterval      *durationpb.Duration           `protobuf:"bytes,2,opt,name=poll_interval,json=pollInterval,proto3" json:"poll_interval,omitempty"`
+	RequestTimeout    *durationpb.Duration           `protobuf:"bytes,3,opt,name=request_timeout,json=requestTimeout,proto3" json:"request_timeout,omitempty"`
+	Lease             *durationpb.Duration           `protobuf:"bytes,4,opt,name=lease,proto3" json:"lease,omitempty"`
+	WebhookWindow     *durationpb.Duration           `protobuf:"bytes,5,opt,name=webhook_window,json=webhookWindow,proto3" json:"webhook_window,omitempty"`
+	PageSize          uint32                         `protobuf:"varint,6,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	ResponseMaxBytes  uint32                         `protobuf:"varint,7,opt,name=response_max_bytes,json=responseMaxBytes,proto3" json:"response_max_bytes,omitempty"`
+	Instances         []*ConnectorSettings_Connector `protobuf:"bytes,8,rep,name=instances,proto3" json:"instances,omitempty"`
+	NativeParallelism uint32                         `protobuf:"varint,9,opt,name=native_parallelism,json=nativeParallelism,proto3" json:"native_parallelism,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ConnectorSettings) Reset() {
+	*x = ConnectorSettings{}
+	mi := &file_internal_conf_conf_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorSettings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorSettings) ProtoMessage() {}
+
+func (x *ConnectorSettings) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorSettings.ProtoReflect.Descriptor instead.
+func (*ConnectorSettings) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ConnectorSettings) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *ConnectorSettings) GetPollInterval() *durationpb.Duration {
+	if x != nil {
+		return x.PollInterval
+	}
+	return nil
+}
+
+func (x *ConnectorSettings) GetRequestTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.RequestTimeout
+	}
+	return nil
+}
+
+func (x *ConnectorSettings) GetLease() *durationpb.Duration {
+	if x != nil {
+		return x.Lease
+	}
+	return nil
+}
+
+func (x *ConnectorSettings) GetWebhookWindow() *durationpb.Duration {
+	if x != nil {
+		return x.WebhookWindow
+	}
+	return nil
+}
+
+func (x *ConnectorSettings) GetPageSize() uint32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ConnectorSettings) GetResponseMaxBytes() uint32 {
+	if x != nil {
+		return x.ResponseMaxBytes
+	}
+	return 0
+}
+
+func (x *ConnectorSettings) GetInstances() []*ConnectorSettings_Connector {
+	if x != nil {
+		return x.Instances
+	}
+	return nil
+}
+
+func (x *ConnectorSettings) GetNativeParallelism() uint32 {
+	if x != nil {
+		return x.NativeParallelism
+	}
+	return 0
+}
+
+type AgentRuntime struct {
+	state              protoimpl.MessageState  `protogen:"open.v1"`
+	Enabled            bool                    `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	MaxSteps           uint32                  `protobuf:"varint,2,opt,name=max_steps,json=maxSteps,proto3" json:"max_steps,omitempty"`
+	MaxConcurrentRuns  uint32                  `protobuf:"varint,3,opt,name=max_concurrent_runs,json=maxConcurrentRuns,proto3" json:"max_concurrent_runs,omitempty"`
+	DailyTokenBudget   uint32                  `protobuf:"varint,4,opt,name=daily_token_budget,json=dailyTokenBudget,proto3" json:"daily_token_budget,omitempty"`
+	MaxRunTokens       uint32                  `protobuf:"varint,5,opt,name=max_run_tokens,json=maxRunTokens,proto3" json:"max_run_tokens,omitempty"`
+	ToolTimeout        *durationpb.Duration    `protobuf:"bytes,6,opt,name=tool_timeout,json=toolTimeout,proto3" json:"tool_timeout,omitempty"`
+	ApprovalTtl        *durationpb.Duration    `protobuf:"bytes,7,opt,name=approval_ttl,json=approvalTtl,proto3" json:"approval_ttl,omitempty"`
+	ToolResultMaxBytes uint32                  `protobuf:"varint,8,opt,name=tool_result_max_bytes,json=toolResultMaxBytes,proto3" json:"tool_result_max_bytes,omitempty"`
+	McpTools           []*AgentRuntime_MCPTool `protobuf:"bytes,9,rep,name=mcp_tools,json=mcpTools,proto3" json:"mcp_tools,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *AgentRuntime) Reset() {
+	*x = AgentRuntime{}
+	mi := &file_internal_conf_conf_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentRuntime) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentRuntime) ProtoMessage() {}
+
+func (x *AgentRuntime) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentRuntime.ProtoReflect.Descriptor instead.
+func (*AgentRuntime) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AgentRuntime) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *AgentRuntime) GetMaxSteps() uint32 {
+	if x != nil {
+		return x.MaxSteps
+	}
+	return 0
+}
+
+func (x *AgentRuntime) GetMaxConcurrentRuns() uint32 {
+	if x != nil {
+		return x.MaxConcurrentRuns
+	}
+	return 0
+}
+
+func (x *AgentRuntime) GetDailyTokenBudget() uint32 {
+	if x != nil {
+		return x.DailyTokenBudget
+	}
+	return 0
+}
+
+func (x *AgentRuntime) GetMaxRunTokens() uint32 {
+	if x != nil {
+		return x.MaxRunTokens
+	}
+	return 0
+}
+
+func (x *AgentRuntime) GetToolTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.ToolTimeout
+	}
+	return nil
+}
+
+func (x *AgentRuntime) GetApprovalTtl() *durationpb.Duration {
+	if x != nil {
+		return x.ApprovalTtl
+	}
+	return nil
+}
+
+func (x *AgentRuntime) GetToolResultMaxBytes() uint32 {
+	if x != nil {
+		return x.ToolResultMaxBytes
+	}
+	return 0
+}
+
+func (x *AgentRuntime) GetMcpTools() []*AgentRuntime_MCPTool {
+	if x != nil {
+		return x.McpTools
+	}
+	return nil
+}
+
+type KnowledgeSearch struct {
+	state                 protoimpl.MessageState   `protogen:"open.v1"`
+	Enabled               bool                     `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	VectorUrl             string                   `protobuf:"bytes,2,opt,name=vector_url,json=vectorUrl,proto3" json:"vector_url,omitempty"`
+	VectorCidrs           []string                 `protobuf:"bytes,3,rep,name=vector_cidrs,json=vectorCidrs,proto3" json:"vector_cidrs,omitempty"`
+	VectorApiKey          string                   `protobuf:"bytes,4,opt,name=vector_api_key,json=vectorApiKey,proto3" json:"vector_api_key,omitempty"`
+	EmbeddingModelId      string                   `protobuf:"bytes,5,opt,name=embedding_model_id,json=embeddingModelId,proto3" json:"embedding_model_id,omitempty"`
+	EmbeddingModelVersion int32                    `protobuf:"varint,6,opt,name=embedding_model_version,json=embeddingModelVersion,proto3" json:"embedding_model_version,omitempty"`
+	Dimensions            uint32                   `protobuf:"varint,7,opt,name=dimensions,proto3" json:"dimensions,omitempty"`
+	ChunkChars            uint32                   `protobuf:"varint,8,opt,name=chunk_chars,json=chunkChars,proto3" json:"chunk_chars,omitempty"`
+	OverlapChars          uint32                   `protobuf:"varint,9,opt,name=overlap_chars,json=overlapChars,proto3" json:"overlap_chars,omitempty"`
+	CandidateLimit        uint32                   `protobuf:"varint,10,opt,name=candidate_limit,json=candidateLimit,proto3" json:"candidate_limit,omitempty"`
+	ResultLimit           uint32                   `protobuf:"varint,11,opt,name=result_limit,json=resultLimit,proto3" json:"result_limit,omitempty"`
+	ScopeLimit            uint32                   `protobuf:"varint,12,opt,name=scope_limit,json=scopeLimit,proto3" json:"scope_limit,omitempty"`
+	RrfConstant           uint32                   `protobuf:"varint,13,opt,name=rrf_constant,json=rrfConstant,proto3" json:"rrf_constant,omitempty"`
+	RerankModelId         string                   `protobuf:"bytes,14,opt,name=rerank_model_id,json=rerankModelId,proto3" json:"rerank_model_id,omitempty"`
+	RerankModelVersion    int32                    `protobuf:"varint,15,opt,name=rerank_model_version,json=rerankModelVersion,proto3" json:"rerank_model_version,omitempty"`
+	Scopes                []*KnowledgeSearch_Scope `protobuf:"bytes,16,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	RequestTimeout        *durationpb.Duration     `protobuf:"bytes,17,opt,name=request_timeout,json=requestTimeout,proto3" json:"request_timeout,omitempty"`
+	WorkerInterval        *durationpb.Duration     `protobuf:"bytes,18,opt,name=worker_interval,json=workerInterval,proto3" json:"worker_interval,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *KnowledgeSearch) Reset() {
+	*x = KnowledgeSearch{}
+	mi := &file_internal_conf_conf_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeSearch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeSearch) ProtoMessage() {}
+
+func (x *KnowledgeSearch) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeSearch.ProtoReflect.Descriptor instead.
+func (*KnowledgeSearch) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *KnowledgeSearch) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *KnowledgeSearch) GetVectorUrl() string {
+	if x != nil {
+		return x.VectorUrl
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch) GetVectorCidrs() []string {
+	if x != nil {
+		return x.VectorCidrs
+	}
+	return nil
+}
+
+func (x *KnowledgeSearch) GetVectorApiKey() string {
+	if x != nil {
+		return x.VectorApiKey
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch) GetEmbeddingModelId() string {
+	if x != nil {
+		return x.EmbeddingModelId
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch) GetEmbeddingModelVersion() int32 {
+	if x != nil {
+		return x.EmbeddingModelVersion
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetDimensions() uint32 {
+	if x != nil {
+		return x.Dimensions
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetChunkChars() uint32 {
+	if x != nil {
+		return x.ChunkChars
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetOverlapChars() uint32 {
+	if x != nil {
+		return x.OverlapChars
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetCandidateLimit() uint32 {
+	if x != nil {
+		return x.CandidateLimit
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetResultLimit() uint32 {
+	if x != nil {
+		return x.ResultLimit
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetScopeLimit() uint32 {
+	if x != nil {
+		return x.ScopeLimit
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetRrfConstant() uint32 {
+	if x != nil {
+		return x.RrfConstant
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetRerankModelId() string {
+	if x != nil {
+		return x.RerankModelId
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch) GetRerankModelVersion() int32 {
+	if x != nil {
+		return x.RerankModelVersion
+	}
+	return 0
+}
+
+func (x *KnowledgeSearch) GetScopes() []*KnowledgeSearch_Scope {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
+}
+
+func (x *KnowledgeSearch) GetRequestTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.RequestTimeout
+	}
+	return nil
+}
+
+func (x *KnowledgeSearch) GetWorkerInterval() *durationpb.Duration {
+	if x != nil {
+		return x.WorkerInterval
+	}
+	return nil
+}
+
+type KnowledgeGateway struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Enabled          bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	MaxInlineBytes   uint32                 `protobuf:"varint,2,opt,name=max_inline_bytes,json=maxInlineBytes,proto3" json:"max_inline_bytes,omitempty"`
+	MaxRequestBytes  uint32                 `protobuf:"varint,3,opt,name=max_request_bytes,json=maxRequestBytes,proto3" json:"max_request_bytes,omitempty"`
+	MaxBatch         uint32                 `protobuf:"varint,4,opt,name=max_batch,json=maxBatch,proto3" json:"max_batch,omitempty"`
+	MaxSyncItems     uint32                 `protobuf:"varint,5,opt,name=max_sync_items,json=maxSyncItems,proto3" json:"max_sync_items,omitempty"`
+	MaxAttempts      uint32                 `protobuf:"varint,6,opt,name=max_attempts,json=maxAttempts,proto3" json:"max_attempts,omitempty"`
+	PollInterval     *durationpb.Duration   `protobuf:"bytes,7,opt,name=poll_interval,json=pollInterval,proto3" json:"poll_interval,omitempty"`
+	Lease            *durationpb.Duration   `protobuf:"bytes,8,opt,name=lease,proto3" json:"lease,omitempty"`
+	OperationTimeout *durationpb.Duration   `protobuf:"bytes,9,opt,name=operation_timeout,json=operationTimeout,proto3" json:"operation_timeout,omitempty"`
+	RetryDelay       *durationpb.Duration   `protobuf:"bytes,10,opt,name=retry_delay,json=retryDelay,proto3" json:"retry_delay,omitempty"`
+	ObjectEndpoint   string                 `protobuf:"bytes,11,opt,name=object_endpoint,json=objectEndpoint,proto3" json:"object_endpoint,omitempty"`
+	Bucket           string                 `protobuf:"bytes,12,opt,name=bucket,proto3" json:"bucket,omitempty"`
+	Region           string                 `protobuf:"bytes,13,opt,name=region,proto3" json:"region,omitempty"`
+	AccessKeyEnv     string                 `protobuf:"bytes,14,opt,name=access_key_env,json=accessKeyEnv,proto3" json:"access_key_env,omitempty"`
+	SecretKeyEnv     string                 `protobuf:"bytes,15,opt,name=secret_key_env,json=secretKeyEnv,proto3" json:"secret_key_env,omitempty"`
+	ObjectTls        bool                   `protobuf:"varint,16,opt,name=object_tls,json=objectTls,proto3" json:"object_tls,omitempty"`
+	ObjectCidrs      []string               `protobuf:"bytes,17,rep,name=object_cidrs,json=objectCidrs,proto3" json:"object_cidrs,omitempty"`
+	StorageAccessKey string                 `protobuf:"bytes,18,opt,name=storage_access_key,json=storageAccessKey,proto3" json:"storage_access_key,omitempty"`
+	StorageSecretKey string                 `protobuf:"bytes,19,opt,name=storage_secret_key,json=storageSecretKey,proto3" json:"storage_secret_key,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *KnowledgeGateway) Reset() {
+	*x = KnowledgeGateway{}
+	mi := &file_internal_conf_conf_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeGateway) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeGateway) ProtoMessage() {}
+
+func (x *KnowledgeGateway) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeGateway.ProtoReflect.Descriptor instead.
+func (*KnowledgeGateway) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *KnowledgeGateway) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *KnowledgeGateway) GetMaxInlineBytes() uint32 {
+	if x != nil {
+		return x.MaxInlineBytes
+	}
+	return 0
+}
+
+func (x *KnowledgeGateway) GetMaxRequestBytes() uint32 {
+	if x != nil {
+		return x.MaxRequestBytes
+	}
+	return 0
+}
+
+func (x *KnowledgeGateway) GetMaxBatch() uint32 {
+	if x != nil {
+		return x.MaxBatch
+	}
+	return 0
+}
+
+func (x *KnowledgeGateway) GetMaxSyncItems() uint32 {
+	if x != nil {
+		return x.MaxSyncItems
+	}
+	return 0
+}
+
+func (x *KnowledgeGateway) GetMaxAttempts() uint32 {
+	if x != nil {
+		return x.MaxAttempts
+	}
+	return 0
+}
+
+func (x *KnowledgeGateway) GetPollInterval() *durationpb.Duration {
+	if x != nil {
+		return x.PollInterval
+	}
+	return nil
+}
+
+func (x *KnowledgeGateway) GetLease() *durationpb.Duration {
+	if x != nil {
+		return x.Lease
+	}
+	return nil
+}
+
+func (x *KnowledgeGateway) GetOperationTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.OperationTimeout
+	}
+	return nil
+}
+
+func (x *KnowledgeGateway) GetRetryDelay() *durationpb.Duration {
+	if x != nil {
+		return x.RetryDelay
+	}
+	return nil
+}
+
+func (x *KnowledgeGateway) GetObjectEndpoint() string {
+	if x != nil {
+		return x.ObjectEndpoint
+	}
+	return ""
+}
+
+func (x *KnowledgeGateway) GetBucket() string {
+	if x != nil {
+		return x.Bucket
+	}
+	return ""
+}
+
+func (x *KnowledgeGateway) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *KnowledgeGateway) GetAccessKeyEnv() string {
+	if x != nil {
+		return x.AccessKeyEnv
+	}
+	return ""
+}
+
+func (x *KnowledgeGateway) GetSecretKeyEnv() string {
+	if x != nil {
+		return x.SecretKeyEnv
+	}
+	return ""
+}
+
+func (x *KnowledgeGateway) GetObjectTls() bool {
+	if x != nil {
+		return x.ObjectTls
+	}
+	return false
+}
+
+func (x *KnowledgeGateway) GetObjectCidrs() []string {
+	if x != nil {
+		return x.ObjectCidrs
+	}
+	return nil
+}
+
+func (x *KnowledgeGateway) GetStorageAccessKey() string {
+	if x != nil {
+		return x.StorageAccessKey
+	}
+	return ""
+}
+
+func (x *KnowledgeGateway) GetStorageSecretKey() string {
+	if x != nil {
+		return x.StorageSecretKey
+	}
+	return ""
+}
+
+type AuthorizationCenter struct {
+	state                    protoimpl.MessageState          `protogen:"open.v1"`
+	Enabled                  bool                            `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	EnableSimulated          bool                            `protobuf:"varint,2,opt,name=enable_simulated,json=enableSimulated,proto3" json:"enable_simulated,omitempty"`
+	MaxBatch                 uint32                          `protobuf:"varint,3,opt,name=max_batch,json=maxBatch,proto3" json:"max_batch,omitempty"`
+	MaxPolicyBytes           uint32                          `protobuf:"varint,4,opt,name=max_policy_bytes,json=maxPolicyBytes,proto3" json:"max_policy_bytes,omitempty"`
+	MaxProviderResponseBytes uint32                          `protobuf:"varint,5,opt,name=max_provider_response_bytes,json=maxProviderResponseBytes,proto3" json:"max_provider_response_bytes,omitempty"`
+	ProviderTimeout          *durationpb.Duration            `protobuf:"bytes,6,opt,name=provider_timeout,json=providerTimeout,proto3" json:"provider_timeout,omitempty"`
+	PermitTtl                *durationpb.Duration            `protobuf:"bytes,7,opt,name=permit_ttl,json=permitTtl,proto3" json:"permit_ttl,omitempty"`
+	Providers                []*AuthorizationCenter_Provider `protobuf:"bytes,8,rep,name=providers,proto3" json:"providers,omitempty"`
+	IdentityTtl              *durationpb.Duration            `protobuf:"bytes,9,opt,name=identity_ttl,json=identityTtl,proto3" json:"identity_ttl,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *AuthorizationCenter) Reset() {
+	*x = AuthorizationCenter{}
+	mi := &file_internal_conf_conf_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthorizationCenter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthorizationCenter) ProtoMessage() {}
+
+func (x *AuthorizationCenter) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthorizationCenter.ProtoReflect.Descriptor instead.
+func (*AuthorizationCenter) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *AuthorizationCenter) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *AuthorizationCenter) GetEnableSimulated() bool {
+	if x != nil {
+		return x.EnableSimulated
+	}
+	return false
+}
+
+func (x *AuthorizationCenter) GetMaxBatch() uint32 {
+	if x != nil {
+		return x.MaxBatch
+	}
+	return 0
+}
+
+func (x *AuthorizationCenter) GetMaxPolicyBytes() uint32 {
+	if x != nil {
+		return x.MaxPolicyBytes
+	}
+	return 0
+}
+
+func (x *AuthorizationCenter) GetMaxProviderResponseBytes() uint32 {
+	if x != nil {
+		return x.MaxProviderResponseBytes
+	}
+	return 0
+}
+
+func (x *AuthorizationCenter) GetProviderTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.ProviderTimeout
+	}
+	return nil
+}
+
+func (x *AuthorizationCenter) GetPermitTtl() *durationpb.Duration {
+	if x != nil {
+		return x.PermitTtl
+	}
+	return nil
+}
+
+func (x *AuthorizationCenter) GetProviders() []*AuthorizationCenter_Provider {
+	if x != nil {
+		return x.Providers
+	}
+	return nil
+}
+
+func (x *AuthorizationCenter) GetIdentityTtl() *durationpb.Duration {
+	if x != nil {
+		return x.IdentityTtl
+	}
+	return nil
+}
+
+type AgentChat struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Enabled          bool                   `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	MessageMaxBytes  uint32                 `protobuf:"varint,2,opt,name=message_max_bytes,json=messageMaxBytes,proto3" json:"message_max_bytes,omitempty"`
+	ResponseMaxBytes uint32                 `protobuf:"varint,3,opt,name=response_max_bytes,json=responseMaxBytes,proto3" json:"response_max_bytes,omitempty"`
+	ContextTurns     uint32                 `protobuf:"varint,4,opt,name=context_turns,json=contextTurns,proto3" json:"context_turns,omitempty"`
+	RunTimeout       *durationpb.Duration   `protobuf:"bytes,5,opt,name=run_timeout,json=runTimeout,proto3" json:"run_timeout,omitempty"`
+	StorageTimeout   *durationpb.Duration   `protobuf:"bytes,6,opt,name=storage_timeout,json=storageTimeout,proto3" json:"storage_timeout,omitempty"`
+	CancelPoll       *durationpb.Duration   `protobuf:"bytes,7,opt,name=cancel_poll,json=cancelPoll,proto3" json:"cancel_poll,omitempty"`
+	Heartbeat        *durationpb.Duration   `protobuf:"bytes,8,opt,name=heartbeat,proto3" json:"heartbeat,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AgentChat) Reset() {
+	*x = AgentChat{}
+	mi := &file_internal_conf_conf_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentChat) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentChat) ProtoMessage() {}
+
+func (x *AgentChat) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentChat.ProtoReflect.Descriptor instead.
+func (*AgentChat) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *AgentChat) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *AgentChat) GetMessageMaxBytes() uint32 {
+	if x != nil {
+		return x.MessageMaxBytes
+	}
+	return 0
+}
+
+func (x *AgentChat) GetResponseMaxBytes() uint32 {
+	if x != nil {
+		return x.ResponseMaxBytes
+	}
+	return 0
+}
+
+func (x *AgentChat) GetContextTurns() uint32 {
+	if x != nil {
+		return x.ContextTurns
+	}
+	return 0
+}
+
+func (x *AgentChat) GetRunTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.RunTimeout
+	}
+	return nil
+}
+
+func (x *AgentChat) GetStorageTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.StorageTimeout
+	}
+	return nil
+}
+
+func (x *AgentChat) GetCancelPoll() *durationpb.Duration {
+	if x != nil {
+		return x.CancelPoll
+	}
+	return nil
+}
+
+func (x *AgentChat) GetHeartbeat() *durationpb.Duration {
+	if x != nil {
+		return x.Heartbeat
+	}
+	return nil
+}
+
+type ModelCenter struct {
+	state     protoimpl.MessageState  `protogen:"open.v1"`
+	Endpoints []*ModelCenter_Endpoint `protobuf:"bytes,1,rep,name=endpoints,proto3" json:"endpoints,omitempty"`
+	// Maps key IDs to environment variable names holding base64 AES-256 keys.
+	CredentialKeyEnv      map[string]string `protobuf:"bytes,2,rep,name=credential_key_env,json=credentialKeyEnv,proto3" json:"credential_key_env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	ActiveCredentialKeyId string            `protobuf:"bytes,3,opt,name=active_credential_key_id,json=activeCredentialKeyId,proto3" json:"active_credential_key_id,omitempty"`
+	MaxTimeoutSeconds     uint32            `protobuf:"varint,4,opt,name=max_timeout_seconds,json=maxTimeoutSeconds,proto3" json:"max_timeout_seconds,omitempty"`
+	MaxResponseBytes      uint32            `protobuf:"varint,5,opt,name=max_response_bytes,json=maxResponseBytes,proto3" json:"max_response_bytes,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ModelCenter) Reset() {
+	*x = ModelCenter{}
+	mi := &file_internal_conf_conf_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModelCenter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModelCenter) ProtoMessage() {}
+
+func (x *ModelCenter) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModelCenter.ProtoReflect.Descriptor instead.
+func (*ModelCenter) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ModelCenter) GetEndpoints() []*ModelCenter_Endpoint {
+	if x != nil {
+		return x.Endpoints
+	}
+	return nil
+}
+
+func (x *ModelCenter) GetCredentialKeyEnv() map[string]string {
+	if x != nil {
+		return x.CredentialKeyEnv
+	}
+	return nil
+}
+
+func (x *ModelCenter) GetActiveCredentialKeyId() string {
+	if x != nil {
+		return x.ActiveCredentialKeyId
+	}
+	return ""
+}
+
+func (x *ModelCenter) GetMaxTimeoutSeconds() uint32 {
+	if x != nil {
+		return x.MaxTimeoutSeconds
+	}
+	return 0
+}
+
+func (x *ModelCenter) GetMaxResponseBytes() uint32 {
+	if x != nil {
+		return x.MaxResponseBytes
+	}
+	return 0
+}
+
+type Server struct {
+	state                     protoimpl.MessageState `protogen:"open.v1"`
+	Http                      *Server_HTTP           `protobuf:"bytes,1,opt,name=http,proto3" json:"http,omitempty"`
+	Grpc                      *Server_GRPC           `protobuf:"bytes,2,opt,name=grpc,proto3" json:"grpc,omitempty"`
+	AiSettingsRefreshInterval *durationpb.Duration   `protobuf:"bytes,3,opt,name=ai_settings_refresh_interval,json=aiSettingsRefreshInterval,proto3" json:"ai_settings_refresh_interval,omitempty"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
 func (x *Server) Reset() {
 	*x = Server{}
-	mi := &file_internal_conf_conf_proto_msgTypes[1]
+	mi := &file_internal_conf_conf_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -112,7 +1190,7 @@ func (x *Server) String() string {
 func (*Server) ProtoMessage() {}
 
 func (x *Server) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[1]
+	mi := &file_internal_conf_conf_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -125,7 +1203,7 @@ func (x *Server) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Server.ProtoReflect.Descriptor instead.
 func (*Server) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{1}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Server) GetHttp() *Server_HTTP {
@@ -142,6 +1220,13 @@ func (x *Server) GetGrpc() *Server_GRPC {
 	return nil
 }
 
+func (x *Server) GetAiSettingsRefreshInterval() *durationpb.Duration {
+	if x != nil {
+		return x.AiSettingsRefreshInterval
+	}
+	return nil
+}
+
 type Data struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Database      *Data_Database         `protobuf:"bytes,2,opt,name=database,proto3" json:"database,omitempty"`
@@ -153,7 +1238,7 @@ type Data struct {
 
 func (x *Data) Reset() {
 	*x = Data{}
-	mi := &file_internal_conf_conf_proto_msgTypes[2]
+	mi := &file_internal_conf_conf_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -165,7 +1250,7 @@ func (x *Data) String() string {
 func (*Data) ProtoMessage() {}
 
 func (x *Data) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[2]
+	mi := &file_internal_conf_conf_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -178,7 +1263,7 @@ func (x *Data) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data.ProtoReflect.Descriptor instead.
 func (*Data) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{2}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Data) GetDatabase() *Data_Database {
@@ -234,7 +1319,7 @@ type Registry struct {
 
 func (x *Registry) Reset() {
 	*x = Registry{}
-	mi := &file_internal_conf_conf_proto_msgTypes[3]
+	mi := &file_internal_conf_conf_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -246,7 +1331,7 @@ func (x *Registry) String() string {
 func (*Registry) ProtoMessage() {}
 
 func (x *Registry) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[3]
+	mi := &file_internal_conf_conf_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -259,7 +1344,7 @@ func (x *Registry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Registry.ProtoReflect.Descriptor instead.
 func (*Registry) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{3}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Registry) GetEnabled() bool {
@@ -441,7 +1526,7 @@ type Config struct {
 
 func (x *Config) Reset() {
 	*x = Config{}
-	mi := &file_internal_conf_conf_proto_msgTypes[4]
+	mi := &file_internal_conf_conf_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -453,7 +1538,7 @@ func (x *Config) String() string {
 func (*Config) ProtoMessage() {}
 
 func (x *Config) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[4]
+	mi := &file_internal_conf_conf_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -466,7 +1551,7 @@ func (x *Config) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Config.ProtoReflect.Descriptor instead.
 func (*Config) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{4}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Config) GetEnv() *Config_Env {
@@ -490,20 +1575,610 @@ func (x *Config) GetWatch() *Config_Watch {
 	return nil
 }
 
-type Server_HTTP struct {
+type ConnectorSettings_Connector struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Id                  string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind                string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	SourceId            string                 `protobuf:"bytes,3,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	DatasetId           string                 `protobuf:"bytes,4,opt,name=dataset_id,json=datasetId,proto3" json:"dataset_id,omitempty"`
+	IdentityDomain      string                 `protobuf:"bytes,5,opt,name=identity_domain,json=identityDomain,proto3" json:"identity_domain,omitempty"`
+	PolicyVersion       string                 `protobuf:"bytes,6,opt,name=policy_version,json=policyVersion,proto3" json:"policy_version,omitempty"`
+	FeedUrl             string                 `protobuf:"bytes,7,opt,name=feed_url,json=feedUrl,proto3" json:"feed_url,omitempty"`
+	FeedCidrs           []string               `protobuf:"bytes,8,rep,name=feed_cidrs,json=feedCidrs,proto3" json:"feed_cidrs,omitempty"`
+	AuthorizationUrl    string                 `protobuf:"bytes,9,opt,name=authorization_url,json=authorizationUrl,proto3" json:"authorization_url,omitempty"`
+	AuthorizationCidrs  []string               `protobuf:"bytes,10,rep,name=authorization_cidrs,json=authorizationCidrs,proto3" json:"authorization_cidrs,omitempty"`
+	NativeUrl           string                 `protobuf:"bytes,11,opt,name=native_url,json=nativeUrl,proto3" json:"native_url,omitempty"`
+	NativeCidrs         []string               `protobuf:"bytes,12,rep,name=native_cidrs,json=nativeCidrs,proto3" json:"native_cidrs,omitempty"`
+	SpaceId             string                 `protobuf:"bytes,13,opt,name=space_id,json=spaceId,proto3" json:"space_id,omitempty"`
+	BrokerUrl           string                 `protobuf:"bytes,14,opt,name=broker_url,json=brokerUrl,proto3" json:"broker_url,omitempty"`
+	BrokerCidrs         []string               `protobuf:"bytes,15,rep,name=broker_cidrs,json=brokerCidrs,proto3" json:"broker_cidrs,omitempty"`
+	Classification      string                 `protobuf:"bytes,16,opt,name=classification,proto3" json:"classification,omitempty"`
+	FeedToken           string                 `protobuf:"bytes,17,opt,name=feed_token,json=feedToken,proto3" json:"feed_token,omitempty"`
+	AuthorizationToken  string                 `protobuf:"bytes,18,opt,name=authorization_token,json=authorizationToken,proto3" json:"authorization_token,omitempty"`
+	ContentAccountToken string                 `protobuf:"bytes,19,opt,name=content_account_token,json=contentAccountToken,proto3" json:"content_account_token,omitempty"`
+	AclAccountToken     string                 `protobuf:"bytes,20,opt,name=acl_account_token,json=aclAccountToken,proto3" json:"acl_account_token,omitempty"`
+	WebhookSecret       string                 `protobuf:"bytes,21,opt,name=webhook_secret,json=webhookSecret,proto3" json:"webhook_secret,omitempty"`
+	NativeToken         string                 `protobuf:"bytes,22,opt,name=native_token,json=nativeToken,proto3" json:"native_token,omitempty"`
+	BrokerToken         string                 `protobuf:"bytes,23,opt,name=broker_token,json=brokerToken,proto3" json:"broker_token,omitempty"`
+	DelegationSecret    string                 `protobuf:"bytes,24,opt,name=delegation_secret,json=delegationSecret,proto3" json:"delegation_secret,omitempty"`
+	ModelPolicyId       string                 `protobuf:"bytes,25,opt,name=model_policy_id,json=modelPolicyId,proto3" json:"model_policy_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ConnectorSettings_Connector) Reset() {
+	*x = ConnectorSettings_Connector{}
+	mi := &file_internal_conf_conf_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectorSettings_Connector) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectorSettings_Connector) ProtoMessage() {}
+
+func (x *ConnectorSettings_Connector) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectorSettings_Connector.ProtoReflect.Descriptor instead.
+func (*ConnectorSettings_Connector) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{3, 0}
+}
+
+func (x *ConnectorSettings_Connector) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetDatasetId() string {
+	if x != nil {
+		return x.DatasetId
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetIdentityDomain() string {
+	if x != nil {
+		return x.IdentityDomain
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetPolicyVersion() string {
+	if x != nil {
+		return x.PolicyVersion
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetFeedUrl() string {
+	if x != nil {
+		return x.FeedUrl
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetFeedCidrs() []string {
+	if x != nil {
+		return x.FeedCidrs
+	}
+	return nil
+}
+
+func (x *ConnectorSettings_Connector) GetAuthorizationUrl() string {
+	if x != nil {
+		return x.AuthorizationUrl
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetAuthorizationCidrs() []string {
+	if x != nil {
+		return x.AuthorizationCidrs
+	}
+	return nil
+}
+
+func (x *ConnectorSettings_Connector) GetNativeUrl() string {
+	if x != nil {
+		return x.NativeUrl
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetNativeCidrs() []string {
+	if x != nil {
+		return x.NativeCidrs
+	}
+	return nil
+}
+
+func (x *ConnectorSettings_Connector) GetSpaceId() string {
+	if x != nil {
+		return x.SpaceId
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetBrokerUrl() string {
+	if x != nil {
+		return x.BrokerUrl
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetBrokerCidrs() []string {
+	if x != nil {
+		return x.BrokerCidrs
+	}
+	return nil
+}
+
+func (x *ConnectorSettings_Connector) GetClassification() string {
+	if x != nil {
+		return x.Classification
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetFeedToken() string {
+	if x != nil {
+		return x.FeedToken
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetAuthorizationToken() string {
+	if x != nil {
+		return x.AuthorizationToken
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetContentAccountToken() string {
+	if x != nil {
+		return x.ContentAccountToken
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetAclAccountToken() string {
+	if x != nil {
+		return x.AclAccountToken
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetWebhookSecret() string {
+	if x != nil {
+		return x.WebhookSecret
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetNativeToken() string {
+	if x != nil {
+		return x.NativeToken
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetBrokerToken() string {
+	if x != nil {
+		return x.BrokerToken
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetDelegationSecret() string {
+	if x != nil {
+		return x.DelegationSecret
+	}
+	return ""
+}
+
+func (x *ConnectorSettings_Connector) GetModelPolicyId() string {
+	if x != nil {
+		return x.ModelPolicyId
+	}
+	return ""
+}
+
+type AgentRuntime_MCPTool struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	Network        string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
-	Addr           string                 `protobuf:"bytes,2,opt,name=addr,proto3" json:"addr,omitempty"`
-	Timeout        *durationpb.Duration   `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
-	PublicUrl      string                 `protobuf:"bytes,4,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
-	AllowedOrigins []string               `protobuf:"bytes,5,rep,name=allowed_origins,json=allowedOrigins,proto3" json:"allowed_origins,omitempty"`
+	Name           string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	RemoteName     string                 `protobuf:"bytes,2,opt,name=remote_name,json=remoteName,proto3" json:"remote_name,omitempty"`
+	Endpoint       string                 `protobuf:"bytes,3,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	Cidrs          []string               `protobuf:"bytes,4,rep,name=cidrs,proto3" json:"cidrs,omitempty"`
+	Description    string                 `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	InputSchema    string                 `protobuf:"bytes,6,opt,name=input_schema,json=inputSchema,proto3" json:"input_schema,omitempty"`
+	SourceId       string                 `protobuf:"bytes,7,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	DatasetId      string                 `protobuf:"bytes,8,opt,name=dataset_id,json=datasetId,proto3" json:"dataset_id,omitempty"`
+	ResourceId     string                 `protobuf:"bytes,9,opt,name=resource_id,json=resourceId,proto3" json:"resource_id,omitempty"`
+	Classification string                 `protobuf:"bytes,10,opt,name=classification,proto3" json:"classification,omitempty"`
+	AccessToken    string                 `protobuf:"bytes,11,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
 
+func (x *AgentRuntime_MCPTool) Reset() {
+	*x = AgentRuntime_MCPTool{}
+	mi := &file_internal_conf_conf_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentRuntime_MCPTool) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentRuntime_MCPTool) ProtoMessage() {}
+
+func (x *AgentRuntime_MCPTool) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentRuntime_MCPTool.ProtoReflect.Descriptor instead.
+func (*AgentRuntime_MCPTool) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{4, 0}
+}
+
+func (x *AgentRuntime_MCPTool) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetRemoteName() string {
+	if x != nil {
+		return x.RemoteName
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetCidrs() []string {
+	if x != nil {
+		return x.Cidrs
+	}
+	return nil
+}
+
+func (x *AgentRuntime_MCPTool) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetInputSchema() string {
+	if x != nil {
+		return x.InputSchema
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetDatasetId() string {
+	if x != nil {
+		return x.DatasetId
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetResourceId() string {
+	if x != nil {
+		return x.ResourceId
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetClassification() string {
+	if x != nil {
+		return x.Classification
+	}
+	return ""
+}
+
+func (x *AgentRuntime_MCPTool) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+type KnowledgeSearch_Scope struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	SourceId          string                 `protobuf:"bytes,1,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	DatasetId         string                 `protobuf:"bytes,2,opt,name=dataset_id,json=datasetId,proto3" json:"dataset_id,omitempty"`
+	MaxClassification string                 `protobuf:"bytes,3,opt,name=max_classification,json=maxClassification,proto3" json:"max_classification,omitempty"`
+	ModelPolicyId     string                 `protobuf:"bytes,4,opt,name=model_policy_id,json=modelPolicyId,proto3" json:"model_policy_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *KnowledgeSearch_Scope) Reset() {
+	*x = KnowledgeSearch_Scope{}
+	mi := &file_internal_conf_conf_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KnowledgeSearch_Scope) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KnowledgeSearch_Scope) ProtoMessage() {}
+
+func (x *KnowledgeSearch_Scope) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KnowledgeSearch_Scope.ProtoReflect.Descriptor instead.
+func (*KnowledgeSearch_Scope) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{5, 0}
+}
+
+func (x *KnowledgeSearch_Scope) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch_Scope) GetDatasetId() string {
+	if x != nil {
+		return x.DatasetId
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch_Scope) GetMaxClassification() string {
+	if x != nil {
+		return x.MaxClassification
+	}
+	return ""
+}
+
+func (x *KnowledgeSearch_Scope) GetModelPolicyId() string {
+	if x != nil {
+		return x.ModelPolicyId
+	}
+	return ""
+}
+
+type AuthorizationCenter_Provider struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	Cidrs         []string               `protobuf:"bytes,3,rep,name=cidrs,proto3" json:"cidrs,omitempty"`
+	TokenEnv      string                 `protobuf:"bytes,4,opt,name=token_env,json=tokenEnv,proto3" json:"token_env,omitempty"`
+	RuntimeToken  string                 `protobuf:"bytes,5,opt,name=runtime_token,json=runtimeToken,proto3" json:"runtime_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthorizationCenter_Provider) Reset() {
+	*x = AuthorizationCenter_Provider{}
+	mi := &file_internal_conf_conf_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthorizationCenter_Provider) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthorizationCenter_Provider) ProtoMessage() {}
+
+func (x *AuthorizationCenter_Provider) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthorizationCenter_Provider.ProtoReflect.Descriptor instead.
+func (*AuthorizationCenter_Provider) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{7, 0}
+}
+
+func (x *AuthorizationCenter_Provider) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AuthorizationCenter_Provider) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *AuthorizationCenter_Provider) GetCidrs() []string {
+	if x != nil {
+		return x.Cidrs
+	}
+	return nil
+}
+
+func (x *AuthorizationCenter_Provider) GetTokenEnv() string {
+	if x != nil {
+		return x.TokenEnv
+	}
+	return ""
+}
+
+func (x *AuthorizationCenter_Provider) GetRuntimeToken() string {
+	if x != nil {
+		return x.RuntimeToken
+	}
+	return ""
+}
+
+type ModelCenter_Endpoint struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	BaseUrl string                 `protobuf:"bytes,1,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
+	Cidrs   []string               `protobuf:"bytes,2,rep,name=cidrs,proto3" json:"cidrs,omitempty"`
+	// external, internal or isolated
+	Zone              string `protobuf:"bytes,3,opt,name=zone,proto3" json:"zone,omitempty"`
+	Region            string `protobuf:"bytes,4,opt,name=region,proto3" json:"region,omitempty"`
+	RetentionPolicy   string `protobuf:"bytes,5,opt,name=retention_policy,json=retentionPolicy,proto3" json:"retention_policy,omitempty"`
+	AllowInsecureHttp bool   `protobuf:"varint,6,opt,name=allow_insecure_http,json=allowInsecureHttp,proto3" json:"allow_insecure_http,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ModelCenter_Endpoint) Reset() {
+	*x = ModelCenter_Endpoint{}
+	mi := &file_internal_conf_conf_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ModelCenter_Endpoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ModelCenter_Endpoint) ProtoMessage() {}
+
+func (x *ModelCenter_Endpoint) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_conf_conf_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ModelCenter_Endpoint.ProtoReflect.Descriptor instead.
+func (*ModelCenter_Endpoint) Descriptor() ([]byte, []int) {
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *ModelCenter_Endpoint) GetBaseUrl() string {
+	if x != nil {
+		return x.BaseUrl
+	}
+	return ""
+}
+
+func (x *ModelCenter_Endpoint) GetCidrs() []string {
+	if x != nil {
+		return x.Cidrs
+	}
+	return nil
+}
+
+func (x *ModelCenter_Endpoint) GetZone() string {
+	if x != nil {
+		return x.Zone
+	}
+	return ""
+}
+
+func (x *ModelCenter_Endpoint) GetRegion() string {
+	if x != nil {
+		return x.Region
+	}
+	return ""
+}
+
+func (x *ModelCenter_Endpoint) GetRetentionPolicy() string {
+	if x != nil {
+		return x.RetentionPolicy
+	}
+	return ""
+}
+
+func (x *ModelCenter_Endpoint) GetAllowInsecureHttp() bool {
+	if x != nil {
+		return x.AllowInsecureHttp
+	}
+	return false
+}
+
+type Server_HTTP struct {
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	Network                 string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
+	Addr                    string                 `protobuf:"bytes,2,opt,name=addr,proto3" json:"addr,omitempty"`
+	Timeout                 *durationpb.Duration   `protobuf:"bytes,3,opt,name=timeout,proto3" json:"timeout,omitempty"`
+	PublicUrl               string                 `protobuf:"bytes,4,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
+	AllowedOrigins          []string               `protobuf:"bytes,5,rep,name=allowed_origins,json=allowedOrigins,proto3" json:"allowed_origins,omitempty"`
+	ExternalSettingsTimeout *durationpb.Duration   `protobuf:"bytes,6,opt,name=external_settings_timeout,json=externalSettingsTimeout,proto3" json:"external_settings_timeout,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
 func (x *Server_HTTP) Reset() {
 	*x = Server_HTTP{}
-	mi := &file_internal_conf_conf_proto_msgTypes[5]
+	mi := &file_internal_conf_conf_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -515,7 +2190,7 @@ func (x *Server_HTTP) String() string {
 func (*Server_HTTP) ProtoMessage() {}
 
 func (x *Server_HTTP) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[5]
+	mi := &file_internal_conf_conf_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -528,7 +2203,7 @@ func (x *Server_HTTP) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Server_HTTP.ProtoReflect.Descriptor instead.
 func (*Server_HTTP) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{1, 0}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{10, 0}
 }
 
 func (x *Server_HTTP) GetNetwork() string {
@@ -566,6 +2241,13 @@ func (x *Server_HTTP) GetAllowedOrigins() []string {
 	return nil
 }
 
+func (x *Server_HTTP) GetExternalSettingsTimeout() *durationpb.Duration {
+	if x != nil {
+		return x.ExternalSettingsTimeout
+	}
+	return nil
+}
+
 type Server_GRPC struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Network       string                 `protobuf:"bytes,1,opt,name=network,proto3" json:"network,omitempty"`
@@ -577,7 +2259,7 @@ type Server_GRPC struct {
 
 func (x *Server_GRPC) Reset() {
 	*x = Server_GRPC{}
-	mi := &file_internal_conf_conf_proto_msgTypes[6]
+	mi := &file_internal_conf_conf_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -589,7 +2271,7 @@ func (x *Server_GRPC) String() string {
 func (*Server_GRPC) ProtoMessage() {}
 
 func (x *Server_GRPC) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[6]
+	mi := &file_internal_conf_conf_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -602,7 +2284,7 @@ func (x *Server_GRPC) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Server_GRPC.ProtoReflect.Descriptor instead.
 func (*Server_GRPC) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{1, 1}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{10, 1}
 }
 
 func (x *Server_GRPC) GetNetwork() string {
@@ -642,7 +2324,7 @@ type Data_Database struct {
 
 func (x *Data_Database) Reset() {
 	*x = Data_Database{}
-	mi := &file_internal_conf_conf_proto_msgTypes[7]
+	mi := &file_internal_conf_conf_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -654,7 +2336,7 @@ func (x *Data_Database) String() string {
 func (*Data_Database) ProtoMessage() {}
 
 func (x *Data_Database) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[7]
+	mi := &file_internal_conf_conf_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -667,7 +2349,7 @@ func (x *Data_Database) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_Database.ProtoReflect.Descriptor instead.
 func (*Data_Database) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{2, 0}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{11, 0}
 }
 
 func (x *Data_Database) GetDriver() string {
@@ -740,7 +2422,7 @@ type Data_Redis struct {
 
 func (x *Data_Redis) Reset() {
 	*x = Data_Redis{}
-	mi := &file_internal_conf_conf_proto_msgTypes[8]
+	mi := &file_internal_conf_conf_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -752,7 +2434,7 @@ func (x *Data_Redis) String() string {
 func (*Data_Redis) ProtoMessage() {}
 
 func (x *Data_Redis) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[8]
+	mi := &file_internal_conf_conf_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -765,7 +2447,7 @@ func (x *Data_Redis) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_Redis.ProtoReflect.Descriptor instead.
 func (*Data_Redis) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{2, 1}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *Data_Redis) GetNetwork() string {
@@ -827,7 +2509,7 @@ type Data_API struct {
 
 func (x *Data_API) Reset() {
 	*x = Data_API{}
-	mi := &file_internal_conf_conf_proto_msgTypes[9]
+	mi := &file_internal_conf_conf_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -839,7 +2521,7 @@ func (x *Data_API) String() string {
 func (*Data_API) ProtoMessage() {}
 
 func (x *Data_API) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[9]
+	mi := &file_internal_conf_conf_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -852,7 +2534,7 @@ func (x *Data_API) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Data_API.ProtoReflect.Descriptor instead.
 func (*Data_API) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{2, 2}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{11, 2}
 }
 
 func (x *Data_API) GetAuth() bool {
@@ -928,7 +2610,7 @@ type Config_Env struct {
 
 func (x *Config_Env) Reset() {
 	*x = Config_Env{}
-	mi := &file_internal_conf_conf_proto_msgTypes[10]
+	mi := &file_internal_conf_conf_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -940,7 +2622,7 @@ func (x *Config_Env) String() string {
 func (*Config_Env) ProtoMessage() {}
 
 func (x *Config_Env) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[10]
+	mi := &file_internal_conf_conf_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -953,7 +2635,7 @@ func (x *Config_Env) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Config_Env.ProtoReflect.Descriptor instead.
 func (*Config_Env) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{4, 0}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{13, 0}
 }
 
 func (x *Config_Env) GetEnabled() bool {
@@ -999,7 +2681,7 @@ type Config_Remote struct {
 
 func (x *Config_Remote) Reset() {
 	*x = Config_Remote{}
-	mi := &file_internal_conf_conf_proto_msgTypes[11]
+	mi := &file_internal_conf_conf_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1011,7 +2693,7 @@ func (x *Config_Remote) String() string {
 func (*Config_Remote) ProtoMessage() {}
 
 func (x *Config_Remote) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[11]
+	mi := &file_internal_conf_conf_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1024,7 +2706,7 @@ func (x *Config_Remote) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Config_Remote.ProtoReflect.Descriptor instead.
 func (*Config_Remote) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{4, 1}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{13, 1}
 }
 
 func (x *Config_Remote) GetEnabled() bool {
@@ -1184,7 +2866,7 @@ type Config_Watch struct {
 
 func (x *Config_Watch) Reset() {
 	*x = Config_Watch{}
-	mi := &file_internal_conf_conf_proto_msgTypes[12]
+	mi := &file_internal_conf_conf_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1196,7 +2878,7 @@ func (x *Config_Watch) String() string {
 func (*Config_Watch) ProtoMessage() {}
 
 func (x *Config_Watch) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_conf_conf_proto_msgTypes[12]
+	mi := &file_internal_conf_conf_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1209,7 +2891,7 @@ func (x *Config_Watch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Config_Watch.ProtoReflect.Descriptor instead.
 func (*Config_Watch) Descriptor() ([]byte, []int) {
-	return file_internal_conf_conf_proto_rawDescGZIP(), []int{4, 2}
+	return file_internal_conf_conf_proto_rawDescGZIP(), []int{13, 2}
 }
 
 func (x *Config_Watch) GetEnabled() bool {
@@ -1231,22 +2913,215 @@ var File_internal_conf_conf_proto protoreflect.FileDescriptor
 const file_internal_conf_conf_proto_rawDesc = "" +
 	"\n" +
 	"\x18internal/conf/conf.proto\x12\n" +
-	"kratos.api\x1a\x1egoogle/protobuf/duration.proto\"\xbb\x01\n" +
+	"kratos.api\x1a\x1egoogle/protobuf/duration.proto\"\xdb\x01\n" +
 	"\tBootstrap\x12*\n" +
 	"\x06server\x18\x01 \x01(\v2\x12.kratos.api.ServerR\x06server\x12$\n" +
 	"\x04data\x18\x02 \x01(\v2\x10.kratos.api.DataR\x04data\x120\n" +
 	"\bregistry\x18\x03 \x01(\v2\x14.kratos.api.RegistryR\bregistry\x12*\n" +
-	"\x06config\x18\x04 \x01(\v2\x12.kratos.api.ConfigR\x06config\"\x81\x03\n" +
+	"\x06config\x18\x04 \x01(\v2\x12.kratos.api.ConfigR\x06config\x12\x1e\n" +
+	"\x02ai\x18\x05 \x01(\v2\x0e.kratos.api.AIR\x02ai\"\xec\x03\n" +
+	"\x02AI\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12:\n" +
+	"\fmodel_center\x18\x02 \x01(\v2\x17.kratos.api.ModelCenterR\vmodelCenter\x12)\n" +
+	"\x04chat\x18\x03 \x01(\v2\x15.kratos.api.AgentChatR\x04chat\x12E\n" +
+	"\rauthorization\x18\x04 \x01(\v2\x1f.kratos.api.AuthorizationCenterR\rauthorization\x12:\n" +
+	"\tknowledge\x18\x05 \x01(\v2\x1c.kratos.api.KnowledgeGatewayR\tknowledge\x129\n" +
+	"\tretrieval\x18\x06 \x01(\v2\x1b.kratos.api.KnowledgeSearchR\tretrieval\x122\n" +
+	"\aruntime\x18\a \x01(\v2\x18.kratos.api.AgentRuntimeR\aruntime\x12=\n" +
+	"\n" +
+	"connectors\x18\b \x01(\v2\x1d.kratos.api.ConnectorSettingsR\n" +
+	"connectors\x124\n" +
+	"\n" +
+	"web_search\x18\t \x01(\v2\x15.kratos.api.WebSearchR\twebSearch\"\xcd\x01\n" +
+	"\tWebSearch\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1a\n" +
+	"\bendpoint\x18\x02 \x01(\tR\bendpoint\x12\x14\n" +
+	"\x05cidrs\x18\x03 \x03(\tR\x05cidrs\x12\x1b\n" +
+	"\tsource_id\x18\x04 \x01(\tR\bsourceId\x12\x1d\n" +
+	"\n" +
+	"dataset_id\x18\x05 \x01(\tR\tdatasetId\x12\x1f\n" +
+	"\vmax_results\x18\x06 \x01(\rR\n" +
+	"maxResults\x12\x17\n" +
+	"\aapi_key\x18\a \x01(\tR\x06apiKey\"\xf4\n" +
+	"\n" +
+	"\x11ConnectorSettings\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12>\n" +
+	"\rpoll_interval\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\fpollInterval\x12B\n" +
+	"\x0frequest_timeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x0erequestTimeout\x12/\n" +
+	"\x05lease\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x05lease\x12@\n" +
+	"\x0ewebhook_window\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\rwebhookWindow\x12\x1b\n" +
+	"\tpage_size\x18\x06 \x01(\rR\bpageSize\x12,\n" +
+	"\x12response_max_bytes\x18\a \x01(\rR\x10responseMaxBytes\x12E\n" +
+	"\tinstances\x18\b \x03(\v2'.kratos.api.ConnectorSettings.ConnectorR\tinstances\x12-\n" +
+	"\x12native_parallelism\x18\t \x01(\rR\x11nativeParallelism\x1a\x8c\a\n" +
+	"\tConnector\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1b\n" +
+	"\tsource_id\x18\x03 \x01(\tR\bsourceId\x12\x1d\n" +
+	"\n" +
+	"dataset_id\x18\x04 \x01(\tR\tdatasetId\x12'\n" +
+	"\x0fidentity_domain\x18\x05 \x01(\tR\x0eidentityDomain\x12%\n" +
+	"\x0epolicy_version\x18\x06 \x01(\tR\rpolicyVersion\x12\x19\n" +
+	"\bfeed_url\x18\a \x01(\tR\afeedUrl\x12\x1d\n" +
+	"\n" +
+	"feed_cidrs\x18\b \x03(\tR\tfeedCidrs\x12+\n" +
+	"\x11authorization_url\x18\t \x01(\tR\x10authorizationUrl\x12/\n" +
+	"\x13authorization_cidrs\x18\n" +
+	" \x03(\tR\x12authorizationCidrs\x12\x1d\n" +
+	"\n" +
+	"native_url\x18\v \x01(\tR\tnativeUrl\x12!\n" +
+	"\fnative_cidrs\x18\f \x03(\tR\vnativeCidrs\x12\x19\n" +
+	"\bspace_id\x18\r \x01(\tR\aspaceId\x12\x1d\n" +
+	"\n" +
+	"broker_url\x18\x0e \x01(\tR\tbrokerUrl\x12!\n" +
+	"\fbroker_cidrs\x18\x0f \x03(\tR\vbrokerCidrs\x12&\n" +
+	"\x0eclassification\x18\x10 \x01(\tR\x0eclassification\x12\x1d\n" +
+	"\n" +
+	"feed_token\x18\x11 \x01(\tR\tfeedToken\x12/\n" +
+	"\x13authorization_token\x18\x12 \x01(\tR\x12authorizationToken\x122\n" +
+	"\x15content_account_token\x18\x13 \x01(\tR\x13contentAccountToken\x12*\n" +
+	"\x11acl_account_token\x18\x14 \x01(\tR\x0faclAccountToken\x12%\n" +
+	"\x0ewebhook_secret\x18\x15 \x01(\tR\rwebhookSecret\x12!\n" +
+	"\fnative_token\x18\x16 \x01(\tR\vnativeToken\x12!\n" +
+	"\fbroker_token\x18\x17 \x01(\tR\vbrokerToken\x12+\n" +
+	"\x11delegation_secret\x18\x18 \x01(\tR\x10delegationSecret\x12&\n" +
+	"\x0fmodel_policy_id\x18\x19 \x01(\tR\rmodelPolicyId\"\x97\x06\n" +
+	"\fAgentRuntime\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1b\n" +
+	"\tmax_steps\x18\x02 \x01(\rR\bmaxSteps\x12.\n" +
+	"\x13max_concurrent_runs\x18\x03 \x01(\rR\x11maxConcurrentRuns\x12,\n" +
+	"\x12daily_token_budget\x18\x04 \x01(\rR\x10dailyTokenBudget\x12$\n" +
+	"\x0emax_run_tokens\x18\x05 \x01(\rR\fmaxRunTokens\x12<\n" +
+	"\ftool_timeout\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\vtoolTimeout\x12<\n" +
+	"\fapproval_ttl\x18\a \x01(\v2\x19.google.protobuf.DurationR\vapprovalTtl\x121\n" +
+	"\x15tool_result_max_bytes\x18\b \x01(\rR\x12toolResultMaxBytes\x12=\n" +
+	"\tmcp_tools\x18\t \x03(\v2 .kratos.api.AgentRuntime.MCPToolR\bmcpTools\x1a\xdd\x02\n" +
+	"\aMCPTool\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
+	"\vremote_name\x18\x02 \x01(\tR\n" +
+	"remoteName\x12\x1a\n" +
+	"\bendpoint\x18\x03 \x01(\tR\bendpoint\x12\x14\n" +
+	"\x05cidrs\x18\x04 \x03(\tR\x05cidrs\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12!\n" +
+	"\finput_schema\x18\x06 \x01(\tR\vinputSchema\x12\x1b\n" +
+	"\tsource_id\x18\a \x01(\tR\bsourceId\x12\x1d\n" +
+	"\n" +
+	"dataset_id\x18\b \x01(\tR\tdatasetId\x12\x1f\n" +
+	"\vresource_id\x18\t \x01(\tR\n" +
+	"resourceId\x12&\n" +
+	"\x0eclassification\x18\n" +
+	" \x01(\tR\x0eclassification\x12!\n" +
+	"\faccess_token\x18\v \x01(\tR\vaccessToken\"\xa9\a\n" +
+	"\x0fKnowledgeSearch\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1d\n" +
+	"\n" +
+	"vector_url\x18\x02 \x01(\tR\tvectorUrl\x12!\n" +
+	"\fvector_cidrs\x18\x03 \x03(\tR\vvectorCidrs\x12$\n" +
+	"\x0evector_api_key\x18\x04 \x01(\tR\fvectorApiKey\x12,\n" +
+	"\x12embedding_model_id\x18\x05 \x01(\tR\x10embeddingModelId\x126\n" +
+	"\x17embedding_model_version\x18\x06 \x01(\x05R\x15embeddingModelVersion\x12\x1e\n" +
+	"\n" +
+	"dimensions\x18\a \x01(\rR\n" +
+	"dimensions\x12\x1f\n" +
+	"\vchunk_chars\x18\b \x01(\rR\n" +
+	"chunkChars\x12#\n" +
+	"\roverlap_chars\x18\t \x01(\rR\foverlapChars\x12'\n" +
+	"\x0fcandidate_limit\x18\n" +
+	" \x01(\rR\x0ecandidateLimit\x12!\n" +
+	"\fresult_limit\x18\v \x01(\rR\vresultLimit\x12\x1f\n" +
+	"\vscope_limit\x18\f \x01(\rR\n" +
+	"scopeLimit\x12!\n" +
+	"\frrf_constant\x18\r \x01(\rR\vrrfConstant\x12&\n" +
+	"\x0frerank_model_id\x18\x0e \x01(\tR\rrerankModelId\x120\n" +
+	"\x14rerank_model_version\x18\x0f \x01(\x05R\x12rerankModelVersion\x129\n" +
+	"\x06scopes\x18\x10 \x03(\v2!.kratos.api.KnowledgeSearch.ScopeR\x06scopes\x12B\n" +
+	"\x0frequest_timeout\x18\x11 \x01(\v2\x19.google.protobuf.DurationR\x0erequestTimeout\x12B\n" +
+	"\x0fworker_interval\x18\x12 \x01(\v2\x19.google.protobuf.DurationR\x0eworkerInterval\x1a\x9a\x01\n" +
+	"\x05Scope\x12\x1b\n" +
+	"\tsource_id\x18\x01 \x01(\tR\bsourceId\x12\x1d\n" +
+	"\n" +
+	"dataset_id\x18\x02 \x01(\tR\tdatasetId\x12-\n" +
+	"\x12max_classification\x18\x03 \x01(\tR\x11maxClassification\x12&\n" +
+	"\x0fmodel_policy_id\x18\x04 \x01(\tR\rmodelPolicyId\"\xa0\x06\n" +
+	"\x10KnowledgeGateway\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12(\n" +
+	"\x10max_inline_bytes\x18\x02 \x01(\rR\x0emaxInlineBytes\x12*\n" +
+	"\x11max_request_bytes\x18\x03 \x01(\rR\x0fmaxRequestBytes\x12\x1b\n" +
+	"\tmax_batch\x18\x04 \x01(\rR\bmaxBatch\x12$\n" +
+	"\x0emax_sync_items\x18\x05 \x01(\rR\fmaxSyncItems\x12!\n" +
+	"\fmax_attempts\x18\x06 \x01(\rR\vmaxAttempts\x12>\n" +
+	"\rpoll_interval\x18\a \x01(\v2\x19.google.protobuf.DurationR\fpollInterval\x12/\n" +
+	"\x05lease\x18\b \x01(\v2\x19.google.protobuf.DurationR\x05lease\x12F\n" +
+	"\x11operation_timeout\x18\t \x01(\v2\x19.google.protobuf.DurationR\x10operationTimeout\x12:\n" +
+	"\vretry_delay\x18\n" +
+	" \x01(\v2\x19.google.protobuf.DurationR\n" +
+	"retryDelay\x12'\n" +
+	"\x0fobject_endpoint\x18\v \x01(\tR\x0eobjectEndpoint\x12\x16\n" +
+	"\x06bucket\x18\f \x01(\tR\x06bucket\x12\x16\n" +
+	"\x06region\x18\r \x01(\tR\x06region\x12$\n" +
+	"\x0eaccess_key_env\x18\x0e \x01(\tR\faccessKeyEnv\x12$\n" +
+	"\x0esecret_key_env\x18\x0f \x01(\tR\fsecretKeyEnv\x12\x1d\n" +
+	"\n" +
+	"object_tls\x18\x10 \x01(\bR\tobjectTls\x12!\n" +
+	"\fobject_cidrs\x18\x11 \x03(\tR\vobjectCidrs\x12,\n" +
+	"\x12storage_access_key\x18\x12 \x01(\tR\x10storageAccessKey\x12,\n" +
+	"\x12storage_secret_key\x18\x13 \x01(\tR\x10storageSecretKey\"\xed\x04\n" +
+	"\x13AuthorizationCenter\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12)\n" +
+	"\x10enable_simulated\x18\x02 \x01(\bR\x0fenableSimulated\x12\x1b\n" +
+	"\tmax_batch\x18\x03 \x01(\rR\bmaxBatch\x12(\n" +
+	"\x10max_policy_bytes\x18\x04 \x01(\rR\x0emaxPolicyBytes\x12=\n" +
+	"\x1bmax_provider_response_bytes\x18\x05 \x01(\rR\x18maxProviderResponseBytes\x12D\n" +
+	"\x10provider_timeout\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\x0fproviderTimeout\x128\n" +
+	"\n" +
+	"permit_ttl\x18\a \x01(\v2\x19.google.protobuf.DurationR\tpermitTtl\x12F\n" +
+	"\tproviders\x18\b \x03(\v2(.kratos.api.AuthorizationCenter.ProviderR\tproviders\x12<\n" +
+	"\fidentity_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\videntityTtl\x1a\x84\x01\n" +
+	"\bProvider\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\x12\x14\n" +
+	"\x05cidrs\x18\x03 \x03(\tR\x05cidrs\x12\x1b\n" +
+	"\ttoken_env\x18\x04 \x01(\tR\btokenEnv\x12#\n" +
+	"\rruntime_token\x18\x05 \x01(\tR\fruntimeToken\"\x99\x03\n" +
+	"\tAgentChat\x12\x18\n" +
+	"\aenabled\x18\x01 \x01(\bR\aenabled\x12*\n" +
+	"\x11message_max_bytes\x18\x02 \x01(\rR\x0fmessageMaxBytes\x12,\n" +
+	"\x12response_max_bytes\x18\x03 \x01(\rR\x10responseMaxBytes\x12#\n" +
+	"\rcontext_turns\x18\x04 \x01(\rR\fcontextTurns\x12:\n" +
+	"\vrun_timeout\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\n" +
+	"runTimeout\x12B\n" +
+	"\x0fstorage_timeout\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\x0estorageTimeout\x12:\n" +
+	"\vcancel_poll\x18\a \x01(\v2\x19.google.protobuf.DurationR\n" +
+	"cancelPoll\x127\n" +
+	"\theartbeat\x18\b \x01(\v2\x19.google.protobuf.DurationR\theartbeat\"\xcb\x04\n" +
+	"\vModelCenter\x12>\n" +
+	"\tendpoints\x18\x01 \x03(\v2 .kratos.api.ModelCenter.EndpointR\tendpoints\x12[\n" +
+	"\x12credential_key_env\x18\x02 \x03(\v2-.kratos.api.ModelCenter.CredentialKeyEnvEntryR\x10credentialKeyEnv\x127\n" +
+	"\x18active_credential_key_id\x18\x03 \x01(\tR\x15activeCredentialKeyId\x12.\n" +
+	"\x13max_timeout_seconds\x18\x04 \x01(\rR\x11maxTimeoutSeconds\x12,\n" +
+	"\x12max_response_bytes\x18\x05 \x01(\rR\x10maxResponseBytes\x1a\xc2\x01\n" +
+	"\bEndpoint\x12\x19\n" +
+	"\bbase_url\x18\x01 \x01(\tR\abaseUrl\x12\x14\n" +
+	"\x05cidrs\x18\x02 \x03(\tR\x05cidrs\x12\x12\n" +
+	"\x04zone\x18\x03 \x01(\tR\x04zone\x12\x16\n" +
+	"\x06region\x18\x04 \x01(\tR\x06region\x12)\n" +
+	"\x10retention_policy\x18\x05 \x01(\tR\x0fretentionPolicy\x12.\n" +
+	"\x13allow_insecure_http\x18\x06 \x01(\bR\x11allowInsecureHttp\x1aC\n" +
+	"\x15CredentialKeyEnvEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb4\x04\n" +
 	"\x06Server\x12+\n" +
 	"\x04http\x18\x01 \x01(\v2\x17.kratos.api.Server.HTTPR\x04http\x12+\n" +
-	"\x04grpc\x18\x02 \x01(\v2\x17.kratos.api.Server.GRPCR\x04grpc\x1a\xb1\x01\n" +
+	"\x04grpc\x18\x02 \x01(\v2\x17.kratos.api.Server.GRPCR\x04grpc\x12Z\n" +
+	"\x1cai_settings_refresh_interval\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\x19aiSettingsRefreshInterval\x1a\x88\x02\n" +
 	"\x04HTTP\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
 	"\atimeout\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12\x1d\n" +
 	"\n" +
 	"public_url\x18\x04 \x01(\tR\tpublicUrl\x12'\n" +
-	"\x0fallowed_origins\x18\x05 \x03(\tR\x0eallowedOrigins\x1ai\n" +
+	"\x0fallowed_origins\x18\x05 \x03(\tR\x0eallowedOrigins\x12U\n" +
+	"\x19external_settings_timeout\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\x17externalSettingsTimeout\x1ai\n" +
 	"\x04GRPC\x12\x18\n" +
 	"\anetwork\x18\x01 \x01(\tR\anetwork\x12\x12\n" +
 	"\x04addr\x18\x02 \x01(\tR\x04addr\x123\n" +
@@ -1362,47 +3237,98 @@ func file_internal_conf_conf_proto_rawDescGZIP() []byte {
 	return file_internal_conf_conf_proto_rawDescData
 }
 
-var file_internal_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_internal_conf_conf_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_internal_conf_conf_proto_goTypes = []any{
-	(*Bootstrap)(nil),           // 0: kratos.api.Bootstrap
-	(*Server)(nil),              // 1: kratos.api.Server
-	(*Data)(nil),                // 2: kratos.api.Data
-	(*Registry)(nil),            // 3: kratos.api.Registry
-	(*Config)(nil),              // 4: kratos.api.Config
-	(*Server_HTTP)(nil),         // 5: kratos.api.Server.HTTP
-	(*Server_GRPC)(nil),         // 6: kratos.api.Server.GRPC
-	(*Data_Database)(nil),       // 7: kratos.api.Data.Database
-	(*Data_Redis)(nil),          // 8: kratos.api.Data.Redis
-	(*Data_API)(nil),            // 9: kratos.api.Data.API
-	(*Config_Env)(nil),          // 10: kratos.api.Config.Env
-	(*Config_Remote)(nil),       // 11: kratos.api.Config.Remote
-	(*Config_Watch)(nil),        // 12: kratos.api.Config.Watch
-	(*durationpb.Duration)(nil), // 13: google.protobuf.Duration
+	(*Bootstrap)(nil),                    // 0: kratos.api.Bootstrap
+	(*AI)(nil),                           // 1: kratos.api.AI
+	(*WebSearch)(nil),                    // 2: kratos.api.WebSearch
+	(*ConnectorSettings)(nil),            // 3: kratos.api.ConnectorSettings
+	(*AgentRuntime)(nil),                 // 4: kratos.api.AgentRuntime
+	(*KnowledgeSearch)(nil),              // 5: kratos.api.KnowledgeSearch
+	(*KnowledgeGateway)(nil),             // 6: kratos.api.KnowledgeGateway
+	(*AuthorizationCenter)(nil),          // 7: kratos.api.AuthorizationCenter
+	(*AgentChat)(nil),                    // 8: kratos.api.AgentChat
+	(*ModelCenter)(nil),                  // 9: kratos.api.ModelCenter
+	(*Server)(nil),                       // 10: kratos.api.Server
+	(*Data)(nil),                         // 11: kratos.api.Data
+	(*Registry)(nil),                     // 12: kratos.api.Registry
+	(*Config)(nil),                       // 13: kratos.api.Config
+	(*ConnectorSettings_Connector)(nil),  // 14: kratos.api.ConnectorSettings.Connector
+	(*AgentRuntime_MCPTool)(nil),         // 15: kratos.api.AgentRuntime.MCPTool
+	(*KnowledgeSearch_Scope)(nil),        // 16: kratos.api.KnowledgeSearch.Scope
+	(*AuthorizationCenter_Provider)(nil), // 17: kratos.api.AuthorizationCenter.Provider
+	(*ModelCenter_Endpoint)(nil),         // 18: kratos.api.ModelCenter.Endpoint
+	nil,                                  // 19: kratos.api.ModelCenter.CredentialKeyEnvEntry
+	(*Server_HTTP)(nil),                  // 20: kratos.api.Server.HTTP
+	(*Server_GRPC)(nil),                  // 21: kratos.api.Server.GRPC
+	(*Data_Database)(nil),                // 22: kratos.api.Data.Database
+	(*Data_Redis)(nil),                   // 23: kratos.api.Data.Redis
+	(*Data_API)(nil),                     // 24: kratos.api.Data.API
+	(*Config_Env)(nil),                   // 25: kratos.api.Config.Env
+	(*Config_Remote)(nil),                // 26: kratos.api.Config.Remote
+	(*Config_Watch)(nil),                 // 27: kratos.api.Config.Watch
+	(*durationpb.Duration)(nil),          // 28: google.protobuf.Duration
 }
 var file_internal_conf_conf_proto_depIdxs = []int32{
-	1,  // 0: kratos.api.Bootstrap.server:type_name -> kratos.api.Server
-	2,  // 1: kratos.api.Bootstrap.data:type_name -> kratos.api.Data
-	3,  // 2: kratos.api.Bootstrap.registry:type_name -> kratos.api.Registry
-	4,  // 3: kratos.api.Bootstrap.config:type_name -> kratos.api.Config
-	5,  // 4: kratos.api.Server.http:type_name -> kratos.api.Server.HTTP
-	6,  // 5: kratos.api.Server.grpc:type_name -> kratos.api.Server.GRPC
-	7,  // 6: kratos.api.Data.database:type_name -> kratos.api.Data.Database
-	8,  // 7: kratos.api.Data.redis:type_name -> kratos.api.Data.Redis
-	9,  // 8: kratos.api.Data.api:type_name -> kratos.api.Data.API
-	10, // 9: kratos.api.Config.env:type_name -> kratos.api.Config.Env
-	11, // 10: kratos.api.Config.remote:type_name -> kratos.api.Config.Remote
-	12, // 11: kratos.api.Config.watch:type_name -> kratos.api.Config.Watch
-	13, // 12: kratos.api.Server.HTTP.timeout:type_name -> google.protobuf.Duration
-	13, // 13: kratos.api.Server.GRPC.timeout:type_name -> google.protobuf.Duration
-	13, // 14: kratos.api.Data.Database.conn_max_lifetime:type_name -> google.protobuf.Duration
-	13, // 15: kratos.api.Data.Redis.read_timeout:type_name -> google.protobuf.Duration
-	13, // 16: kratos.api.Data.Redis.write_timeout:type_name -> google.protobuf.Duration
-	13, // 17: kratos.api.Data.API.jwt_ttl:type_name -> google.protobuf.Duration
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	10, // 0: kratos.api.Bootstrap.server:type_name -> kratos.api.Server
+	11, // 1: kratos.api.Bootstrap.data:type_name -> kratos.api.Data
+	12, // 2: kratos.api.Bootstrap.registry:type_name -> kratos.api.Registry
+	13, // 3: kratos.api.Bootstrap.config:type_name -> kratos.api.Config
+	1,  // 4: kratos.api.Bootstrap.ai:type_name -> kratos.api.AI
+	9,  // 5: kratos.api.AI.model_center:type_name -> kratos.api.ModelCenter
+	8,  // 6: kratos.api.AI.chat:type_name -> kratos.api.AgentChat
+	7,  // 7: kratos.api.AI.authorization:type_name -> kratos.api.AuthorizationCenter
+	6,  // 8: kratos.api.AI.knowledge:type_name -> kratos.api.KnowledgeGateway
+	5,  // 9: kratos.api.AI.retrieval:type_name -> kratos.api.KnowledgeSearch
+	4,  // 10: kratos.api.AI.runtime:type_name -> kratos.api.AgentRuntime
+	3,  // 11: kratos.api.AI.connectors:type_name -> kratos.api.ConnectorSettings
+	2,  // 12: kratos.api.AI.web_search:type_name -> kratos.api.WebSearch
+	28, // 13: kratos.api.ConnectorSettings.poll_interval:type_name -> google.protobuf.Duration
+	28, // 14: kratos.api.ConnectorSettings.request_timeout:type_name -> google.protobuf.Duration
+	28, // 15: kratos.api.ConnectorSettings.lease:type_name -> google.protobuf.Duration
+	28, // 16: kratos.api.ConnectorSettings.webhook_window:type_name -> google.protobuf.Duration
+	14, // 17: kratos.api.ConnectorSettings.instances:type_name -> kratos.api.ConnectorSettings.Connector
+	28, // 18: kratos.api.AgentRuntime.tool_timeout:type_name -> google.protobuf.Duration
+	28, // 19: kratos.api.AgentRuntime.approval_ttl:type_name -> google.protobuf.Duration
+	15, // 20: kratos.api.AgentRuntime.mcp_tools:type_name -> kratos.api.AgentRuntime.MCPTool
+	16, // 21: kratos.api.KnowledgeSearch.scopes:type_name -> kratos.api.KnowledgeSearch.Scope
+	28, // 22: kratos.api.KnowledgeSearch.request_timeout:type_name -> google.protobuf.Duration
+	28, // 23: kratos.api.KnowledgeSearch.worker_interval:type_name -> google.protobuf.Duration
+	28, // 24: kratos.api.KnowledgeGateway.poll_interval:type_name -> google.protobuf.Duration
+	28, // 25: kratos.api.KnowledgeGateway.lease:type_name -> google.protobuf.Duration
+	28, // 26: kratos.api.KnowledgeGateway.operation_timeout:type_name -> google.protobuf.Duration
+	28, // 27: kratos.api.KnowledgeGateway.retry_delay:type_name -> google.protobuf.Duration
+	28, // 28: kratos.api.AuthorizationCenter.provider_timeout:type_name -> google.protobuf.Duration
+	28, // 29: kratos.api.AuthorizationCenter.permit_ttl:type_name -> google.protobuf.Duration
+	17, // 30: kratos.api.AuthorizationCenter.providers:type_name -> kratos.api.AuthorizationCenter.Provider
+	28, // 31: kratos.api.AuthorizationCenter.identity_ttl:type_name -> google.protobuf.Duration
+	28, // 32: kratos.api.AgentChat.run_timeout:type_name -> google.protobuf.Duration
+	28, // 33: kratos.api.AgentChat.storage_timeout:type_name -> google.protobuf.Duration
+	28, // 34: kratos.api.AgentChat.cancel_poll:type_name -> google.protobuf.Duration
+	28, // 35: kratos.api.AgentChat.heartbeat:type_name -> google.protobuf.Duration
+	18, // 36: kratos.api.ModelCenter.endpoints:type_name -> kratos.api.ModelCenter.Endpoint
+	19, // 37: kratos.api.ModelCenter.credential_key_env:type_name -> kratos.api.ModelCenter.CredentialKeyEnvEntry
+	20, // 38: kratos.api.Server.http:type_name -> kratos.api.Server.HTTP
+	21, // 39: kratos.api.Server.grpc:type_name -> kratos.api.Server.GRPC
+	28, // 40: kratos.api.Server.ai_settings_refresh_interval:type_name -> google.protobuf.Duration
+	22, // 41: kratos.api.Data.database:type_name -> kratos.api.Data.Database
+	23, // 42: kratos.api.Data.redis:type_name -> kratos.api.Data.Redis
+	24, // 43: kratos.api.Data.api:type_name -> kratos.api.Data.API
+	25, // 44: kratos.api.Config.env:type_name -> kratos.api.Config.Env
+	26, // 45: kratos.api.Config.remote:type_name -> kratos.api.Config.Remote
+	27, // 46: kratos.api.Config.watch:type_name -> kratos.api.Config.Watch
+	28, // 47: kratos.api.Server.HTTP.timeout:type_name -> google.protobuf.Duration
+	28, // 48: kratos.api.Server.HTTP.external_settings_timeout:type_name -> google.protobuf.Duration
+	28, // 49: kratos.api.Server.GRPC.timeout:type_name -> google.protobuf.Duration
+	28, // 50: kratos.api.Data.Database.conn_max_lifetime:type_name -> google.protobuf.Duration
+	28, // 51: kratos.api.Data.Redis.read_timeout:type_name -> google.protobuf.Duration
+	28, // 52: kratos.api.Data.Redis.write_timeout:type_name -> google.protobuf.Duration
+	28, // 53: kratos.api.Data.API.jwt_ttl:type_name -> google.protobuf.Duration
+	54, // [54:54] is the sub-list for method output_type
+	54, // [54:54] is the sub-list for method input_type
+	54, // [54:54] is the sub-list for extension type_name
+	54, // [54:54] is the sub-list for extension extendee
+	0,  // [0:54] is the sub-list for field type_name
 }
 
 func init() { file_internal_conf_conf_proto_init() }
@@ -1416,7 +3342,7 @@ func file_internal_conf_conf_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_conf_conf_proto_rawDesc), len(file_internal_conf_conf_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

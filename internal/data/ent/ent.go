@@ -12,8 +12,28 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiagent"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiapproval"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aiconversation"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aimessage"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aimodel"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airun"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airunquota"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/airuntimesetting"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/aitoolexecution"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/auditlog"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/authorizationsource"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/connectorcursor"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/connectorwebhookreceipt"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/departmentgrant"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/externalidentity"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeindexjob"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeoutbox"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgeresource"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgerevision"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgesync"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgetask"
+	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/knowledgevectorroute"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/module"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/organizationunit"
 	"github.com/wuyuetianjian/kratos-template-for-all/internal/data/ent/permission"
@@ -84,18 +104,38 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			auditlog.Table:         auditlog.ValidColumn,
-			departmentgrant.Table:  departmentgrant.ValidColumn,
-			module.Table:           module.ValidColumn,
-			organizationunit.Table: organizationunit.ValidColumn,
-			permission.Table:       permission.ValidColumn,
-			role.Table:             role.ValidColumn,
-			ssoprovider.Table:      ssoprovider.ValidColumn,
-			serviceaccount.Table:   serviceaccount.ValidColumn,
-			systemsetting.Table:    systemsetting.ValidColumn,
-			user.Table:             user.ValidColumn,
-			userrolescope.Table:    userrolescope.ValidColumn,
-			usersession.Table:      usersession.ValidColumn,
+			aiagent.Table:                 aiagent.ValidColumn,
+			aiapproval.Table:              aiapproval.ValidColumn,
+			aiconversation.Table:          aiconversation.ValidColumn,
+			aimessage.Table:               aimessage.ValidColumn,
+			aimodel.Table:                 aimodel.ValidColumn,
+			airun.Table:                   airun.ValidColumn,
+			airunquota.Table:              airunquota.ValidColumn,
+			airuntimesetting.Table:        airuntimesetting.ValidColumn,
+			aitoolexecution.Table:         aitoolexecution.ValidColumn,
+			auditlog.Table:                auditlog.ValidColumn,
+			authorizationsource.Table:     authorizationsource.ValidColumn,
+			connectorcursor.Table:         connectorcursor.ValidColumn,
+			connectorwebhookreceipt.Table: connectorwebhookreceipt.ValidColumn,
+			departmentgrant.Table:         departmentgrant.ValidColumn,
+			externalidentity.Table:        externalidentity.ValidColumn,
+			knowledgeindexjob.Table:       knowledgeindexjob.ValidColumn,
+			knowledgeoutbox.Table:         knowledgeoutbox.ValidColumn,
+			knowledgeresource.Table:       knowledgeresource.ValidColumn,
+			knowledgerevision.Table:       knowledgerevision.ValidColumn,
+			knowledgesync.Table:           knowledgesync.ValidColumn,
+			knowledgetask.Table:           knowledgetask.ValidColumn,
+			knowledgevectorroute.Table:    knowledgevectorroute.ValidColumn,
+			module.Table:                  module.ValidColumn,
+			organizationunit.Table:        organizationunit.ValidColumn,
+			permission.Table:              permission.ValidColumn,
+			role.Table:                    role.ValidColumn,
+			ssoprovider.Table:             ssoprovider.ValidColumn,
+			serviceaccount.Table:          serviceaccount.ValidColumn,
+			systemsetting.Table:           systemsetting.ValidColumn,
+			user.Table:                    user.ValidColumn,
+			userrolescope.Table:           userrolescope.ValidColumn,
+			usersession.Table:             usersession.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
